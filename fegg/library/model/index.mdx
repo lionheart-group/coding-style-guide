@@ -36,7 +36,7 @@ class News extends Controller
     public function index()
     {
         $this->page['data'] = $this->_model
-            ->where('category = ?', 2)
+            ->where('category = ?', 'info')
             ->order('post_date', 'desc')
             ->listMax(20)
             ->current($this->in('p'))
@@ -71,7 +71,7 @@ $model = new Model(false, array(
     'table'   => 'cms_news',      // table name
     'id'      => 'news_id',       // primary key
     'visible' => 'visible',       // optional: public flag column
-    'bind'    => array('category' => 'INTEGER', 'post_date' => 'DATETIME'), // casts on write
+    'bind'    => array('image_id' => 'INTEGER', 'post_date' => 'DATETIME'), // casts on write
 ));
 ```
 
@@ -83,7 +83,7 @@ $model = new Model(false, array(
 
 ```php title="Controller"
 $rows = $model
-    ->where('category = ?', 2)
+    ->where('category = ?', 'info')
     ->whereLike('title', 'news')                 // contains; % and _ match literally
     ->whereIn('news_id', array(1, 2, 3))
     ->order('post_date', 'desc')
@@ -95,8 +95,8 @@ $rows  = $model->order('post_date', 'desc')->limit(5)->all();      // no paging
 $row   = $model->id($id);                                          // one row by primary key, or null
 $row   = $model->where('title = ?', $title)->one();                // first match, or null
 $title = $model->where('news_id = ?', $id)->value('title');        // one value, or null
-$ids   = $model->where('category = ?', 2)->column('news_id');      // array(3, 5, ...)
-$count = $model->where('category = ?', 2)->count();                // int
+$ids   = $model->where('category = ?', 'info')->column('news_id');      // array(3, 5, ...)
+$count = $model->where('category = ?', 'info')->count();                // int
 $found = $model->where('title = ?', $title)->exists();             // bool
 ```
 
@@ -124,9 +124,9 @@ The write methods ([updateRowsWhere](./methods/updaterowswhere.mdx), [deleteWher
 ## Writing
 
 ```php title="Controller"
-$id  = $model->insertRow(array('title' => $title, 'category' => 2, 'content' => null));
+$id  = $model->insertRow(array('title' => $title, 'category' => 'info', 'content' => null));
 $n   = $model->updateRow(array('title' => $title), $id);                 // rows updated
-$n   = $model->updateRowsWhere(array('visible' => 0), 'category = ?', 3);
+$n   = $model->updateRowsWhere(array('visible' => 0), 'category = ?', 'recruit');
 $ids = $model->insertRows(array($row1, $row2));      // one transaction: all rows or none
 $n   = $model->delete($id);                          // soft delete: valid = 0
 $n   = $model->erase($id);                           // removes the row
@@ -158,8 +158,8 @@ Wrong use of the builder (an array bound to `<`, an invalid column name, an upda
 [toSql](./methods/tosql.mdx) returns the SELECT a chain would run, without running it. [debug](./methods/debug.mdx) prints the last query. Both fill in the values for reading.
 
 ```php title="Controller"
-echo $model->where('category = ?', 2)->order('post_date', 'desc')->toSql();
-// Select * From "cms_news" Where category = 2 AND cms_news.visible = '1' And "cms_news".valid = 1 Order By post_date DESC
+echo $model->where('category = ?', 'info')->order('post_date', 'desc')->toSql();
+// Select * From "cms_news" Where category = 'info' AND cms_news.visible = '1' And "cms_news".valid = 1 Order By post_date DESC
 ```
 
 ## Raw SQL

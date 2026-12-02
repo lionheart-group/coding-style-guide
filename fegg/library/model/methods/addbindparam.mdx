@@ -38,7 +38,6 @@ A `DATE` / `DATETIME` string that `strtotime()` cannot read is stored as `1970-0
 
 ```php title="Controller"
 $model = new Model();
-$model->addBindParam('category', 'INTEGER');
 $model->addBindParam('image_id', 'INTEGER');
 $model->addBindParam('file_id', 'INTEGER');
 $model->addBindParam('post_date', 'DATETIME');
@@ -46,7 +45,6 @@ $model->addBindParam('post_date', 'DATETIME');
 // Same as the following
 $model = new Model();
 $model->setBindParam(array(
-    'category'  => 'INTEGER',
     'image_id'  => 'INTEGER',
     'file_id'   => 'INTEGER',
     'post_date' => 'DATETIME',

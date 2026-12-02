@@ -19,7 +19,7 @@ The types are returned in upper case.
 ```php title="Controller"
 $model = new Model(false, array(
     'bind' => array(
-        'category'  => 'integer',
+        'image_id'  => 'integer',
         'post_date' => 'DATETIME',
     ),
 ));
@@ -29,7 +29,7 @@ var_dump($model->getBindParam());
 
 ```php title="Output"
 array(2) {
-  ["category"]=> string(7) "INTEGER"
+  ["image_id"]=> string(7) "INTEGER"
   ["post_date"]=> string(8) "DATETIME"
 }
 ```
