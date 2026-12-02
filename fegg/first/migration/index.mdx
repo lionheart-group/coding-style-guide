@@ -53,6 +53,8 @@ UPDATE cms_news SET content = REPLACE(content, '/up_dir/', '/_fegg/site/up_dir/'
 
 The database is used as it is: point the project at a copy of the production database and run `./fegg-cli migration`, which only adds the new core tables (such as `rate_limit`).
 
+`cms_news.category` holds the keys of `$category_info['news']` (`info`, `recruit`). In Fegg 5 the column is `CHAR`; in the v3 / v4 skeleton it was `INTEGER`. Change it in the `cms_news.yaml` you bring over (and in other post types whose category keys are text), and `./fegg-cli migration` changes the column and keeps the values. On SQLite the keys were stored as text all along. On MySQL they were not: the connection runs without strict mode, so every key was saved as `0`. Check with `SELECT category, COUNT(*) FROM cms_news GROUP BY category`; a category saved as `0` cannot be recovered and has to be set again.
+
 ## 4. Rewrite the PHP
 
 Write each controller again as a namespaced class in `htdocs/_fegg/site/src/Controller/`, replace the Fegg 4 classes with their Fegg 5 names, and add `$this->requirePost()` to every CMS action that changes data. Then go through the behaviour changes: Fegg 5 fails loudly where Fegg 4 was silent.
