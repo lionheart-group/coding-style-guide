@@ -4,10 +4,21 @@
         <title>Coding Style Guide Blog</title>
         <link>https://lionheart-group.github.io/coding-style-guide/updated</link>
         <description>Coding Style Guide Blog</description>
-        <lastBuildDate>Mon, 23 Nov 2026 09:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Wed, 02 Dec 2026 09:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
+        <item>
+            <title><![CDATA[v0.5.5]]></title>
+            <link>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/02/v0.5.5</link>
+            <guid>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/02/v0.5.5</guid>
+            <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+            <description><![CDATA[- New page Bulk delete: check rows of a CMS list and delete them at once (Fegg\Cms\BulkActions)]]></description>
+            <content:encoded><![CDATA[<ul>
+<li class="">New page <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/basic/cms/bulk-delete">Bulk delete</a>: check rows of a CMS list and delete them at once (<code>Fegg\Cms\BulkActions</code>)</li>
+<li class=""><code>cms_news.category</code> is <code>CHAR</code> in Fegg 5: it holds the keys of <code>$category_info['news']</code> (<code>info</code>, <code>recruit</code>). The <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/first/migration">migration guide</a> says how to check a v3 / v4 MySQL database, where the keys were saved as <code>0</code>. The <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/model">Model</a> examples no longer cast <code>category</code> to <code>INTEGER</code></li>
+</ul>]]></content:encoded>
+        </item>
         <item>
             <title><![CDATA[v0.5.4]]></title>
             <link>https://lionheart-group.github.io/coding-style-guide/updated/2026/11/23/v0.5.4</link>
@@ -232,24 +243,6 @@
             <description><![CDATA[- Updated Docker Environment instruction]]></description>
             <content:encoded><![CDATA[<ul>
 <li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/env/docker">Updated Docker Environment instruction</a></li>
-</ul>]]></content:encoded>
-        </item>
-        <item>
-            <title><![CDATA[v0.1.0]]></title>
-            <link>https://lionheart-group.github.io/coding-style-guide/updated/2023/05/01/v0.1.0</link>
-            <guid>https://lionheart-group.github.io/coding-style-guide/updated/2023/05/01/v0.1.0</guid>
-            <pubDate>Mon, 01 May 2023 00:00:00 GMT</pubDate>
-            <description><![CDATA[- Prepared WordPress Coding Style Guide partially]]></description>
-            <content:encoded><![CDATA[<ul>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/wordpress">Prepared WordPress Coding Style Guide partially</a></li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/javascript/scroll">Added JavaScript Scroll Action library list</a></li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/javascript/modal">Updated JavaScript Modal library list</a></li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/javascript/validation">Updated JavaScript Validation library list</a></li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/env/docker">Updated Docker Environment instruction</a></li>
-<li class="">Updated Docusaurus and dependency libraries</li>
-<li class="">Arranged documents file structures</li>
-<li class="">Created Updated History list/detail page</li>
-<li class="">Updated top page layout partially</li>
 </ul>]]></content:encoded>
         </item>
     </channel>

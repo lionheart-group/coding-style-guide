@@ -2,11 +2,22 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://lionheart-group.github.io/coding-style-guide/ja/updated</id>
     <title>Coding Style Guide Blog</title>
-    <updated>2026-11-23T09:00:00.000Z</updated>
+    <updated>2026-12-02T09:00:00.000Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <link rel="alternate" href="https://lionheart-group.github.io/coding-style-guide/ja/updated"/>
     <subtitle>Coding Style Guide Blog</subtitle>
     <icon>https://lionheart-group.github.io/coding-style-guide/ja/img/favicon.ico</icon>
+    <entry>
+        <title type="html"><![CDATA[v0.5.5]]></title>
+        <id>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/02/v0.5.5</id>
+        <link href="https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/02/v0.5.5"/>
+        <updated>2026-12-02T09:00:00.000Z</updated>
+        <summary type="html"><![CDATA[- 新しいページ「一括削除」：CMS の一覧で行にチェックを入れて、まとめて削除します（Fegg\Cms\BulkActions）]]></summary>
+        <content type="html"><![CDATA[<ul>
+<li class="">新しいページ「<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/basic/cms/bulk-delete">一括削除</a>」：CMS の一覧で行にチェックを入れて、まとめて削除します（<code>Fegg\Cms\BulkActions</code>）</li>
+<li class="">Fegg 5 では <code>cms_news.category</code> を <code>CHAR</code> にしました。<code>$category_info['news']</code> のキー（<code>info</code>、<code>recruit</code>）を保存します。v3 / v4 の MySQL のデータベースではキーが <code>0</code> で保存されているので、その確かめ方を<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/first/migration">移行ガイド</a>に書きました。<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/library/model">Model</a> の例では、<code>category</code> を <code>INTEGER</code> に変換しないようにしました</li>
+</ul>]]></content>
+    </entry>
     <entry>
         <title type="html"><![CDATA[v0.5.4]]></title>
         <id>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/11/23/v0.5.4</id>
@@ -241,24 +252,6 @@
         <summary type="html"><![CDATA[- Docker環境の説明を更新しました]]></summary>
         <content type="html"><![CDATA[<ul>
 <li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/env/docker">Docker環境の説明を更新しました</a></li>
-</ul>]]></content>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[v0.1.0]]></title>
-        <id>https://lionheart-group.github.io/coding-style-guide/ja/updated/2023/05/01/v0.1.0</id>
-        <link href="https://lionheart-group.github.io/coding-style-guide/ja/updated/2023/05/01/v0.1.0"/>
-        <updated>2023-05-01T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[- WordPressのガイドラインを一部作成しました]]></summary>
-        <content type="html"><![CDATA[<ul>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/wordpress">WordPressのガイドラインを一部作成しました</a></li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/javascript/scroll">Scroll Action JavaScriptライブラリの紹介を追加しました</a></li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/javascript/modal">Modal JavaScriptライブラリの紹介を更新しました</a></li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/javascript/validation">Validation JavaScriptライブラリの紹介を更新しました</a></li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/env/docker">Docker環境の説明を更新しました</a></li>
-<li class="">Docusaurusと依存ライブラリを更新しました</li>
-<li class="">ドキュメントファイルの構造を調整しました</li>
-<li class="">更新履歴の一覧・詳細ページを作成しました</li>
-<li class="">トップページを更新しました</li>
 </ul>]]></content>
     </entry>
 </feed>
