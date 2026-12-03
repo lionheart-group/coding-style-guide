@@ -27,12 +27,14 @@ Throws `InvalidArgumentException` for an unknown type.
 
 | Type       | Cast                                                                                    |
 | ---------- | --------------------------------------------------------------------------------------- |
-| `INTEGER`  | `(int)`                                                                                 |
-| `FLOAT`    | `(float)`                                                                               |
-| `DATE`     | `Y-m-d`. A number is read as a Unix timestamp, anything else with `strtotime()`         |
-| `DATETIME` | `Y-m-d H:i:s`. A number is read as a Unix timestamp, anything else with `strtotime()`   |
+| `INTEGER`  | `(int)`: `''` is `0`                                                                    |
+| `FLOAT`    | `(float)`: `''` is `0`                                                                  |
+| `DATE`     | `Y-m-d`. A number is read as a Unix timestamp, anything else with `strtotime()`; `''` is `NULL` |
+| `DATETIME` | `Y-m-d H:i:s`. A number is read as a Unix timestamp, anything else with `strtotime()`; `''` is `NULL` |
 
 A `DATE` / `DATETIME` string that `strtotime()` cannot read is stored as `1970-01-01`; validate dates before writing them.
+
+A bound column that [insert](./insert.mdx), [update](./update.mdx) or [updateWhere](./updatewhere.mdx) lists but the data lacks is written the same way (`0` or `NULL`); an unbound one is written as `''`. A form leaves fields out (no image chosen sends no `image_id`), and on MySQL outside production `''` in a number or date column is an error (see [Configuration](../../database/configuration.mdx)). Bind the number and date columns a form can leave out.
 
 ## Example
 
