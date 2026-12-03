@@ -4,7 +4,7 @@ sidebar_position: 9
 
 # Mail::send
 
-> Send email
+> Send the mail
 
 ## Description
 
@@ -14,7 +14,7 @@ public boolean Mail::send( mixed $to, [ string $from_name = null, string $from_a
 
 Sends the email with its attachments and returns `true` on success. A failed send (including an invalid address) throws `PHPMailer\PHPMailer\Exception`.
 
-No sender (`$from_ad` `null` or `''`): `$settings['mail']` (see [Sender](../index.mdx#sender)); none there throws `\InvalidArgumentException`.
+Without a sender address (`$from_ad` is `null` or `''`), the sender of `$settings['mail']` is used (see [Sender](../index.mdx#sender)). When none is set there either, `send()` throws `\InvalidArgumentException`.
 
 When the debug flag is enabled with [Mail::setDebugFlag](./setdebugflag.mdx), the email is not sent: the whole message is written to the log file with [Mail::log](./log.mdx) instead.
 
