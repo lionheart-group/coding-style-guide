@@ -1,0 +1,30 @@
+---
+sidebar_position: 5
+---
+
+# Embed::isMapEmbed
+
+> URLがGoogleマップの埋め込みURLかどうかをチェックします
+
+## 説明 {#description}
+
+```php
+public static bool Embed::isMapEmbed( string $src )
+```
+
+`$src`がGoogleマップの「地図を埋め込む」のURL（`https://www.google.com/maps/embed?pb=...`）なら`true`を返します。`Fegg\Cms\HtmlSanitizer`は、エディターの本文のiframeのうち、`src`をこの関数（または[Embed::isYoutubeEmbed](./isyoutubeembed.mdx)）が受け付けるものだけを残します。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| ---- | --------- | ------- | ---------------- |
+| $src | string    |         | チェックするURL |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Embed;
+
+Embed::isMapEmbed('https://www.google.com/maps/embed?pb=!1m18!1m12'); // -> true
+Embed::isMapEmbed('https://maps.google.com/?q=Tokyo');                // -> false
+```

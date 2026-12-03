@@ -1,0 +1,33 @@
+---
+sidebar_position: 4
+---
+
+# Application::regenerateSessionId
+
+> セッションに新しいIDを付けます
+
+## 説明 {#description}
+
+```php
+public void Application::regenerateSessionId()
+```
+
+現在のセッションIDを新しいIDに置き換え、古いセッションのファイルを削除します（`session_regenerate_id(true)`）。SESSIONのデータはそのまま残ります。セッションを開始していなければ開始します。
+
+ユーザーの権限が変わるたびに呼び出します。典型的なのは、ログインに成功した直後です。こうすると、ログイン前に知られたセッションIDをログイン後に使われることを防げます（セッション固定攻撃）。
+
+## 引数 {#arguments}
+
+なし。
+
+## 例 {#example}
+
+```php title="Controller"
+// _findUser() is your own private method that checks the login ID and password
+$user = $this->_findUser($this->in('login_id', 'post'), $this->in('password', 'post'));
+if ($user) {
+    $this->regenerateSessionId();
+    $this->setSession('user_id', $user['user_id']);
+    $this->redirect('/mypage/');
+}
+```

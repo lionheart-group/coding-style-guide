@@ -1,0 +1,43 @@
+---
+sidebar_position: 2
+---
+
+# 設定
+
+[Upload](./index.mdx)のエラーメッセージは、`htdocs/_fegg/core/config/file_error_message.php`で定義しています。
+
+変更するときは、このファイルを`site/config/`にコピーします（[コアの上書き](../../first/cont.mdx#overriding-the-core)を参照）。ファイル全体が置き換わるので、キーはすべて残してください。
+
+```php title="htdocs/_fegg/core/config/file_error_message.php"
+<?php
+defined('FEGG_CORE_DIR') || exit;
+
+/**
+ * Error messages for the Tool/File class.
+ * @see Tool/File.php
+ */
+// @file is too big.
+$file_error_message['@size']   = '<strong>%s</strong> のサイズが大きすぎます';
+// @file is not selected specified type.
+$file_error_message['@type']   = '<strong>%s</strong> が指定の型式で選択されていません';
+// @file failed to upload.
+$file_error_message['@failed'] = '<strong>%s</strong> のアップロードに失敗しました';
+// @file's content does not match its extension.
+$file_error_message['@content'] = '<strong>%s</strong> の内容がファイル形式と一致しません';
+// @file is not selected.
+$file_error_message['@empty']  = '<strong>%s</strong> が選択されていません';
+```
+
+`%s`は、[Upload::upload](./methods/upload.mdx)に渡した`$label`に置き換わります。
+
+| コード    | 発生する場合                                                          |
+| --------- | --------------------------------------------------------------------- |
+| `@empty`  | ファイルが選択されていない（必須のファイルの場合のみ）                |
+| `@size`   | ファイルが最大サイズ、またはphp.ini・フォームの上限より大きい         |
+| `@type`   | 拡張子が許可したファイル形式にない、またはスクリプトの拡張子である    |
+| `@content` | 内容が拡張子と一致しない（[チェックする内容](./index.mdx#what-is-checked)を参照） |
+| `@failed` | その他のアップロードエラー、またはファイルをアップロードディレクトリに移動できなかった |
+
+## ほかの言語 {#other-languages}
+
+コンストラクターに言語コードを渡すと（`new Upload('en')`）、メッセージを`config/en/file_error_message.php`から読み込みます（`site/config/`、`core/config/`の順に探します）。

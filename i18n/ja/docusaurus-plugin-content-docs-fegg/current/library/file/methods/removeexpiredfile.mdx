@@ -1,0 +1,35 @@
+---
+sidebar_position: 9
+---
+
+# File::removeExpiredFile
+
+> 指定した分数より古いファイルを削除します
+
+## 説明 {#description}
+
+```php
+public bool File::removeExpiredFile( string $path, int $min )
+```
+
+`$path`の直下にあるファイルのうち、更新日時が`$min`分以上前のものを削除します。サブディレクトリには触れません。
+
+期限切れのファイルをすべて削除できたら（該当するファイルがなかった場合も）`true`を返します。`$path`がディレクトリでない場合や、削除できなかったファイルがある場合は`false`を返します。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考                                             |
+| ----- | -------- | ---------- | ------------------------------------------------ |
+| $path | string   |            | 対象のディレクトリ                               |
+| $min  | int      |            | ファイルを削除するまでの経過時間（分）           |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\File;
+
+$file = new File();
+
+// Delete temporary files older than one day
+$file->removeExpiredFile('path/to/tmp', 60 * 24);
+```

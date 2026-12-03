@@ -1,0 +1,34 @@
+---
+sidebar_position: 51
+---
+
+# Model::erase
+
+> 主キーを指定して行を消去します（物理削除）
+
+## 説明 {#description}
+
+```php
+public int Model::erase( mixed $id )
+```
+
+主キーが`$id`の行をテーブルから消し（`DELETE`）、削除した行数を返します。論理削除には[delete](./delete.mdx)を使います。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考                       |
+| ---- | -------- | ---------- | -------------------------- |
+| $id  | mixed    |            | 削除する行の主キーの値     |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+$erased = $model->erase(1);
+// -> 1
+```

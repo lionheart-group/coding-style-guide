@@ -1,0 +1,33 @@
+---
+sidebar_position: 61
+---
+
+# Model::debug
+
+> 最後に実行したクエリを出力します
+
+## 説明 {#description}
+
+```php
+public void Model::debug()
+```
+
+このモデルが最後に実行したクエリを、値を埋め込んだ形で出力（`echo`）します。値のクォートは読みやすくするためだけのものなので、出力をそのまま実行しないでください。SELECT文を実行せずに確認するときは[toSql](./tosql.mdx)を使います。
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+$model->where('category = ?', 1)
+    ->listMax(5)
+    ->current(2)
+    ->find();
+
+$model->debug();
+// -> Select * From "cms_news" Where category = 1 AND cms_news.visible = '1' And "cms_news".valid = 1 Limit 5, 5
+```

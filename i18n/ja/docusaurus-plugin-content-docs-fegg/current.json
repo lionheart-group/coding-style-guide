@@ -123,22 +123,6 @@
     "message": "はじめに",
     "description": "The label for category 'Getting started' in sidebar 'fegg'"
   },
-  "sidebar.fegg.category.Date": {
-    "message": "日付",
-    "description": "The label for category 'Date' in sidebar 'fegg'"
-  },
-  "sidebar.fegg.category.fegg-library-date-methods": {
-    "message": "関数",
-    "description": "The label for category 'Methods' in sidebar 'fegg'"
-  },
-  "sidebar.fegg.category.OEmbed": {
-    "message": "OEmbed",
-    "description": "The label for category 'OEmbed' in sidebar 'fegg'"
-  },
-  "sidebar.fegg.category.fegg-library-oembed-methods": {
-    "message": "関数",
-    "description": "The label for category 'Methods' in sidebar 'fegg'"
-  },
   "sidebar.fegg.category.Captcha": {
     "message": "CAPTCHA",
     "description": "The label for category 'Captcha' in sidebar 'fegg'"
@@ -146,5 +130,101 @@
   "sidebar.fegg.category.fegg-library-captcha-methods": {
     "message": "関数",
     "description": "The label for category 'Methods' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.Settings": {
+    "message": "設定",
+    "description": "The label for category 'Settings' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.Moving a Fegg 3 / 4 project": {
+    "message": "Fegg 3 / 4のプロジェクトの移行",
+    "description": "The label for category 'Moving a Fegg 3 / 4 project' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.CMS screens and the editor": {
+    "message": "CMSの画面とエディター",
+    "description": "The label for category 'CMS screens and the editor' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.Embed": {
+    "message": "埋め込み",
+    "description": "The label for category 'Embed' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.fegg-library-embed-methods": {
+    "message": "関数",
+    "description": "The label for category 'Methods' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.Yaml": {
+    "message": "YAML",
+    "description": "The label for category 'Yaml' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.fegg-library-yaml-methods": {
+    "message": "関数",
+    "description": "The label for category 'Methods' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.HTTP client": {
+    "message": "HTTPクライアント",
+    "description": "The label for category 'HTTP client' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.fegg-library-http-client-methods": {
+    "message": "関数",
+    "description": "The label for category 'Methods' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.Log": {
+    "message": "ログ",
+    "description": "The label for category 'Log' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.fegg-library-log-methods": {
+    "message": "関数",
+    "description": "The label for category 'Methods' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.Cache": {
+    "message": "キャッシュ",
+    "description": "The label for category 'Cache' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.fegg-library-cache-methods": {
+    "message": "関数",
+    "description": "The label for category 'Methods' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.CSV": {
+    "message": "CSV",
+    "description": "The label for category 'CSV' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.fegg-library-csv-methods": {
+    "message": "関数",
+    "description": "The label for category 'Methods' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.Rate limit": {
+    "message": "レート制限",
+    "description": "The label for category 'Rate limit' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.fegg-library-rate-limit-methods": {
+    "message": "関数",
+    "description": "The label for category 'Methods' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.Sitemap": {
+    "message": "サイトマップ",
+    "description": "The label for category 'Sitemap' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.fegg-library-sitemap-methods": {
+    "message": "関数",
+    "description": "The label for category 'Methods' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.JSON-LD": {
+    "message": "JSON-LD",
+    "description": "The label for category 'JSON-LD' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.fegg-library-json-ld-methods": {
+    "message": "関数",
+    "description": "The label for category 'Methods' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.Feed": {
+    "message": "フィード",
+    "description": "The label for category 'Feed' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.fegg-library-feed-methods": {
+    "message": "関数",
+    "description": "The label for category 'Methods' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.Redirect": {
+    "message": "リダイレクト",
+    "description": "The label for category 'Redirect' in sidebar 'fegg'"
   }
 }

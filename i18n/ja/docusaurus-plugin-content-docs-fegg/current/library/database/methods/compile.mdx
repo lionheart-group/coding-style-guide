@@ -1,0 +1,28 @@
+---
+sidebar_position: 33
+---
+
+# Pdo::compile
+
+> クエリを実行せずに組み立てます
+
+## 説明 {#description}
+
+```php
+public self Pdo::compile()
+```
+
+クエリを組み立てますが、実行はせず、設定した内容も消しません。組み立てたクエリは[getQuery](./getquery.mdx)と[getParam](./getparam.mdx)で読めます。値を埋め込んだ形なら[getLastQuery](./getlastquery.mdx)で読めます。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$db->setWhere('category = ?', 2)->setOrder('created desc')->setLimit(10, 20)->select('cms_news')->compile();
+
+echo $db->getQuery();
+// -> Select * From "cms_news" Where category = ? And "cms_news".valid = 1 Order By created desc Limit 20, 10
+print_r($db->getParam());
+// -> Array ( [0] => 2 )
+```

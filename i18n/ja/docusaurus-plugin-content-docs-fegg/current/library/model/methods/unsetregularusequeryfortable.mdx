@@ -1,0 +1,26 @@
+---
+sidebar_position: 63
+---
+
+# Model::unsetRegularUseQueryForTable
+
+> 次のクエリだけ、テーブル用に自動で追加するクエリを省きます
+
+## 説明 {#description}
+
+```php
+public self Model::unsetRegularUseQueryForTable()
+```
+
+次の1回のクエリだけ、このテーブル用に設定したクエリ（`database_regular_use_query.php`の`table`。[設定](../../database/configuration.mdx)を参照）を省きます。すべてのテーブルに追加するクエリは、そのまま使われます。そちらを省くときは[unsetRegularUseQuery](./unsetregularusequery.mdx)を参照してください。
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table' => 'cms_news',
+    'id'    => 'news_id',
+));
+
+$records = $model->unsetRegularUseQueryForTable()->all();
+```

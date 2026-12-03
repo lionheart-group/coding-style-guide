@@ -1,0 +1,33 @@
+---
+sidebar_position: 34
+---
+
+# Pdo::all
+
+> 最後に実行したSELECTの行をすべて取得します
+
+## 説明 {#description}
+
+```php
+public array Pdo::all( [ string $index = '' ] )
+```
+
+[execute](./execute.mdx)で最後に実行したSELECTまたはPRAGMAの行を、連想配列で返します。`$index`を指定すると、そのカラムの値を配列のキーにします。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考                           |
+| ------ | -------- | ---------- | ------------------------------ |
+| $index | string   | ''         | 配列のキーにするカラム         |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$rows = $db->setItem('news_id, title')->select('cms_news')->execute()->all();
+// -> array(0 => array('news_id' => 1, 'title' => 'A'), 1 => array('news_id' => 2, 'title' => 'B'), ...)
+
+$rows = $db->setItem('news_id, title')->select('cms_news')->execute()->all('news_id');
+// -> array(1 => array('news_id' => 1, 'title' => 'A'), 2 => array('news_id' => 2, 'title' => 'B'), ...)
+```

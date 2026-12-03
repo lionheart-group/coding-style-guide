@@ -1,0 +1,33 @@
+---
+sidebar_position: 29
+---
+
+# Pdo::reset
+
+> 組み立て中のクエリを消去します
+
+## 説明 {#description}
+
+```php
+public self Pdo::reset()
+```
+
+次のクエリのために設定した内容（テーブル、項目、条件、JOIN、並び順、LIMITなど）をすべて消します。あわせて、[execute](./execute.mdx)後のリセットを有効に戻し（[unsetInitQueryFlag](./unsetinitqueryflag.mdx)を参照）、[disabledRegularUseQuery](./disabledregularusequery.mdx)を呼んでいなければ自動付加クエリも有効に戻します。結果と最後のクエリは残ります。
+
+`execute()`は、クエリが成功した後にこの処理をすでに行います。例外を投げたクエリは状態が残るので、`QueryException`をcatchした後にインスタンスを使い続けるときは`reset()`を呼んでください。`Fegg\Model`はこれを自動で行います。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Database\QueryException;
+
+$db = new \Fegg\Database\Pdo();
+
+try {
+    $db->setWhere('no_such_column = ?', 1)->select('cms_news')->execute();
+} catch (QueryException $e) {
+    $db->reset();
+}
+
+$rows = $db->select('cms_news')->execute()->all();
+```

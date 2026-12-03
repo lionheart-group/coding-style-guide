@@ -1,0 +1,35 @@
+---
+sidebar_position: 19
+---
+
+# Model::whereNotNull
+
+> カラムがNULLでない行に絞り込みます
+
+## 説明 {#description}
+
+```php
+public self Model::whereNotNull( string $column, [ string $andOr = 'AND' ] )
+```
+
+`column IS NOT NULL`を追加します。`$column`が単純な名前でない場合は`InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考                                                 |
+| ------- | -------- | ---------- | ---------------------------------------------------- |
+| $column | string   |            | カラム名                                             |
+| $andOr  | string   | 'AND'      | 前の条件とのつなぎ方（`AND`または`OR`）              |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+// ... Where image_id IS NOT NULL AND ...
+$records = $model->whereNotNull('image_id')->find();
+```

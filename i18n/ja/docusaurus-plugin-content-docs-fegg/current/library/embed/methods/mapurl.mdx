@@ -1,0 +1,33 @@
+---
+sidebar_position: 3
+---
+
+# Embed::mapUrl
+
+> Googleマップの埋め込みURLを取得します
+
+## 説明 {#description}
+
+```php
+public static ?string Embed::mapUrl( string $pasted )
+```
+
+`$pasted`には、Googleマップの「共有」>「地図を埋め込む」で表示されるもの（`<iframe>`全体、またはそのURLだけ）を渡します。地図のURL（`https://www.google.com/maps/embed?pb=...`）を返し、Googleマップの埋め込みでない場合は`null`を返します（[Embed::isMapEmbed](./ismapembed.mdx)を参照）。URL内の`&amp;`は`&`に変換します。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| ------- | --------- | ------- | ---------------------------------------- |
+| $pasted | string    |         | Googleマップの`<iframe>`、またはそのURL |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Embed;
+
+echo Embed::mapUrl('<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy"></iframe>');
+// -> "https://www.google.com/maps/embed?pb=!1m18!1m12"
+
+var_dump(Embed::mapUrl('https://maps.google.com/?q=Tokyo'));
+// -> NULL
+```

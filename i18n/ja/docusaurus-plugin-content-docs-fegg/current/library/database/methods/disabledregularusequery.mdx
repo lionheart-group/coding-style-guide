@@ -1,0 +1,25 @@
+---
+sidebar_position: 26
+---
+
+# Pdo::disabledRegularUseQuery
+
+> 以降のクエリで自動付加クエリを使わないようにします
+
+## 説明 {#description}
+
+```php
+public self Pdo::disabledRegularUseQuery()
+```
+
+このインスタンスで以降に実行するすべてのクエリで、自動付加クエリ（全テーブル共通のものとテーブルごとのもの。[設定](../configuration.mdx)を参照）を付けません。1つのクエリだけで付けないようにするには、[unsetRegularUseQuery](./unsetregularusequery.mdx)と[unsetRegularUseQueryForTable](./unsetregularusequeryfortable.mdx)を使います。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+$db->disabledRegularUseQuery();
+
+// Select * From "cms_news"  (also the rows with valid = 0)
+$rows = $db->select('cms_news')->execute()->all();
+```

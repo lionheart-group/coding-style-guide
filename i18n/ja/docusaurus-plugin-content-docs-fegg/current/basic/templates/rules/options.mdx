@@ -1,0 +1,42 @@
+---
+sidebar_position: 9
+---
+
+# オプション
+
+> optionタグを出力します
+
+## 説明 {#description}
+
+```html
+{{ options source=$list selected=$currentValue }}
+```
+
+`source`の要素ごとに`<option>`を1つ出力します。配列のキーが`value`属性に、配列の値がラベルになります。どちらもHTMLエスケープされます。
+
+キーが`selected`と等しい（文字列として比較します）選択肢には、`selected`属性が付きます。`selected`は省略できます。`source`が空なら何も出力しません。
+
+引数は、中にスペースを入れずに書きます（`source=$page.categories`のように書き、式は書けません）。複数選択には、代わりに`foreach`の中で[チェック/選択](./checked_selected.mdx)を使います。
+
+## 例 {#example}
+
+```php title="Controller"
+$this->page['categories'] = array(
+    '1' => 'News',
+    '2' => 'Events & Seminars',
+);
+```
+
+```html title="Template"
+<select name="category">
+    <option value="">All</option>
+    {{ options source=$page.categories selected=$in.category }}
+</select>
+```
+
+```html title="Output (request ?category=2)"
+<select name="category">
+    <option value="">All</option>
+    <option value='1'>News</option><option value='2' selected>Events &amp; Seminars</option>
+</select>
+```

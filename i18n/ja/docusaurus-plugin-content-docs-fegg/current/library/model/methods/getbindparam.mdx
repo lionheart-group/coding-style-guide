@@ -1,0 +1,35 @@
+---
+sidebar_position: 10
+---
+
+# Model::getBindParam
+
+> バインドの型を取得します
+
+## 説明 {#description}
+
+```php
+public array Model::getBindParam()
+```
+
+型は大文字で返します。
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'bind' => array(
+        'image_id'  => 'integer',
+        'post_date' => 'DATETIME',
+    ),
+));
+
+var_dump($model->getBindParam());
+```
+
+```php title="Output"
+array(2) {
+  ["image_id"]=> string(7) "INTEGER"
+  ["post_date"]=> string(8) "DATETIME"
+}
+```

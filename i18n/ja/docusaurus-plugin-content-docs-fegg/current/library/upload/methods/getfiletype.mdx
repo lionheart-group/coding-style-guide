@@ -1,0 +1,22 @@
+---
+sidebar_position: 7
+---
+
+# Upload::getFileType
+
+> 許可するファイル形式（拡張子）を取得します
+
+## 説明 {#description}
+
+```php
+public array Upload::getFileType()
+```
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Upload;
+
+$upload = new Upload();
+var_dump($upload->getFileType()); // -> array('jpg', 'jpeg', 'png', 'gif')
+```

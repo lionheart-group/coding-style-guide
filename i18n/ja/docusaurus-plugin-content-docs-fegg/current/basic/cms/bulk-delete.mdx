@@ -1,0 +1,69 @@
+---
+sidebar_position: 4
+---
+
+# 一括削除
+
+> CMSの一覧で、チェックを入れた行をまとめて削除します
+
+投稿タイプの一覧では、各行の先頭にチェックボックスを、表の上に「選択した項目を削除」ボタンを置けます。見出し行のチェックボックスで、そのページの行がすべて選択されます。ボタンは行を1つ以上選ぶと押せるようになり、押すと「2件を削除してもよろしいですか？」と確認します。削除後の一覧には「2件削除しました」と表示されます。
+
+## 有効にする {#turning-it-on}
+
+投稿タイプのCMSコントローラーにトレイトを追加します。
+
+```php title="site/src/Controller/Cms/Event.php"
+class Event extends Controller
+{
+    use \Fegg\Cms\BulkActions;   // POST /cms/event/bulkDelete
+
+    protected $_cmsSection = 'event';
+    // ...
+}
+```
+
+次に、一覧テンプレートの表の上にフォームを置き、表の1列目にチェックボックスを追加します。
+
+```html title="site/template/cms/tpl/event/lists.tpl"
+{{ include '/cms/parts/bulk_delete' }}
+
+<table class="c-table-list u-mb-2">
+    <thead class="c-table-list__thead">
+        <tr class="c-table-list__thead__row">
+            <th class="c-table-list__thead__head is-check"><input type="checkbox" data-cms-bulk-all aria-label="すべて選択"></th>
+            <!-- ... -->
+        </tr>
+    </thead>
+    <tbody class="c-table-list__tbody">
+        {{ foreach $page.data as $key => $post }}
+        <tr class="c-table-list__tbody__row">
+            <td class="c-table-list__tbody__data is-check"><input type="checkbox" name="ids[]" value="{{ $post[$page.this_id] }}" form="cms-bulk-delete" data-cms-bulk-item aria-label="選択"></td>
+            <!-- ... -->
+        </tr>
+        {{ end foreach }}
+    </tbody>
+</table>
+```
+
+チェックボックスはフォームの外に置き、`form="cms-bulk-delete"`でフォームに結び付けます。そのため、各行にある「削除」のフォームはそのまま使えます。`is-check`を付けると、列の幅がチェックボックスの幅まで狭くなります。動作のスクリプトは、すべてのCMS画面が読み込む`base.js`に入っているので、テンプレートにスクリプトを書く必要はありません。
+
+スケルトンでは、ニュース（`Cms\News`）とLab（`Cms\Lab`）の一覧で有効になっています。
+
+## 削除の動き {#what-is-deleted}
+
+- 一覧の「削除」ボタンと同じく、`$this->_model->delete($id)`で`valid = 0`にします。チェックを入れた行は、1つのトランザクションでまとめて削除されます。
+- ほかのCMSのアクションと同じく、CSRFトークン付きのPOSTだけを受け付けます。整数でないIDは無視し、削除する行が1つも残らなければ、一覧に「項目が選択されていません」と表示します。
+- 投稿タイプの`delete()`がモデルの削除以外の処理（ファイルや関連する行の削除）もしている場合は、コントローラーで`_bulkDeleteRow()`を上書きして同じ処理をします。戻り値は削除した行の数です。
+
+```php title="site/src/Controller/Cms/Event.php"
+protected function _bulkDeleteRow($id)
+{
+    $this->_model_gallery->deleteWhere('event_id = ?', $id);
+
+    return $this->_model->delete($id);
+}
+```
+
+## 件数入りのメッセージ {#messages-with-a-count}
+
+一覧には、リダイレクト先のアクションに付けたメッセージ（`index/DELETED`）が表示されます。`DELETED-3`のようにキーの後ろに数字を付けると、`Fegg\Cms\Helper`の`KEY-n`のメッセージに数字を入れて表示します（「3件削除しました」）。

@@ -1,0 +1,58 @@
+---
+sidebar_position: 12
+---
+
+# Call
+
+> コントローラーのメソッドを実行します
+
+## 説明 {#description}
+
+```html
+{{ call 'controller/method' }}
+```
+
+コントローラーのインスタンスを新しく作り、そのメソッドの1つをこの場所で実行します。メソッドが出力した内容は、ページの一部になります。
+
+- パスはシングルクォートで囲んで書きます。最初のセグメントは、URLと同じようにコントローラーを表します。`news`は`Site\Controller\News`、`cms/news`は`Site\Controller\Cms\News`です（見つからなければコアの`Fegg\Controller\...`）。
+- 次のセグメントはメソッドです。省略すると`index()`を呼びます。
+- それより後のセグメントは無視します。メソッドは**引数なしで**呼ばれます。
+- コントローラーは、テンプレートのコンパイル時に決まります。一致するコントローラーがないときは、タグがテキストとしてページに残り、`fegg-cli template:lint`が未知のタグとして報告します。
+- メソッドの前に実行されるのはコンストラクターだけで、`__init()`は実行されません。メソッドではHTMLの断片を出力します（たとえば`echo $this->fetchTemplate(...)`）。`displayPage()`はリクエストを終えてしまうので、呼ばないでください。
+
+## 例 {#example}
+
+```php title="htdocs/_fegg/site/src/Controller/Banner.php"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+class Banner extends Controller
+{
+    public function latest()
+    {
+        echo $this->fetchTemplate('parts/banner', array(
+            'text' => 'Campaign now on',
+        ));
+    }
+}
+```
+
+```html title="htdocs/_fegg/site/template/main/tpl/parts/banner.tpl"
+<p class="c-banner">{{ $text }}</p>
+```
+
+```html title="Template"
+{{ call 'banner/latest' }}
+```
+
+```html title="Output"
+<p class="c-banner">Campaign now on</p>
+```
+
+:::tip
+
+HTMLの一部を共有するだけなら、`{{ include }}`のほうが簡単です。データはできるだけページ自身のコントローラーで読み込み、`{{ call }}`は独自のコントローラーのコードが必要な断片だけに使います。
+
+:::

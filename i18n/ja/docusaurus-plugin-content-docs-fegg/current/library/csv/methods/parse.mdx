@@ -1,0 +1,49 @@
+---
+sidebar_position: 3
+---
+
+# Csv::parse
+
+> CSVのテキストを読み込みます
+
+## 説明 {#description}
+
+```php
+public static array Csv::parse( string $text [, array $options = array() [, string $source = 'CSV' ] ] )
+```
+
+`$text`の行を、行番号をキーにして返します（[読み込み](../index.mdx#reading)を参照）。値は文字列です。
+
+`'header'`を指定したときに、項目数が見出しと異なる行があるか、`'columns'`の見出しが見つからない場合は、`\RuntimeException`を投げます。メッセージは`$source`で始まります。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| -------- | --------- | --------- | ------- |
+| $text    | string    |           | CSVのテキスト |
+| $options | array     | `array()` | 下記を参照 |
+| $source  | string    | `'CSV'`   | エラーメッセージに表示する名前（ファイル名） |
+
+### オプション {#options}
+
+| キー | デフォルト | 備考 |
+| -------- | --------- | ------- |
+| header   | `false`   | `true`：1行目を見出しとし、各行を見出しをキーにした配列にします |
+| columns  | `array()` | `header`と一緒に指定します（`array('Title in the file' => 'key', ...)`）。各行をこのキーの配列で返し、ほかのカラムは含めません。見出しが見つからない場合はエラーです。見出しは前後の空白を取り除いて比べます |
+| encoding | `'auto'`  | `'auto'`（正しいUTF-8ならUTF-8、そうでなければShift_JIS）、`'utf-8'`、`'sjis'`のいずれか。BOMがあれば常にUTF-8として読みます |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Csv;
+
+$text = "タイトル,メモ,投稿日\r\nHello,,2026-11-15\r\n\r\n\"Two\r\nlines\",x,2026-11-16\r\n";
+
+$rows = Csv::parse($text, array('header' => true, 'columns' => array('投稿日' => 'post_date', 'タイトル' => 'title')));
+// array(
+//     2 => array('post_date' => '2026-11-15', 'title' => 'Hello'),
+//     4 => array('post_date' => '2026-11-16', 'title' => "Two\r\nlines"),
+// )
+```
+
+3行目は空行なので読み飛ばし、キーは2から4に飛びます。

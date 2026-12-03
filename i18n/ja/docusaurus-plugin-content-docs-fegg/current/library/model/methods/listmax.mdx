@@ -1,0 +1,34 @@
+---
+sidebar_position: 28
+---
+
+# Model::listMax
+
+> 1ページの件数を設定します
+
+## 説明 {#description}
+
+```php
+public self Model::listMax( [ int $listMax = 10 ] )
+```
+
+[find](./find.mdx)の1ページの行数を設定します。設定しなければ、`find()`は10行を返します。1未満の値は1として扱います。この値を使うのは`find()`だけです。すべての行を取るときは、大きな`listMax()`ではなく、[all](./all.mdx)と[limit](./limit.mdx)を使います。
+
+## 引数 {#arguments}
+
+| 名前     | データ型 | デフォルト | 備考             |
+| -------- | -------- | ---------- | ---------------- |
+| $listMax | int      | 10         | 1ページの行数    |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+// First page, 5 rows
+$records = $model->listMax(5)->find();
+```

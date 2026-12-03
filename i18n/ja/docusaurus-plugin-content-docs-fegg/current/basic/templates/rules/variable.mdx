@@ -1,0 +1,65 @@
+---
+sidebar_position: 1
+---
+
+# 変数
+
+> 変数を出力します
+
+## 説明 {#description}
+
+```html
+{{ $var }}
+{{ $var.key.sub }}
+{{ $var|modifier }}
+```
+
+`{{ $var }}`は変数を出力します。配列の要素はピリオドで区切ります。`$var.key.sub`は`$var['key']['sub']`です。数値のキーや、PHPのキーワードと同じ名前のキーも使えます（`$rows.0.name`、`$item.new`、`$site.default`）。角括弧の中には、キーとして式を書けます（`$page.data[$id]`、`$map[$key].name`）。
+
+コントローラーの値は`$this->page`に設定し、テンプレートでは`$page`として読みます。ページで使えるほかの変数は、[Application::fetchPage](../methods/fetchpage.mdx#template-variables)に一覧があります。
+
+出力は`htmlspecialchars`（`ENT_QUOTES`）でエスケープされます。HTMLのテキストと、引用符で囲んだ属性値にはこれが適切です。それ以外の場所（URL、JavaScript）には修飾子が必要です。[セキュリティ](../security.mdx)を参照してください。信頼できるHTMLをそのまま出力するには、`noescape`修飾子を使います（[修飾子](../modifiers.mdx)を参照）。
+
+変数が設定されていないとき、または配列に修飾子を付けていないときは、何も出力しません（エラーにもなりません）。修飾子は配列を受け取れるので、`{{ $tags|feggImplode:', ' }}`や`{{ $items|feggJs|noescape }}`は動きます。修飾子を通した結果がまだ配列なら、何も出力しません。
+
+タグの中の`$a.b`は、常に配列の参照です。式（`if`、`assign`など）で文字列を連結するには、PHPの演算子をスペース付きで`$a . $b`と書きます。
+
+## 例 {#example}
+
+```php title="Controller"
+$this->page['title'] = 'Hello';
+$this->page['rows'] = array(
+    array('name' => 'first'),
+);
+$this->displayPage('template');
+```
+
+```html title="Template"
+{{ $page.title }}
+{{ $page.rows.0.name }}
+{{ $page.missing }}
+```
+
+```html title="Output"
+Hello
+first
+
+```
+
+### エスケープと`noescape` {#escaping-and-noescape}
+
+```php title="Controller"
+$this->page['foo'] = '<p>bar</p>';
+```
+
+```html title="Template"
+{{ $page.foo }}
+{{ $page.foo|noescape }}
+```
+
+```html title="Output"
+&lt;p&gt;bar&lt;/p&gt;
+<p>bar</p>
+```
+
+`noescape`は、信頼できるHTMLだけに使います（[セキュリティ](../security.mdx#noescape)を参照）。

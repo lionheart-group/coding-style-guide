@@ -1,0 +1,31 @@
+---
+sidebar_position: 19
+---
+
+# Pdo::setLimit
+
+> LIMITとOFFSETを設定します
+
+## 説明 {#description}
+
+```php
+public self Pdo::setLimit( int $limit, [ int $offset = 0 ] )
+```
+
+SELECTに`Limit offset, limit`を加えます。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考               |
+| ------- | -------- | ---------- | ------------------ |
+| $limit  | int      |            | 取得する最大行数   |
+| $offset | int      | 0          | 読み飛ばす行数     |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// ... Order By post_date DESC Limit 20, 10  (rows 21 to 30)
+$rows = $db->setOrder('post_date DESC')->setLimit(10, 20)->select('cms_news')->execute()->all();
+```

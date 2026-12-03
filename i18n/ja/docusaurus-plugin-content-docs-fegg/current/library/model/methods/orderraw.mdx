@@ -1,0 +1,35 @@
+---
+sidebar_position: 25
+---
+
+# Model::orderRaw
+
+> SQLの式で並べ替えます
+
+## 説明 {#description}
+
+```php
+public self Model::orderRaw( string $expression )
+```
+
+ORDER BYの式をそのまま追加します。`CASE`、関数、1つの文字列に書いた複数のキーなど、[order](./order.mdx)が受け付けないものに使います。式は変更せずにSQLに書き込まれるので、ユーザーの入力を入れないでください。
+
+## 引数 {#arguments}
+
+| 名前        | データ型 | デフォルト | 備考                       |
+| ----------- | -------- | ---------- | -------------------------- |
+| $expression | string   |            | ORDER BYの式               |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+// Category 1 first, then the newest
+// ... Order By CASE WHEN category = 1 THEN 0 ELSE 1 END, post_date DESC
+$records = $model->orderRaw('CASE WHEN category = 1 THEN 0 ELSE 1 END, post_date DESC')->find();
+```

@@ -1,0 +1,24 @@
+---
+sidebar_position: 3
+---
+
+# Model::getTableName
+
+> テーブル名を取得します
+
+## 説明 {#description}
+
+```php
+public string Model::getTableName()
+```
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table' => 'cms_news',
+));
+
+echo $model->getTableName();
+// -> 'cms_news'
+```

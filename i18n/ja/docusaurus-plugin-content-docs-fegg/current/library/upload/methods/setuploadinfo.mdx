@@ -1,0 +1,40 @@
+---
+sidebar_position: 8
+---
+
+# Upload::setUploadInfo
+
+> アップロードのオプションをまとめて設定します
+
+## 説明 {#description}
+
+```php
+public boolean Upload::setUploadInfo( array $data )
+```
+
+`$data`にあるキーに応じて、[Upload::setUploadDir](./setuploaddir.mdx)、[Upload::setMaxFileSize](./setmaxfilesize.mdx)、[Upload::setFileType](./setfiletype.mdx)を呼びます。どれかが失敗すると`false`を返します。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考                       |
+| ----- | -------- | ---------- | -------------------------- |
+| $data | array    |            | オプション（下表を参照）   |
+
+| キー        | データ型 | 備考                        |
+| ----------- | -------- | --------------------------- |
+| upDir       | string   | アップロードディレクトリ    |
+| maxFileSize | numeric  | 最大ファイルサイズ（MB）    |
+| fileType    | array    | 許可する拡張子              |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Upload;
+
+$upload = new Upload();
+$upload->setUploadInfo(array(
+    'upDir'       => $this->config['upload_dir']['path'] . '/entry',
+    'maxFileSize' => 5,
+    'fileType'    => array('jpg', 'png', 'pdf'),
+));
+```

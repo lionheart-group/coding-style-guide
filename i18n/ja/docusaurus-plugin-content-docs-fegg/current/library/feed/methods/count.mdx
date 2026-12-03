@@ -1,0 +1,28 @@
+---
+sidebar_position: 3
+---
+
+# Feed::count
+
+> 追加した投稿の数
+
+## 説明 {#description}
+
+```php
+public int Feed::count()
+```
+
+追加した投稿の数を返します。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Feed;
+
+$feed = new Feed('News', '/news/');
+foreach ($rows as $row) {
+    $feed->add(array('title' => $row['title'], 'link' => '/news/post_' . $row['news_id'] . '.html'));
+}
+
+$feed->count();   // count($rows)
+```

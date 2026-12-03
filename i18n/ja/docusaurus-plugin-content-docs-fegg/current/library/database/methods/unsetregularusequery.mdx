@@ -1,0 +1,27 @@
+---
+sidebar_position: 27
+---
+
+# Pdo::unsetRegularUseQuery
+
+> 次のクエリだけ自動付加クエリを付けません
+
+## 説明 {#description}
+
+```php
+public self Pdo::unsetRegularUseQuery()
+```
+
+次のクエリだけ、全テーブル共通の自動付加クエリ（`database_regular_use_query.php`の`regular_use`。[設定](../configuration.mdx)を参照）を付けません。共通の自動付加クエリは、SELECTとcountの`valid = 1`、INSERTの`created`・`modified`・`valid`、UPDATEの`modified`です。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Select * From "cms_news"
+$db->unsetRegularUseQuery()->select('cms_news')->execute();
+
+// Select * From "cms_news" Where "cms_news".valid = 1  (the next query is back to normal)
+$db->select('cms_news')->execute();
+```

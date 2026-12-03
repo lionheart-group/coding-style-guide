@@ -1,0 +1,31 @@
+---
+sidebar_position: 11
+---
+
+# Pdo::alterRenameTo
+
+> ALTER TABLE … RENAME TOのクエリを組み立てます
+
+## 説明 {#description}
+
+```php
+public self Pdo::alterRenameTo( string $table, string $rename )
+```
+
+`Alter Table "table" RENAME TO "rename"`を組み立てます。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考             |
+| ------- | -------- | ---------- | ---------------- |
+| $table  | string   |            | テーブル名       |
+| $rename | string   |            | 新しいテーブル名 |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Alter Table "sample" RENAME TO "sample_old"
+$db->alterRenameTo('sample', 'sample_old')->execute();
+```

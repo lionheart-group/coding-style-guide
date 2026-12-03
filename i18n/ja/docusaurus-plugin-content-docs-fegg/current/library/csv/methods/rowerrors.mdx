@@ -1,0 +1,44 @@
+---
+sidebar_position: 6
+---
+
+# Csv::rowErrors
+
+> すべての行をチェックし、メッセージを行番号ごとにまとめます
+
+## 説明 {#description}
+
+```php
+public static array Csv::rowErrors( array $rows, callable $validate )
+```
+
+各行について`$validate`を呼び、エラーのある行のメッセージを行番号をキーにして返します（`array(3 => array('...', '...'), 7 => array('...'))`）。すべての行が正しければ空の配列を返します。
+
+`$validate`は行を受け取り、その行のメッセージを配列で返します。行が正しい場合は`false`、`null`、空の配列のいずれかを返します。`Validation::getErrorMessage()`の戻り値をそのまま返せます。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --------- | --------- | ------- | ------- |
+| $rows     | array     |         | [parse()](./parse.mdx)、[parseFile()](./parsefile.mdx)、[parseUpload()](./parseupload.mdx)が返す、行番号をキーにした行 |
+| $validate | callable  |         | `function (array $row)`。その行のメッセージを返します |
+
+## 例 {#example}
+
+```php title="CMS controller"
+use Fegg\Tool\Csv;
+use Fegg\Tool\Validation;
+
+$errors = Csv::rowErrors($rows, function (array $row) {
+    $validation = new Validation();
+    $validation->required('title', $row['title'], array('@required', 'タイトル'));
+    $validation->maxlength('title', $row['title'], 100, array('@maxlength', 'タイトル', 100));
+    return $validation->getErrorMessage();
+});
+
+foreach ($errors as $line => $messages) {
+    $this->page['error'][] = $line . '行目: ' . implode(' ', $messages);
+}
+```
+
+`Validation`は行ごとに新しく作成してください。そうすれば、ある行のメッセージが次の行に残りません。

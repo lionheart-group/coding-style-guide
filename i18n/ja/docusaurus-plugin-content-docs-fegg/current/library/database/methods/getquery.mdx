@@ -1,0 +1,26 @@
+---
+sidebar_position: 42
+---
+
+# Pdo::getQuery
+
+> 組み立てたクエリを取得します
+
+## 説明 {#description}
+
+```php
+public string Pdo::getQuery()
+```
+
+[compile](./compile.mdx)または[execute](./execute.mdx)で最後に組み立てたクエリを、`?`プレースホルダーのままで返します。値は[getParam](./getparam.mdx)で取得します。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$db->setWhere('category = ?', 2)->select('cms_news')->compile();
+
+echo $db->getQuery();
+// -> Select * From "cms_news" Where category = ? And "cms_news".valid = 1
+```

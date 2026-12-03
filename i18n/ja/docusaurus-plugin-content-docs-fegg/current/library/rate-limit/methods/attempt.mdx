@@ -1,0 +1,38 @@
+---
+sidebar_position: 2
+---
+
+# RateLimit::attempt
+
+> 試行を記録し、制限を確認します
+
+## 説明 {#description}
+
+```php
+public bool RateLimit::attempt( string $key )
+```
+
+`$key`の試行を保存し、それを含めて期間内の試行を数えます。`$max`回を超えたら`true`を返します。この試行は**拒否**され、その行はまた削除されます。許可したときは`false`を返します。この試行は、[undo()](./undo.mdx)で取り消さない限り、期間が過ぎるまで数えられます。
+
+テーブル`rate_limit`がない場合は、常に`false`を返します（[テーブル](../index.mdx#the-table)を参照）。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| ---- | -------- | ---------- | ---- |
+| $key | string   |            | 数える対象（IPアドレス、ログインIDなど） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Log;
+use Fegg\Tool\RateLimit;
+
+$ip = isset($_SERVER['REMOTE_ADDR']) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+if ((new RateLimit('contact', 5, 3600))->attempt($ip)) {
+    Log::warning('Contact form: more than 5 mails an hour from {ip}', array('ip' => $ip));
+    $this->redirect('/contact/error.html');
+}
+```
+
+フォームを表示するときではなく、実際の処理をする場所（メールを送る直前、パスワードを確認するとき）で呼んでください。

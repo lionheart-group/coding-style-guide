@@ -1,0 +1,44 @@
+---
+sidebar_position: 22
+---
+
+# Pdo::setWhere
+
+> WHEREの条件を設定します
+
+## 説明 {#description}
+
+```php
+public self Pdo::setWhere( string $query, [ mixed ...$parameters ] )
+```
+
+WHERE句に条件を追加します。クエリの後に、`?`プレースホルダー1つにつき引数を1つ渡します。
+
+- もう一度呼ぶと、スペースを空けて文字列を後ろにつなげます。`AND` / `OR`は自分で書いてください（`setWhere('AND title = ?', $title)`）。
+- 1つのプレースホルダーに配列を渡すと展開されます（`id IN (?, ?, ...)`）。[値とプレースホルダー](../index.mdx#values-and-placeholders)を参照してください。
+
+## 引数 {#arguments}
+
+| 名前           | データ型 | デフォルト | 備考                                          |
+| -------------- | -------- | ---------- | --------------------------------------------- |
+| $query         | string   |            | `?`プレースホルダーを含む条件                 |
+| ...$parameters | mixed    |            | プレースホルダーごとの値（または値の配列）    |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// ... Where category = ? AND title = ? And "cms_news".valid = 1
+$rows = $db->setWhere('category = ?', 1)
+    ->setWhere('AND title = ?', 'A')
+    ->select('cms_news')
+    ->execute()
+    ->all();
+
+// ... Where post_date >= ? AND news_id IN (?, ?, ?) ...
+$rows = $db->setWhere('post_date >= ? AND news_id IN (?)', '2026-01-01', array(1, 2, 3))
+    ->select('cms_news')
+    ->execute()
+    ->all();
+```

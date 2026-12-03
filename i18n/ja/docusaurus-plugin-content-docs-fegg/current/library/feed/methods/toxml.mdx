@@ -1,0 +1,30 @@
+---
+sidebar_position: 4
+---
+
+# Feed::toXml
+
+> RSS 2.0のXMLを返します
+
+## 説明 {#description}
+
+```php
+public string Feed::toXml()
+```
+
+フィードをXMLの文字列で返します（[出力の内容](../index.mdx#what-is-written)を参照）。[display()](./display.mdx)が送信するのも同じ文字列です。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Feed;
+
+$feed = new Feed('News', '/news/', '', '/news/feed.xml');
+$feed->add(array(
+    'title' => 'New shop',
+    'link'  => '/news/post_12.html',
+    'date'  => '2026-11-15 10:00:00',
+));
+
+$xml = $feed->toXml();
+```

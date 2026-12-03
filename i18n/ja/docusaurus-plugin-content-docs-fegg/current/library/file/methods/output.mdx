@@ -1,0 +1,37 @@
+---
+sidebar_position: 6
+---
+
+# File::output
+
+> ファイルをブラウザに送ります
+
+## 説明 {#description}
+
+```php
+public bool File::output( string $fileName )
+```
+
+`readfile()`で`$fileName`の内容を少しずつ出力するので、どんな大きさのファイルでも送れます（[File::readFile](./readfile.mdx)はファイル全体をメモリに読み込みます）。ヘッダーは送らないので、先に送っておいてください。`$fileName`がファイルでない場合や、読み込めない場合は`false`を返します。
+
+CMSでアップロードしたファイルには、ヘッダーも送る`Fegg\Http\Download`を使ってください。
+
+## 引数 {#arguments}
+
+| 名前      | データ型 | デフォルト | 備考           |
+| --------- | -------- | ---------- | -------------- |
+| $fileName | string   |            | 送るファイル   |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\File;
+
+$path = FEGG_SITE_DIR . '/data/export/list.csv';
+
+header('Content-Type: text/csv; charset=UTF-8');
+header('Content-Length: ' . filesize($path));
+
+$file = new File();
+$file->output($path);
+```

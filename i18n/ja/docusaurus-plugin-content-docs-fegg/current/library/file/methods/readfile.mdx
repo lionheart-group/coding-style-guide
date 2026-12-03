@@ -1,0 +1,30 @@
+---
+sidebar_position: 7
+---
+
+# File::readFile
+
+> ファイルを読み込み、その内容を返します
+
+## 説明 {#description}
+
+```php
+public string File::readFile( string $fileName )
+```
+
+`$fileName`の内容を返します。ファイルでない場合や、読み込めない場合は空文字列を返します。ファイル全体をメモリに読み込むので、大きなファイルをブラウザに送るときは[File::output](./output.mdx)を使ってください。
+
+## 引数 {#arguments}
+
+| 名前      | データ型 | デフォルト | 備考               |
+| --------- | -------- | ---------- | ------------------ |
+| $fileName | string   |            | 読み込むファイル   |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\File;
+
+$file = new File();
+$contents = $file->readFile('path/to/foo.txt');
+```

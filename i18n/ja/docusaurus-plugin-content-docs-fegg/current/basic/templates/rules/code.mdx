@@ -1,0 +1,46 @@
+---
+sidebar_position: 11
+---
+
+# コード
+
+> PHPの文を実行します
+
+## 説明 {#description}
+
+```html
+{{ code statement }}
+```
+
+テンプレートの中でPHPの文を実行します。文そのものが何かを出力しない限り、何も出力しません。
+
+- テンプレート変数は、いつもどおりに書きます（`$page.data`、`$categories`）。`{{ code }}`で代入した変数は、後に続くタグで使えます。
+- 複数の文は`;`で区切れます。コードに`{`や`}`は含められないので、`if (...) { }`のようなブロックは書けません。代わりに`{{ if }}`と`{{ foreach }}`を使います。
+- `{{ if }}`や`{{ assign }}`と違い、null安全ではありません。PHP 8では、設定されていない変数を読むと警告が出て、Feggのエラーハンドラーがそれを例外（HTTP 500）にします。
+
+ロジックはコントローラーに書きます。`{{ code }}`は、ヘルパー関数の呼び出しのような小さな処理に使います。値を設定するなら[`{{ assign }}`](./assign.mdx)を使ってください。
+
+## 例 {#example}
+
+```html title="Template"
+{{ code $categories = feggCategories('news') }}
+<select name="category">
+    {{ foreach $categories as $key => $label }}
+    <option value="{{ $key }}"{{ selected key=$key value=$in.category }}>{{ $label }}</option>
+    {{ end foreach }}
+</select>
+```
+
+`feggCategories()`は、`site/config/category_info.php`のリスト`news`を返します。
+
+```html title="Template"
+<a href="{{ $site.prefix }}?p={{ $page.pager.next_page }}&{{ code echoSearchQuery() }}">Next</a>
+```
+
+`echoSearchQuery()`は、現在のリクエストパラメーター（`p`を除く）をクエリ文字列として出力します。
+
+:::warning
+
+テンプレートはコードです。`{{ code }}`はどんなPHPでも実行します。テンプレートを編集できるのは開発者だけにしてください。[セキュリティ](../security.mdx)を参照してください。
+
+:::

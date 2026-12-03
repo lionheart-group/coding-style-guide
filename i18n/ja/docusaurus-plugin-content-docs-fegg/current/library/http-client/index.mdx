@@ -1,0 +1,69 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# はじめに
+
+> HTTPでほかのサービスにリクエストを送ります
+
+`Fegg\Http\Client`は、API、Webhook、フィードなど、ほかのサービスを呼び出すための小さなHTTPクライアントです。Fegg自身も、[Captcha](../captcha/index.mdx)の検証、[RSS](../rss/index.mdx)、`fegg-cli doctor`で使っています。
+
+- どのリクエストにもタイムアウトがあります（デフォルトでは、リクエスト全体で10秒、接続に3秒）。
+- リクエストできるのは`http://`と`https://`のURLだけです。
+- リダイレクトはたどりません。`301`や`302`はそのまま返ります。
+- cURL拡張がインストールされていればcURLを、なければPHPのhttpストリームラッパーを使います。設定は不要です。
+
+## 使用方法 {#how-to-use}
+
+`Fegg\Http\Client`をインポートして`new`で作成し、[get()](./methods/get.mdx)、[post()](./methods/post.mdx)、[request()](./methods/request.mdx)のいずれかを呼びます。どれも次の配列を返します。
+
+| キー   | データ型 | 備考 |
+| :----- | :------- | :--- |
+| status | int      | HTTPステータス（`200`、`404`など） |
+| body   | string   | レスポンスの本文 |
+
+```php title="Controller"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Http\Client;
+use Fegg\Http\ClientException;
+use Fegg\Log;
+
+class Items extends Controller
+{
+    public function index()
+    {
+        $items = array();
+        try {
+            $response = (new Client(5))->get('https://api.example.com/items?category=2', array('Accept: application/json'));
+            if ($response['status'] === 200) {
+                $items = json_decode($response['body'], true) ?: array();
+            } else {
+                Log::warning('Items API answered {status}', array('status' => $response['status']));
+            }
+        } catch (ClientException $e) {
+            Log::warning('Items API not reachable: {message}', array('message' => $e->getMessage()));
+        }
+
+        $this->page['items'] = $items;
+        $this->displayPage('items');
+    }
+}
+```
+
+## エラー {#errors}
+
+- エラーのステータス（`404`、`500`など）のレスポンスも通常どおり返ります。`status`を確認してください。
+- 通信そのものの失敗（接続できない、DNS、TLS、タイムアウト）のときだけ、`Fegg\Http\ClientException`（`\RuntimeException`）を投げます。メッセージには、メソッド、URL、原因が入ります。
+- `http`でも`https`でもないURLは、何も送信する前に`\InvalidArgumentException`を投げます。
+
+ほかのサービスが動いていなくても、ページは表示できるようにしておきます。`ClientException`を捕まえて[ログ](../log/index.mdx)に書き、その部分を除いてページを表示してください。訪問者が待っている間に呼ぶ場合は、タイムアウトを短くします。
+
+## 関数 {#methods}
+
+<CategoryDocCardList label="関数" />

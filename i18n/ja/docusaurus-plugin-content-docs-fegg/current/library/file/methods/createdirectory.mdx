@@ -1,0 +1,31 @@
+---
+sidebar_position: 4
+---
+
+# File::createDirectory
+
+> ディレクトリを作成します
+
+## 説明 {#description}
+
+```php
+public bool File::createDirectory( string $directory, [ string|int $permission = '0755' ] )
+```
+
+`$directory`と、足りない親ディレクトリを、パーミッション`$permission`で作成します。処理の後にディレクトリがあれば（すでにあった場合も）`true`を、作成できなければ`false`を返します。
+
+## 引数 {#arguments}
+
+| 名前        | データ型   | デフォルト | 備考                             |
+| ----------- | ---------- | ---------- | -------------------------------- |
+| $directory  | string     |            | 作成するディレクトリ             |
+| $permission | string/int | '0755'     | パーミッション（`'0755'`または`0755`） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\File;
+
+$file = new File();
+$file->createDirectory('path/to/new_directory');
+```

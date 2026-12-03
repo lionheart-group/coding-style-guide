@@ -1,0 +1,38 @@
+---
+sidebar_position: 2
+---
+
+# Validation::required
+
+> 値が入力されているかをチェックします
+
+## 説明 {#description}
+
+```php
+public boolean Validation::required( string $name, mixed $value, [ mixed $code = '' ] )
+```
+
+文字列は、前後の空白を取り除いて空でなければ有効です（`'0'`も有効）。配列は最初の要素だけをチェックし、`''`でも`null`でもなければ有効です。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --- | --- | --- | --- |
+| $name | string | | 項目名（エラーメッセージのキー） |
+| $value | mixed | | チェックする値 |
+| $code | mixed | '' | エラーコード、エラーコードとパラメーターの配列、またはエラーメッセージ（[設定](../configuration.mdx)を参照） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Validation;
+
+$validation = new Validation();
+
+$validation->required('name', 'John', array('@required', 'Name')); // -> true
+$validation->required('mail', '', array('@required', 'Email'));    // -> false
+
+var_dump($validation->isError()); // -> true
+var_dump($validation->getErrorMessage());
+// -> array('mail' => '<strong>Email</strong> をご入力ください')
+```

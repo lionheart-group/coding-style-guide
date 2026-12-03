@@ -1,0 +1,35 @@
+---
+sidebar_position: 5
+---
+
+# RateLimit::undo
+
+> 最後に許可した試行を取り消します
+
+## 説明 {#description}
+
+```php
+public void RateLimit::undo()
+```
+
+このオブジェクトで最後に許可した[attempt()](./attempt.mdx)が保存した試行を削除します。その試行を数えるべきでないとわかったときに使います。最後の試行が拒否されていた場合や、`undo()`をすでに呼んだ場合は何もしません。
+
+## 例 {#example}
+
+CMSのログインでは、2つの制限を確認します。2つ目が拒否したら1つ目の試行を取り消し、ログインに成功したらアドレスの試行として数えません。
+
+```php title="htdocs/_fegg/core/src/Controller/Cms/Login.php"
+$perAddress = new RateLimit('cms-login-address', 20, 900);
+$perLogin   = new RateLimit('cms-login', 5, 900);
+if ($perAddress->attempt($ip)) {
+    $this->redirect($this->page['prefix'] . 'login/index/LOCKED');
+}
+if ($perLogin->attempt($loginKey)) {
+    $perAddress->undo();
+    $this->redirect($this->page['prefix'] . 'login/index/LOCKED');
+}
+
+// ... password checked
+$perLogin->clear($loginKey);
+$perAddress->undo();
+```

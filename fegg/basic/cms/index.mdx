@@ -50,7 +50,7 @@ A project that really needs jQuery loads its own copy in its `html_head.tpl`.
 
 ### Dates
 
-Date fields are `<input type="datetime-local">`: the browser shows its own picker. Print the value in the format the field expects, check it with `datetime()` and convert it before saving:
+Date fields are `<input type="datetime-local">`: the browser shows its own picker. Print the value in the format the field expects, check it with [`datetime()`](../../library/validation/methods/datetime.mdx) and convert it with `toDatetime()` before saving:
 
 ```html title="site/template/cms/tpl/news/form.tpl"
 {{ assign $format = "Y-m-d\TH:i" }}

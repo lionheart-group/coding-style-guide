@@ -1,0 +1,101 @@
+---
+sidebar_position: 1
+---
+
+# CMSのコントローラー
+
+> CMS画面のコントローラー側の仕組み（ベースクラス、`requirePost()`、CSRFトークン、ログイン、コアのCMS画面の変更）
+
+CMS画面は`Site\Controller\Cms\Controller`を継承します（`site/src/Controller/Cms/`の中では、`use`なしの`Controller`がこのクラスを指します）。ベースクラスは、コントローラーの関数が動く前に次のことをします。
+
+- ログインしていない訪問者をログインページに送ります。
+- `$_cmsSection`で指定したセクションの`$this->_lh`（`Fegg\Cms\Helper`）を作り、`$this->page['prefix']`と`$this->page['prev_num']`を設定します。
+- `Cache-Control: no-store`と`X-Robots-Tag: noindex`を送ります。
+- すべてのPOSTリクエストのCSRFトークンをチェックします。セッションのトークンがないPOSTには、403ページを返します。
+
+:::danger データを変更するアクションは、必ず最初に`requirePost()`を呼び出す
+
+CSRFトークンは、POSTのときにだけチェックします。保存、削除、並べ替えをするアクションは、`$this->requirePost()`で始めてください。これがないと、アクションはGETでも動きます。CMSのユーザーがログインしているあいだに、ほかのサイトのリンクや画像からデータを変更されてしまいます。`requirePost()`があれば、GETには405を返します。
+
+:::
+
+```php title="htdocs/_fegg/site/src/Controller/Cms/Event.php"
+<?php
+namespace Site\Controller\Cms;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Model;
+
+class Event extends Controller
+{
+    // The URL segment under /cms/ (/cms/event/...)
+    protected $_cmsSection = 'event';
+
+    public function __init()
+    {
+        parent::__init();
+        $this->_model = new Model(true, array('table' => 'cms_event', 'id' => 'event_id'));
+    }
+
+    public function update()
+    {
+        $this->requirePost();
+        // validate $this->in('title', 'POST') ..., then insertRow() / updateRow()
+    }
+
+    public function delete($internalId)
+    {
+        $this->requirePost();
+        $this->_model->delete($internalId);
+        $this->redirect($this->_lh->getBackPath('index/DELETED'));
+    }
+}
+```
+
+CMS画面のテンプレートで使うスクリプト、アイコン、リッチテキストの項目は、[CMSの画面とエディター](./index.mdx)を参照してください。
+
+## フォームとCSRFトークン {#forms-and-the-csrf-token}
+
+- `{{ hidden }}`を出力するフォームは、すでにトークンを送っています（ベースクラスがhiddenの値に追加します）。
+- それ以外のPOSTのフォームでは、`{{ include '/cms/parts/csrf' }}`でトークンを追加します。
+- 削除ボタンは、リンクではなく小さなPOSTのフォームにします。`link-alert`を付けると、送信前に確認します。
+
+```html title="htdocs/_fegg/site/template/cms/tpl/event/lists.tpl"
+<form class="link-alert" action="{{ $site.prefix }}/delete/{{ $post[$page.this_id] }}" method="post" data-message="削除してもよろしいですか？" style="display: inline;">
+    {{ include '/cms/parts/csrf' }}
+    <button type="submit" class="c-button is-micro is-danger">削除</button>
+</form>
+```
+
+- JavaScriptでは、`<meta name="csrf-token">`からトークンを読み、POSTの`cms_csrf`項目として送れます。
+- トークンはセッションのあいだ同じで（複数のタブでも動きます）、ログインすると変わります。
+
+## ログインとログアウト {#login-and-logout}
+
+ログインの画面は、コアのコントローラー（`Fegg\Controller\Cms\Login`、`Logout`）です。ログインの回数制限、削除されたユーザー、ユーザーの作成については、[セキュリティ](../security.mdx#cms-login)を参照してください。
+
+ログアウトは、CSRFトークン付きのPOSTです。`/cms/logout/`をリンクで開くと、ログアウトボタンを表示します。クラス`js-cms-logout`の付いたリンクは、直接POSTします（`_fegg/assets/js/base.js`）。CMSのフレームのテンプレートを`site/template/cms/tpl/`にコピーした場合は、ログアウトのリンクにこのクラスを追加してください。
+
+## コアのコントローラーの拡張 {#extending-a-core-controller}
+
+コアが提供するCMS画面（`/cms/login/`、`/cms/media/`、`/cms/image/`など）は、`htdocs/_fegg/core/src/Controller/Cms/`にあります。これらは編集しないでください。変更するには、`site/src/Controller/Cms/`にコアのクラスを継承した同じ名前のクラスを置き、変更する関数だけを書きます。サイトのクラスが先に見つかるので、そのURLではコアのクラスの代わりにサイトのクラスが使われます。
+
+```php title="htdocs/_fegg/site/src/Controller/Cms/Media.php"
+<?php
+namespace Site\Controller\Cms;
+
+defined('FEGG_CORE_DIR') || exit;
+
+// Changes only the /cms/media/ list
+class Media extends \Fegg\Controller\Cms\Media
+{
+    public function index($message = null)
+    {
+        // project-specific processing
+        parent::index($message);
+    }
+}
+```
+
+親の関数のシグネチャ（同じ引数と同じデフォルト値）は変えないでください。

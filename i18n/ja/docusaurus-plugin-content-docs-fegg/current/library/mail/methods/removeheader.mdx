@@ -1,0 +1,32 @@
+---
+sidebar_position: 5
+---
+
+# Mail::removeHeader
+
+> カスタムヘッダーを削除します
+
+## 説明 {#description}
+
+```php
+public self Mail::removeHeader( [ string $key = null ] )
+```
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考                                                 |
+| ---- | -------- | ---------- | ---------------------------------------------------- |
+| $key | string   | null       | ヘッダー名。省略すると、カスタムヘッダーをすべて削除します |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Mail;
+
+$mail = new Mail();
+$mail->pushHeader('X-Foo', 'bar');
+$mail->removeHeader('X-Foo');
+
+// Remove all custom headers
+$mail->removeHeader();
+```

@@ -1,0 +1,31 @@
+---
+sidebar_position: 7
+---
+
+# Trim::create
+
+> 画像を出力先のパスに保存します
+
+## 説明 {#description}
+
+```php
+public bool Trim::create()
+```
+
+リサイズした画像を、[Trim::setImage](./setimage.mdx)に渡した出力先のパスに保存します。足りないディレクトリは作成します。JPEG画像は品質90で保存します。
+
+画像はまず出力先のパスと同じ場所に書き込み、その後で名前を変えます。そのため、同時に来たリクエストが書きかけのファイルを読むことはありません。保存できなかった場合は`false`を返します。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Trim;
+
+$trim = new Trim();
+$trim->setImage('path/to/image.jpg', 'path/to/converted.jpg');
+
+$trim->resizeTrim(300, 300, 'm');
+if (!$trim->create()) {
+    // could not be saved
+}
+```

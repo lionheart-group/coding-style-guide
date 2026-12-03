@@ -1,0 +1,31 @@
+---
+sidebar_position: 3
+---
+
+# File::copyFile
+
+> ファイルをコピーします
+
+## 説明 {#description}
+
+```php
+public bool File::copyFile( string $source, string $dest )
+```
+
+`$source`を`$dest`にコピーし、コピーしたファイルのパーミッションを`0644`（誰でも読める）にします。`$source`がファイルでない場合や、コピーに失敗した場合は`false`を返します。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考             |
+| ------- | -------- | ---------- | ---------------- |
+| $source | string   |            | コピー元のファイル |
+| $dest   | string   |            | コピー先のファイル |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\File;
+
+$file = new File();
+$file->copyFile('path/to/foo.txt', 'path/to/bar.txt');
+```

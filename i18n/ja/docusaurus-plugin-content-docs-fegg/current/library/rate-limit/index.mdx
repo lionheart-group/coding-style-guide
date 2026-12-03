@@ -1,0 +1,94 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# はじめに
+
+> 1人の訪問者が同じ操作をできる回数を制限します
+
+`Fegg\Tool\RateLimit`は、1つのキー（IPアドレス、ログインIDなど）について、`$window`秒の間に許す試行を最大`$max`回にします。メールを送るフォーム、ログイン、そのほかボットが繰り返せる操作に使います。試行の回数は、コアのテーブル`rate_limit`で数えます。
+
+## 使用方法 {#how-to-use}
+
+`Fegg\Tool\RateLimit`をインポートし、バケット名、許す試行回数、期間を渡して作成してから、[attempt()](./methods/attempt.mdx)を呼びます。試行を**拒否する**ときに`true`を返します。
+
+```php title="Controller"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Tool\RateLimit;
+
+class Entry extends Controller
+{
+    public function post()
+    {
+        $this->requirePost();
+
+        // 5 entries an hour from one address
+        $limit = new RateLimit('entry', 5, 3600);
+        if ($limit->attempt((string) $_SERVER['REMOTE_ADDR'])) {
+            $this->redirect('/entry/error.html');
+        }
+
+        // ... check and save the entry
+    }
+}
+```
+
+バケットは制限の名前です。同じキーでも、バケットごとに別々に数えます。
+
+## 試行の数え方 {#how-attempts-are-counted}
+
+- 試行は、行った時点から`$window`秒の間数えます（決まった時間帯で区切らない、スライディングウィンドウです）。
+- [attempt()](./methods/attempt.mdx)は試行を**先に**保存してから数えます。そのため、並行して送られたリクエストが、どれも保存される前にそろってチェックを通ることはありません。
+- 拒否した試行は自分の行を削除します。そのため、試行を続けるクライアントがロックを延ばすことはありません。数えている中で最も古い試行が期間より古くなれば、もう一度試行できます。
+- キーそのものは保存しません。各行にはバケットと、バケットとキーのsha256ハッシュだけを持つので、テーブルにアドレスやログインIDは残りません。
+- ときどき（許可した試行のおよそ20回に1回）、1日より古い行を削除します。期間が1日より長いときは、期間より古い行を削除します。
+
+## テーブル {#the-table}
+
+`rate_limit`はコアのテーブル（`core/config/database/rate_limit.yaml`）で、`fegg-cli migration`で作成します（[fegg-cli](../../first/cli.mdx#migration)を参照）。
+
+**テーブルがないと何も制限しません**。ページが動き続けるように、すべての試行を許可し、リクエストのたびにPHPのエラーログに次の1行を書き込みます。
+
+```text
+Fegg: rate limiting is off (...). Run `fegg-cli migration` to create the table rate_limit.
+```
+
+`RateLimit`を使うプロジェクトを初めてデプロイしたら、`fegg-cli migration`を実行してください。
+
+## スケルトンでの使用箇所 {#in-the-skeleton}
+
+| 場所 | バケット | キー | 制限 |
+| :--- | :------- | :--- | :--- |
+| CMSのログイン（`core/src/Controller/Cms/Login.php`） | `cms-login` | ログインID＋アドレス | 15分に5回 |
+| CMSのログイン | `cms-login-address` | アドレス | 15分に20回 |
+| お問い合わせフォーム（`site/src/Controller/Contact.php`） | `contact:<template>` | アドレス | 1時間に`rate_limit_per_hour`回 |
+
+CMSのログインでは、ログインごとの制限で拒否したときに、アドレスの試行を取り消します（[undo()](./methods/undo.mdx)）。ログインに成功したら、そのログインの失敗を消し（[clear()](./methods/clear.mdx)）、アドレスの試行も取り消します。ロックされたログインには、ログイン画面にメッセージを表示します。
+
+お問い合わせフォームは、送ったメールの数を数えます。チェックするのは送信の直前です。制限は`site/config/contact/contact_config.php`の`$_RATE_LIMIT_PER_HOUR`で、デフォルトは5です（`0`で制限しません）。
+
+```php title="htdocs/_fegg/site/config/contact/contact_config.php"
+// Mails one visitor (IP address) can send per hour (Fegg\Tool\RateLimit); 0 = no limit
+$_RATE_LIMIT_PER_HOUR = 5;
+```
+
+:::note
+
+スケルトンは`$_SERVER['REMOTE_ADDR']`をアドレスとして使います。リバースプロキシやCDNの後ろにあり、訪問者のアドレスがそこでPHPに渡らない場合は、すべての訪問者がプロキシのアドレスになり、1つの制限を共有してしまいます。
+
+:::
+
+## エラー {#errors}
+
+- バケット名が空か64文字より長いとき、`$max`／`$window`が1未満のときは、`\InvalidArgumentException`を投げます。
+- テーブルがなくても例外は投げません（[テーブル](#the-table)を参照）。
+
+## 関数 {#methods}
+
+<CategoryDocCardList label="関数" />

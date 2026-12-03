@@ -1,0 +1,33 @@
+---
+sidebar_position: 4
+---
+
+# Model::setPrimary
+
+> 主キーのカラム名を設定します
+
+## 説明 {#description}
+
+```php
+public self Model::setPrimary( string $id )
+```
+
+主キーは、[id](./id.mdx)、[updateRow](./updaterow.mdx)、[delete](./delete.mdx)、[erase](./erase.mdx)など、IDを受け取るメソッドで使います。`$id`が単純な名前でない場合は`InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考                    |
+| ---- | -------- | ---------- | ----------------------- |
+| $id  | string   |            | 主キーのカラム名        |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model();
+$model->setPrimary('news_id');
+
+// Same as the following
+$model = new Model(false, array(
+    'id' => 'news_id',
+));
+```

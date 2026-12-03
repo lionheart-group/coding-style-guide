@@ -1,0 +1,51 @@
+---
+sidebar_position: 1
+title: RSS::__construct
+---
+
+# RSS::\_\_construct
+
+> フィードを読み込みます
+
+## 説明 {#description}
+
+```php
+public RSS::__construct( string $url, [ array $options = array() ] )
+```
+
+RSS 1.0、RSS 2.0、Atomのフィードを読み込んで解析します。エントリーは、その後[RSS::fetch](./fetch.mdx)または[RSS::fetchAll](./fetchall.mdx)で取り出せます。
+
+`http://`または`https://`のURLは、[Fegg\Http\Client](../../http-client/index.mdx)で取得します。それ以外の値は、ローカルのファイルとして読み込みます。
+
+次の場合は`\RuntimeException`を投げます。
+
+- URLを取得できない（接続エラー、タイムアウト、200以外のHTTPステータス）。
+- ファイルが存在しない、または読み込めない。
+- ドキュメントがXMLでない、またはRSSでもAtomでもない。
+
+## 引数 {#arguments}
+
+| 名前     | データ型 | デフォルト | 備考                             |
+| -------- | -------- | ---------- | -------------------------------- |
+| $url     | string   |            | フィードのURL、またはファイルのパス |
+| $options | array    | array()    | オプション（下表を参照）         |
+
+| キー    | データ型 | デフォルト | 備考                                                            |
+| ------- | -------- | ---------- | --------------------------------------------------------------- |
+| skip_pr | boolean  | false      | `true`にすると、タイトルに`PR:`を含む投稿（一部のブログサービスの広告）を除きます |
+| timeout | int      | 10         | リクエスト全体の秒数（接続は3秒）                               |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\RSS;
+
+try {
+    $rss = new RSS('https://example.com/feed', array('skip_pr' => true, 'timeout' => 5));
+} catch (\RuntimeException $e) {
+    // cannot be fetched, or not a feed: $e->getMessage()
+}
+
+// A local file
+$rss = new RSS(FEGG_SITE_DIR . '/data/feed.xml');
+```

@@ -1,0 +1,30 @@
+---
+sidebar_position: 3
+---
+
+# Pdo::count
+
+> SELECTの行数を数えるクエリを組み立てます
+
+## 説明 {#description}
+
+```php
+public self Pdo::count( string $table )
+```
+
+[select](./select.mdx)が組み立てるSELECTを囲んで、`Select Count(*) as number_of_records From (...) AS "count_temp"`を組み立てます。そのため、条件、JOIN、GROUP BYがあっても正しく数えます。結果は`one()['number_of_records']`で読みます。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考           |
+| ------ | -------- | ---------- | -------------- |
+| $table | string   |            | 対象テーブル名 |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$record = $db->setWhere('category = ?', 2)->count('cms_news')->execute()->one();
+$count = (int) $record['number_of_records'];
+```

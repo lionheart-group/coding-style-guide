@@ -1,0 +1,36 @@
+---
+sidebar_position: 1
+---
+
+# Embed::youtubeUrl
+
+> YouTube動画または再生リストの埋め込みURLを取得します
+
+## 説明 {#description}
+
+```php
+public static ?string Embed::youtubeUrl( string $url )
+```
+
+YouTube動画または再生リストのプレーヤーURL（`https://www.youtube-nocookie.com/embed/<id>`）を返します。`$url`が[YouTubeのURL](../index.mdx#youtube-urls)のどれにも当たらない場合は`null`を返します。開始時間は`?start=<seconds>`になり、ほかのパラメーターは取り除きます。YouTubeには問い合わせません。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| ---- | --------- | ------- | ------------------------------- |
+| $url | string    |         | YouTube動画ページのURL |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Embed;
+
+echo Embed::youtubeUrl('https://youtu.be/dQw4w9WgXcQ?t=1m30s');
+// -> "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=90"
+
+echo Embed::youtubeUrl('https://www.youtube.com/playlist?list=PLabc123');
+// -> "https://www.youtube-nocookie.com/embed/videoseries?list=PLabc123"
+
+var_dump(Embed::youtubeUrl('https://example.com/'));
+// -> NULL
+```

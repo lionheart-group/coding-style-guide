@@ -1,0 +1,35 @@
+---
+sidebar_position: 1
+---
+
+# Yaml::parseFile
+
+> YAMLファイルを読み込みます
+
+## 説明 {#description}
+
+```php
+public static array Yaml::parseFile( string $file )
+```
+
+ファイルを読み込み、その内容を配列で返します（[読み込めるもの](../index.mdx#what-it-reads)を参照）。
+
+ファイルを読めない場合や、`Yaml`が読み込めないYAMLの場合は`Fegg\Tool\YamlException`を投げます。メッセージはファイルと行で始まります（[エラー](../index.mdx#errors)を参照）。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考 |
+| ----- | -------- | ---------- | ---- |
+| $file | string   |            | ファイルのパス |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Yaml;
+
+$data = Yaml::parseFile(FEGG_SITE_DIR . '/config/shops.yaml');
+
+foreach ($data['shops'] as $shop) {
+    // $shop['name'], $shop['zip'] ...
+}
+```

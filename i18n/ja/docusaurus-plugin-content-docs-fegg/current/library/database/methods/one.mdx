@@ -1,0 +1,26 @@
+---
+sidebar_position: 35
+---
+
+# Pdo::one
+
+> 最後に実行したSELECTの最初の行を取得します
+
+## 説明 {#description}
+
+```php
+public array|null Pdo::one()
+```
+
+最後のSELECTまたはPRAGMAの最初の行を返します。行がなかったときは`null`を返します。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$row = $db->setWhere('news_id = ?', 1)->select('cms_news')->execute()->one();
+if ($row === null) {
+    // not found
+}
+```

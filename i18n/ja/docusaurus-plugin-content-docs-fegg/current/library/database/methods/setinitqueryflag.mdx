@@ -1,0 +1,28 @@
+---
+sidebar_position: 30
+---
+
+# Pdo::setInitQueryFlag
+
+> 実行後にクエリをリセットする動作に戻します（デフォルト）
+
+## 説明 {#description}
+
+```php
+public self Pdo::setInitQueryFlag()
+```
+
+[unsetInitQueryFlag](./unsetinitqueryflag.mdx)で無効にした、[execute](./execute.mdx)後のリセットを有効に戻します（デフォルトは有効です）。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Count and fetch with the same conditions
+$db->unsetInitQueryFlag()->setWhere('category = ?', 2);
+$count = $db->count('cms_news')->execute()->one();
+
+$db->setInitQueryFlag()->setLimit(10);
+$rows = $db->select('cms_news')->execute()->all();
+```

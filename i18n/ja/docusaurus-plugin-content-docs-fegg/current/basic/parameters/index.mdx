@@ -1,0 +1,31 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# パラメーターについて
+
+すべてのコントローラーが継承する`Fegg\Application`には、POST、GET、SESSION、COOKIEを扱うヘルパー関数があります。コントローラーで`$this->...`として呼び出します。
+
+## POST/GET {#postget}
+
+リクエストのデータを取得します。値は送られたまま返すので、バリデーションをして、出力時のエスケープはテンプレートに任せます。
+
+<CategoryDocCardList label="POST/GET" />
+
+## SESSION {#session}
+
+SESSIONのデータを設定し、読み込みます。`session_start()`は自分で呼び出さないでください。Feggは、最初に書き込んだとき（`setSession()`、`setTicket()`、CMS）にセッションを開始します。読み込み（`getSession()`、`{{ $session }}`）ではセッションを開始しないので、公開ページはクッキーを送らず、キャッシュできます。
+
+- セッションのクッキーは`HttpOnly`、`SameSite=Lax`です。リクエストがHTTPSのときは`Secure`も付きます（[HTTPS](../security.mdx#https)を参照）。
+- `session.use_strict_mode`が有効です。サーバーが発行していないセッションIDは、新しいIDに置き換えます。
+- セッションは、レスポンスの終了時に書き込みます（[レスポンスの終了](../controller.mdx#ending-a-response)を参照）。
+
+<CategoryDocCardList label="SESSION" />
+
+## COOKIE {#cookie}
+
+COOKIEのデータを設定し、読み込みます。`setCookie()`がクッキーに付ける属性は、[setCookie](./cookie/setcookie.mdx)で説明しています。
+
+<CategoryDocCardList label="COOKIE" />

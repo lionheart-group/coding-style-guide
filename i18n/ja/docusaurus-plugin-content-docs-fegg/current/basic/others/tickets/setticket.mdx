@@ -1,0 +1,57 @@
+---
+sidebar_position: 1
+---
+
+# Application::setTicket
+
+> フォーム用の使い捨てのチケットを発行します
+
+## 説明 {#description}
+
+```php
+public void Application::setTicket( string $name )
+```
+
+フォーム用の使い捨てのチケット（ランダムな文字列）を発行します。チケットはセッションに`ticket_{$name}`として保存し、同じ値を`ticket_{$name}`という名前のhidden項目として登録します。フォームでは、テンプレートのタグ`{{ hidden }}`で出力します。
+
+フォームが送信されたら、[Application::useTicket](./useticket.mdx)でチェックします。これで、同じフォームが2回処理されること（再読み込み、二重送信）を防ぎ、フォームのページから送られていない投稿を拒否できます。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考     |
+| :---- | :-------- | :------ | :---------- |
+| $name | string    |         | チケットの名前 |
+
+## 例 {#example}
+
+```php title="Controller"
+public function confirm()
+{
+    $this->setTicket('contact');
+    $this->displayPage('contact/confirm');
+}
+```
+
+```php title="Controller"
+echo $this->getSession('ticket_contact');
+```
+
+```html title="Output"
+670f2f1232f30d4d716c1bc9c8a58388
+```
+
+```html title="Template: contact/confirm.tpl"
+<form method="post" action="{{ base }}/contact/result.html">
+    {{ hidden }}
+    <button type="submit">Send</button>
+</form>
+```
+
+```html title="Output"
+<form method="post" action="/contact/result.html">
+    <input type="hidden" name="ticket_contact" value="670f2f1232f30d4d716c1bc9c8a58388">
+    <button type="submit">Send</button>
+</form>
+```
+
+`{{ hidden }}`は`setHidden()`で登録したすべての値を出力するので、ほかのhiddenの値もここに出力されます。

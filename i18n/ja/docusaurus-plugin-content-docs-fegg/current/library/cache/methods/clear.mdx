@@ -1,0 +1,28 @@
+---
+sidebar_position: 6
+---
+
+# Cache::clear
+
+> すべての値を削除します
+
+## 説明 {#description}
+
+```php
+public static int Cache::clear()
+```
+
+[ディレクトリ](./directory.mdx)にあるキャッシュファイルをすべて削除し、削除した数を返します。`fegg-cli cache:clear`はこの関数を呼びます。
+
+## 例 {#example}
+
+```php
+use Fegg\Tool\Cache;
+
+$count = Cache::clear();
+```
+
+```bash title="The same from the command line"
+./fegg-cli cache:clear
+# OK: 3 value(s) removed from /path/to/htdocs/_fegg/site/data/cache/data
+```

@@ -1,0 +1,32 @@
+---
+sidebar_position: 2
+---
+
+# Log::log
+
+> 文字列で指定したレベルで1件書き込みます
+
+## 説明 {#description}
+
+```php
+public static bool Log::log( string $level, string $message [, array $context = array() ] )
+```
+
+[Log::error()とほかのレベル](./levels.mdx)と同じ動きで、レベルを引数で渡します。レベルをコードの中で決める場合に使います。知らないレベルを渡すと`\InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前     | データ型 | デフォルト | 備考 |
+| -------- | -------- | ---------- | ---- |
+| $level   | string   |            | `debug`、`info`、`notice`、`warning`、`error`、`critical`、`alert`、`emergency`のいずれか（大文字・小文字は問いません） |
+| $message | string   |            | メッセージ。`{key}`は`$context['key']`に置き換わります |
+| $context | array    | `array()`  | JSONにして行に追加する値 |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Log;
+
+$level = $response['status'] >= 500 ? 'error' : 'warning';
+Log::log($level, 'Items API answered {status}', array('status' => $response['status']));
+```

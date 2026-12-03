@@ -1,0 +1,183 @@
+---
+sidebar_position: 3
+---
+
+# fegg-cli
+
+`fegg-cli`は、プロジェクトのルートにあるコマンドラインのエントリーポイントです。プロジェクトのルートで実行します。
+
+```bash
+./fegg-cli <command> [arguments]
+```
+
+このファイルはパスを定義するだけで（[ディレクトリ構造](./cont.mdx#entry-files-and-layout)を参照）、コマンドの本体は`htdocs/_fegg/core/src/Command/`にあります。問題が見つかると終了コード`1`で終わるので、CIでも使えます。
+
+| コマンド                                         | 内容 |
+| :---------------------------------------------- | :----------- |
+| `migration`                                     | YAMLのスキーマファイルから、テーブルを作成・変更します（SQLiteまたはMySQL） |
+| `migration:db2schema <file>`                    | 今のデータベースの構造をYAMLファイルに書き出します |
+| `db:schema [table] [--json]`                    | YAMLのスキーマファイルから、テーブルとカラムを一覧にします |
+| `template:lint [file ...]`                      | テンプレートを実行せずにチェックします |
+| `site:create NAME PATH`                         | サイトを追加します（フォルダと、`sites.php`、`route.php`の行） |
+| `site:list`                                     | サイトと、そのパス、フォルダを一覧にします |
+| `user:create LOGIN [NAME]`                      | CMSユーザーを追加します |
+| `user:password LOGIN`                           | CMSユーザーに新しいパスワードを設定します |
+| `user:list`                                     | CMSユーザーを一覧にします |
+| `user:hash`                                     | `FEGG_CMS_INITIAL_PASSWORD_HASH`に使うパスワードのハッシュを表示します |
+| `core:status`                                   | コアのバージョンと、このプロジェクトで変更したコアのファイルを表示します |
+| `core:update [vX.Y.Z] [--dry-run] [--force]`    | スケルトンのリポジトリからコアを更新します |
+| `doctor [URL]`                                  | `_fegg/`がWebから読めないことを確認します |
+| `dummy:create TABLE [COUNT]`                    | CMSのテーブルにダミーデータの行を追加します。本番では使えません（[ダミーデータ](../basic/cms/dummy.mdx#from-the-command-line)を参照） |
+| `dummy:remove TABLE [COUNT]` / `dummy:count TABLE` | ダミーデータの行（タイトルが【DUMMY】で始まる行）を削除する、または数えます |
+
+サブコマンドを付けずにコマンドのグループを実行すると、そのヘルプを表示します。`./fegg-cli core`、`./fegg-cli db`、`./fegg-cli template`、`./fegg-cli site`、`./fegg-cli user`、`./fegg-cli migration:help`、`./fegg-cli doctor:help`です。
+
+## migration {#migration}
+
+```bash
+./fegg-cli migration
+```
+
+YAMLファイルのテーブル定義とデータベース（SQLite、またはMySQL / MariaDB）を比べて、差分を適用します（テーブル、カラム、インデックスを追加します）。
+
+- コアのファイル（`core/config/database/`：`cms_user`、`cms_file`、`cms_image`、`rate_limit`）を先に読み、次にプロジェクトのファイル（`site/config/database/`）を読みます。同じ名前のファイルがプロジェクトにあれば、コアのファイルの代わりにそちらを使います。CMSを無効にしている場合（`$settings['cms'] = false`、[設定](./config/index.mdx#a-site-without-the-cms)を参照）は、`cms_user`、`cms_file`、`cms_image`の作成も削除もせず、最初のCMSユーザーも作りません。
+- 最初の1行に、環境とそのファイル、データベースを表示します。例：`Environment: staging (site/config/env/staging.php, /var/www/vhosts/*/p[0-9]*) / DB: sqlite:...`（[環境と秘密情報](./config/environments.mdx#test-servers-deployed-with-git-pull)を参照）。
+- データベースがすでに定義どおりなら`Fegg-cli migration diff : Not changed`、変更を適用したら`Fegg-cli migration diff : Finished migration`と表示します。
+- 続いて、`FEGG_CMS_INITIAL_LOGIN`が設定されていて、`cms_user`にユーザーが1人もいなければ、最初のCMSユーザーを作ります。パスワードは`FEGG_CMS_INITIAL_PASSWORD_HASH`（または`FEGG_CMS_INITIAL_PASSWORD`）、名前は`FEGG_CMS_INITIAL_NAME`です。既存のユーザーは変更せず、削除したユーザーも作り直さないので、デプロイのたびに実行しても問題ありません。使えるパスワードがない場合は、マイグレーションの後に終了コード1で終わります。
+- `fegg-cli core:update`は、コアを更新した後に自動でマイグレーションを実行します。
+- MySQLでは、YAMLの型をMySQLの型に対応させ、変更のあったテーブルをその場で変更します。[データベースの設定](../library/database/configuration.mdx#mysql)を参照してください。
+- `fegg-cli`を実行できないサーバーでは、CMSの`/cms/migrate/`を使います。同じ未適用の変更を表示し、「Run migration」ボタン（POST）で適用します。
+
+:::danger
+
+YAMLファイルだけが正しい定義です。データベースにあってもどのYAMLファイルにもないテーブルは**削除**され、YAMLにないカラムは**データごと削除**されます。すべてのテーブルが定義されているか確かでないときは、まずデータベースのコピーで実行してください。
+
+:::
+
+既存のデータベースからYAMLファイルを作るには、次のコマンドを使います。
+
+```bash
+./fegg-cli migration:db2schema htdocs/_fegg/site/config/database/dump.yaml
+```
+
+すべてのテーブルを1つのファイルに書き出します。そのまま使う場合は、テーブルごとのファイルに分けてください。
+
+## db:schema {#dbschema}
+
+```bash
+./fegg-cli db:schema             # every table
+./fegg-cli db:schema cms_news    # one table
+./fegg-cli db:schema --json      # as JSON
+```
+
+`core/config/database/`と`site/config/database/`で定義したテーブル、カラム（型、主キー、autoincrement、not null、デフォルト）、インデックスを一覧にします。データベースではなくYAMLファイルを読むので、データベースがなくても動きます。すべてのテーブルに必要なカラム（`valid`、`created`、`modified`）が欠けているテーブルがあれば、警告します。
+
+```text title="Output"
+cms_news  (htdocs/_fegg/site/config/database/cms_news.yaml)
+  news_id              INTEGER    primary key, autoincrement, not null
+  visible              BOOLEAN
+  category             INTEGER
+  title                TEXT
+  ...
+  valid                BOOLEAN
+  post_date            DATETIME
+  created              DATETIME
+  modified             DATETIME
+  index NEWS_ID unique (news_id)
+```
+
+## template:lint {#templatelint}
+
+```bash
+./fegg-cli template:lint                                         # every template in site/template and core/template
+./fegg-cli template:lint htdocs/_fegg/site/template/main/tpl/news/detail.tpl
+```
+
+テンプレートを実行せずにチェックし、問題ごとに`.tpl`ファイルと行を表示します。対象は、未知のタグ、閉じていないブロックや余分な`{{ end }}`、存在しない`include` / `transclude`の参照先、定義されていない修飾子、URLの属性、`<script>`、イベント属性の中でその場所に合ったエスケープをしていない出力です。
+
+```text title="Output (example)"
+htdocs/_fegg/site/template/main/tpl/news/detail.tpl:12: unknown modifier "nosuch" (define it in site/functions/*.php)
+htdocs/_fegg/site/template/main/tpl/news/detail.tpl:20: {{ $page.data.url }} starts a URL: write {{ $value|feggUrl }} so javascript: URLs are refused
+NG: 2 problem(s) in 1 template(s)
+```
+
+直すところがなければ`OK: <n> template(s)`と表示します。テンプレートを変更したら、毎回実行してください。
+
+## site:create / site:list {#site-create}
+
+```bash
+./fegg-cli site:create recruit /recruit/   # NAME PATH
+./fegg-cli site:list
+```
+
+`site:create`は、ひな形のフォルダ`core/dist/site/`（`index.tpl`、`not_found.tpl`、`template/siteframe.tpl`の入った`tpl/`、FLOCSSの`scss/`、`js/`、`img/`と`.htaccess`）を`site/template/recruit/`にコピーします。さらに、`site/config/sites.php`に`$sites['recruit'] = array('path' => '/recruit/');`を、`site/config/route.php`に`$route['recruit/'] = 'page/render/index';`を追加します。すでに使われている名前やパスは受け付けません。`site:list`は、各サイトの名前、パス、フォルダを表示します。[サイト](../basic/templates/index.mdx#sites)を参照してください。
+
+## CMSユーザー {#cms-users}
+
+```bash
+./fegg-cli user:create admin "Site administrator"   # LOGIN [NAME]; NAME defaults to LOGIN
+./fegg-cli user:password admin                      # set a new password
+./fegg-cli user:list                                # user_id, login and name of every CMS user
+```
+
+CMSユーザー（テーブル`cms_user`）を管理します。パスワードは、画面に表示せずに2回入力します。引数では渡しません（シェルの履歴に残るためです）。空のパスワードは使えませんが、長さの決まりはありません。パスワードは`password_hash()`で保存します。スクリプトから実行するときや、端末がない環境では、`--password-stdin`を使います。
+
+```bash
+printf '%s\n' "$CMS_PASSWORD" | ./fegg-cli user:create admin --password-stdin
+```
+
+`user:create`は、すでにあるログイン名を受け付けません。その場合は`user:password`を使います。CMSを無効にしていると、`user:*`のコマンドはどれも実行できません。
+
+`user:hash`は、パスワード（画面に表示せずに入力するか、`--password-stdin`）の`password_hash()`を表示します。コミットする環境ファイルの`FEGG_CMS_INITIAL_PASSWORD_HASH`に使います。
+
+:::note
+
+`/cms/register/`には、CMSへのログインと[開発者モード](./config/environments.mdx#developer-mode)が必要です。本番サーバーでは`fegg-cli`を使ってください。
+
+:::
+
+## core:status / core:update {#corestatus--coreupdate}
+
+`core:status` / `core:update [vX.Y.Z] [--dry-run] [--force]`は、[コアの更新](./update.mdx)を参照してください。
+
+`core:manifest`もありますが、スケルトンのメンテナー専用です（`core/manifest.json`を作り直します）。
+
+## doctor {#doctor}
+
+```bash
+./fegg-cli doctor                        # check the .htaccess files on disk
+./fegg-cli doctor https://example.com    # also request the live site
+```
+
+URLを付けないと、ディスク上のファイルを確認します。
+
+- `htdocs/_fegg/.htaccess`がアクセスを拒否していること
+- `htdocs/.htaccess`に`_fegg/`のルールがあり、`_fegg/assets/`、各サイトのフォルダの`css/` `js/` `img/` `font/`、`_fegg/site/up_dir/`のファイルを通すこと
+- `_fegg/assets/`、各サイトのフォルダ（`site/template/<site>/`）、アップロードのディレクトリ`site/up_dir/`に`.htaccess`があり、それぞれの種類のファイルだけを配信すること（[アップロード](../library/upload/index.mdx#protecting-the-upload-directory)を参照）
+
+URLを付けると、公開中のサイトに対して`_fegg/`の下のファイル（サイトのSCSSのソースと、アップロードのディレクトリの`.htaccess`を含む）とSQLiteのデータベース（ドキュメントルートの下にある場合）もリクエストし、読めたものを報告します。`/_fegg/assets/js/base.js`が配信されていることも確認します。
+
+問題がなければ`OK: https://example.com does not expose _fegg/`を、問題があれば`NG`と問題の一覧を表示します（終了コード`1`）。手元のマシンから本番のURLに対して実行できるので、FTPでアップロードした後の確認にはこれがいちばん簡単です。
+
+`htdocs/.htaccess`に古いルールがあると、失敗にはせずに`Warning:`の行を表示します。対象は、`<IfModule mod_php5.c>`のブロック（PHP 7と8では無視されます）と、Apache 2.2の`Order` / `Deny from`の行（`mod_access_compat`のないApache 2.4ではHTTP 500になります。`Require all denied`を使います）です。ファイルを`core/dist/htaccess.dist`と比べてください。
+
+## スケルトンの開発用コマンド {#developer-commands-in-the-skeleton}
+
+スケルトンのリポジトリには、テストとコードのチェックのためのComposerスクリプトもあります。Composerは開発にだけ使い、アプリケーションが`vendor/`を読み込むことはありません。
+
+| コマンド                    | 内容 |
+| :------------------------- | :----------- |
+| `composer test`            | PHPUnit：ユニットテストとHTTPの統合テスト（PHP 7.4から8.5）。`test:unit`と`test:integration`は片方だけを実行します |
+| `composer test:mysql`      | MySQLのテスト。`FEGG_TEST_MYSQL_DSN`、`FEGG_TEST_MYSQL_USER`、`FEGG_TEST_MYSQL_PASSWORD`で指定したサーバーに対して実行します（指定がなければスキップします） |
+| `composer analyse`         | PHPStan（レベル5、ベースラインあり） |
+| `composer cs:check`        | `core/src`とテストのPSR-12チェック（`composer cs:fix`で修正を適用します） |
+
+統合テストは`FEGG_ENV=development`と使い捨てのSQLiteデータベースで動くので、`site/data/db/db.db`には触れません。
+
+スケルトンでは、コアのCMSのファイルもビルドします。これらのファイルは`core:update`でビルド済みのものが届くので、プロジェクトでは実行しません。
+
+| コマンド               | 内容 |
+| :-------------------- | :----------- |
+| `npm run build:cms`   | コアのCMSのCSS、エディター（`assets/editor/`）、エディターが使うアイコンを`htdocs/_fegg/assets/`にビルドします（コミットします） |
+| `npm run typecheck`   | エディターのソースをTypeScriptでチェックします |
+| `npm run cms:vendor`  | CMSのライブラリ（SortableJSなど）を`node_modules`から`htdocs/_fegg/assets/vendor/`にコピーします |

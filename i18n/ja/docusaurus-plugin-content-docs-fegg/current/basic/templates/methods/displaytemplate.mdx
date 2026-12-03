@@ -1,0 +1,61 @@
+---
+sidebar_position: 3
+---
+
+# Application::displayTemplate
+
+> 渡した変数だけを使ってテンプレートを出力します
+
+## 説明 {#description}
+
+```php
+public void Application::displayTemplate( string $template, [ array $assignedValue = array() ] )
+```
+
+テンプレートを探し（サイトの`tpl/`、次に`core/template/`）、キャッシュがないか古ければコンパイルして、出力します。使えるのは`$assignedValue`の変数だけで、`$page`、`$site`、`$in`などは**設定されません**。ページを表示するときは[Application::displayPage](./displaypage.mdx)を使います。
+
+テンプレートエンジン自身も、`{{ include }}`と`{{ transclude }}`でこのメソッドを使っています。テンプレートの中では、`/`で始まらない名前は、そのテンプレートのディレクトリからの相対パスです。コントローラーから呼ぶときは、テンプレートのルートからの相対パスです。
+
+## 引数 {#arguments}
+
+| 名前           | データ型 | デフォルト | 備考 |
+| -------------- | --------- | ------- | ------- |
+| $template      | string    |         | `.tpl`を付けないテンプレート名（`foo/bar`） |
+| $assignedValue | array     | array() | テンプレートに渡す変数。キー`title`は`$title`になります |
+
+## 例 {#example}
+
+```php title="htdocs/_fegg/site/src/Controller/Foo.php"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+class Foo extends Controller
+{
+    public function bar()
+    {
+        $this->displayTemplate('foo/bar', array(
+            'title' => 'Hello',
+            'items' => array('a', 'b'),
+        ));
+    }
+}
+```
+
+```html title="htdocs/_fegg/site/template/main/tpl/foo/bar.tpl"
+<h1>{{ $title }}</h1>
+{{ foreach $items as $item }}<p>{{ $item }}</p>{{ end foreach }}
+{{ if $page.baz }}not shown: $page is not set{{ end }}
+```
+
+```html title="Output"
+<h1>Hello</h1>
+<p>a</p><p>b</p>
+```
+
+:::note
+
+テンプレートが見つからないときは`Fegg\Template\TemplateException`を投げます（[Lintとエラー](../lint.mdx)を参照）。
+
+:::

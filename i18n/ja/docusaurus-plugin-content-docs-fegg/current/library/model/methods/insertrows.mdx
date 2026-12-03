@@ -1,0 +1,37 @@
+---
+sidebar_position: 42
+---
+
+# Model::insertRows
+
+> 1つのトランザクションで複数の行を挿入します
+
+## 説明 {#description}
+
+```php
+public array Model::insertRows( array $rows )
+```
+
+1つの[トランザクション](./transaction.mdx)の中で、各行を[insertRow](./insertrow.mdx)で挿入し、新しいIDを順に並べて返します。1行でも失敗すると、どの行も挿入せず、例外をそのまま投げ直します。`$rows`の要素に配列でないものがあると`InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考                                     |
+| ----- | -------- | ---------- | ---------------------------------------- |
+| $rows | array    |            | 行のリスト（`column => value`の配列）    |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+$ids = $model->insertRows(array(
+    array('title' => 'First', 'category' => 1),
+    array('title' => 'Second', 'category' => 2),
+));
+// -> array(25, 26)
+```

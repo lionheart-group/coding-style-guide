@@ -1,0 +1,34 @@
+---
+sidebar_position: 8
+---
+
+# File::removeDirectory
+
+> ディレクトリを中身ごと削除します
+
+## 説明 {#description}
+
+```php
+public bool File::removeDirectory( string $directory )
+```
+
+`$directory`の下にあるファイルとサブディレクトリを再帰的にすべて削除し、最後に`$directory`自体を削除します。
+
+シンボリックリンクはたどりません。ディレクトリ内のリンクはリンクとして削除し、リンク先はそのまま残します。`$directory`自体がリンクの場合は、リンクだけを削除します。
+
+`$directory`がディレクトリでない場合や、削除できなかったものがある場合は`false`を返します。
+
+## 引数 {#arguments}
+
+| 名前       | データ型 | デフォルト | 備考                   |
+| ---------- | -------- | ---------- | ---------------------- |
+| $directory | string   |            | 削除するディレクトリ   |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\File;
+
+$file = new File();
+$file->removeDirectory($this->config['upload_dir']['path'] . '/image/' . $id . '/');
+```

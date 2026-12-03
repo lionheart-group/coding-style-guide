@@ -1,0 +1,92 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# 概要
+
+> 値をしばらくの間ファイルに保存します
+
+`Fegg\Tool\Cache`は、値を指定した秒数だけ保存し、次のリクエストで計算し直さずに済むようにします。ほかのサービス（フィードやAPI）の結果や、時間のかかるクエリの結果に使います。キーごとに、`$settings['cache_dir']`の中のファイルが1つできます。
+
+## 使用方法 {#how-to-use}
+
+関数はstaticです。`Fegg\Tool\Cache`をインポートし、キー、値を保存する秒数、値を返す関数を渡して[remember()](./methods/remember.mdx)を呼びます。
+
+```php title="Controller"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Tool\Cache;
+use Fegg\Tool\RSS;
+
+class Index extends Controller
+{
+    public function index()
+    {
+        try {
+            // Fetched at most once every 10 minutes
+            $this->page['posts'] = Cache::remember('blog-feed', 600, function () {
+                return (new RSS('https://blog.example.com/feed'))->fetchAll(5);
+            });
+        } catch (\RuntimeException $e) {
+            $this->page['posts'] = array();
+        }
+
+        $this->displayPage('index');
+    }
+}
+```
+
+値を左右するものはすべてキーに含めます（`'items-' . $category`）。キーにはどんな文字列でも使えます。ファイル名はキーのハッシュから作ります。
+
+## 関数が失敗したとき {#when-the-function-fails}
+
+値の期限が切れていて、関数が例外を投げた場合、期限切れの値が残っていれば`remember()`は**期限切れの値**を返し、キーと例外を書いた警告を[ログ](../log/index.mdx)に書き込みます（`Cache: expired value of blog-feed used, the new one failed: ...`）。そのため、ほかのサービスが止まっていてもページは表示できます。期限切れの値もなければ、例外をそのまま投げます。
+
+値を保存し直すのは関数が成功したときだけなので、次のリクエストでもう一度取得を試みます。`Fegg\Http\Halt`（関数の中でのリダイレクト）はcatchしません。
+
+## 値 {#values}
+
+値に含められるのは次のものです。
+
+- 配列、文字列、数値、真偽値、`null`
+- 日付（`\DateTime`と`\DateTimeImmutable`。[RSS](../rss/index.mdx)の記事に含まれています）
+
+それ以外のオブジェクトは、配列の中にあっても`\InvalidArgumentException`を投げます。そのため、キャッシュファイルを読み込むときにオブジェクトが作られることはありません。モデルの行（配列）を保存するか、オブジェクトを先に配列に変換してください。
+
+## ファイル {#files}
+
+| 設定 | デフォルト | 備考 |
+| :------ | :------ | :------ |
+| `$settings['cache_dir']` | `site/data/cache/data` | ファイルを置くディレクトリ（なければ作成します） |
+
+- ファイルは一時的な名前で書き込んでから名前を変えるので、書きかけのファイルをリクエストが読むことはありません。
+- 期限切れのファイルは、次に書き込まれるか`fegg-cli cache:clear`で削除されるまで残ります。上記の期限切れの値を使う場合を除き、ないものとして扱います。
+- 読み込めないファイルは、ないものとして扱います。
+- ディレクトリやファイルに書き込めないときは、ログに警告を書き、値を保存しません。その場合も`remember()`は値を返します。
+- `site/data/`はgitで管理しません。
+
+## 値の削除 {#clearing}
+
+`fegg-cli cache:clear`は、すべての値を削除します。値の中身が変わるデプロイの後などに使います。
+
+```bash
+./fegg-cli cache:clear
+# OK: 3 value(s) removed from /path/to/htdocs/_fegg/site/data/cache/data
+```
+
+[Cache::delete()](./methods/delete.mdx)は、1つのキーを削除します。たとえば、値の元になったデータをCMSで保存したときに使います。
+
+## エラー {#errors}
+
+- ttlが1秒未満のとき、または日付以外のオブジェクトを含む値のときは、`\InvalidArgumentException`を投げます。
+- `remember()`の関数が投げた例外は、期限切れの値がなければそのまま投げます（[関数が失敗したとき](#when-the-function-fails)を参照）。
+- ディレクトリやファイルに書き込めなくても、例外は投げません（[ファイル](#files)を参照）。
+
+## 関数 {#methods}
+
+<CategoryDocCardList label="関数" />

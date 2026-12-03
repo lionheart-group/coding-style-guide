@@ -1,0 +1,34 @@
+---
+sidebar_position: 13
+---
+
+# Upload::mimeType
+
+> 保存したファイルを送るときのMIMEタイプを取得します
+
+## 説明 {#description}
+
+```php
+public static string Upload::mimeType( string $path, string $extension )
+```
+
+`Upload::MIME_TYPES`で`$extension`に登録された最初のタイプを返します（大文字・小文字は区別しません）。表にない拡張子では、`finfo`がファイル`$path`から読み取ったタイプを返します。読み取れなければ`application/octet-stream`を返します。
+
+[Upload::upload](./upload.mdx)は、画像以外のファイルの`type`（[Upload::getUploadedData](./getuploadeddata.mdx)）にこの値を使います。
+
+## 引数 {#arguments}
+
+| 名前       | データ型 | デフォルト | 備考                       |
+| ---------- | -------- | ---------- | -------------------------- |
+| $path      | string   |            | 保存したファイルのパス     |
+| $extension | string   |            | ファイルの拡張子           |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Upload;
+
+echo Upload::mimeType($path, 'pdf');   // -> "application/pdf"
+echo Upload::mimeType($path, 'XLSX');  // -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+echo Upload::mimeType($path, 'svg');   // -> what finfo reads, e.g. "image/svg+xml"
+```

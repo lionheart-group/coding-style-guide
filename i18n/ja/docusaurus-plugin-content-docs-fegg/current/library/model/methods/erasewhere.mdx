@@ -1,0 +1,37 @@
+---
+sidebar_position: 52
+---
+
+# Model::eraseWhere
+
+> 条件に合う行を消去します（物理削除）
+
+## 説明 {#description}
+
+```php
+public int Model::eraseWhere( string $where, mixed $data )
+```
+
+`$where`に合うすべての行をテーブルから消し（`DELETE`）、削除した行数を返します。`$data`は1つの値、またはプレースホルダーごとに1つずつ値を並べた配列です。
+
+条件は必須です。`$where`が空だと`InvalidArgumentException`を投げます。本当にすべての行を削除するときは`'1 = 1'`を渡します。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考                             |
+| ------ | -------- | ---------- | -------------------------------- |
+| $where | string   |            | `?`プレースホルダーを使った条件  |
+| $data  | mixed    |            | プレースホルダーに入れる値       |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+// Remove the rows deleted with delete()
+$erased = $model->eraseWhere('valid = ?', 0);
+```

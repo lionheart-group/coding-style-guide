@@ -1,0 +1,23 @@
+---
+sidebar_position: 28
+---
+
+# Pdo::unsetRegularUseQueryForTable
+
+> 次のクエリだけテーブルごとの自動付加クエリを付けません
+
+## 説明 {#description}
+
+```php
+public self Pdo::unsetRegularUseQueryForTable()
+```
+
+次のクエリだけ、そのテーブルに設定した自動付加クエリ（`database_regular_use_query.php`の`table`。[設定](../configuration.mdx)を参照）を付けません。全テーブル共通の自動付加クエリは付きます。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$rows = $db->unsetRegularUseQueryForTable()->select('cms_news')->execute()->all();
+```

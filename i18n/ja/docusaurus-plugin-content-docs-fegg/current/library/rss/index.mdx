@@ -1,0 +1,59 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# はじめに
+
+> RSS / Atomフィードの読み込み
+
+`Fegg\Tool\RSS`は、RSS 1.0（RDF）、RSS 2.0、Atomのフィードを読み込み、投稿を配列で返します。フィードのURLは[Fegg\Http\Client](../http-client/index.mdx)で取得します（デフォルトのタイムアウトは10秒）。ローカルのファイルも読み込めます。
+
+## 使用方法 {#how-to-use}
+
+`Fegg\Tool\RSS`をインポートし、フィードのURLを渡して`new`で作成します。フィードを取得・読み込みできない場合や、RSSでもAtomでもない場合、コンストラクターは`\RuntimeException`を投げます。フィードが使えないことがあるときは、この例外をキャッチしてください。
+
+```php title="Controller"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Tool\RSS;
+
+class Index extends Controller
+{
+    public function index()
+    {
+        try {
+            $rss = new RSS('https://example.com/feed');
+            $this->page['posts'] = $rss->fetchAll(10);
+        } catch (\RuntimeException $e) {
+            $this->page['posts'] = array();
+        }
+
+        $this->displayPage('index');
+    }
+}
+```
+
+## エントリーのデータ {#entry-data}
+
+[RSS::fetch](./methods/fetch.mdx)と[RSS::fetchAll](./methods/fetchall.mdx)が返す各エントリーは、次のキーを持つ配列です。フィードにない項目は`''`になります（`category`と`tag`は空の配列）。
+
+| キー        | データ型      | 備考                                                            |
+| ----------- | ------------- | --------------------------------------------------------------- |
+| title       | string        | タイトル                                                        |
+| pubDate     | string        | フィードに書かれたままの日付（RSS 2.0：`pubDate`または`dc:date`、RSS 1.0：`dc:date`、Atom：`published`または`updated`） |
+| datetime    | DateTime/null | `pubDate`の`DateTime`オブジェクト。日付がない場合や読み取れない場合は`null` |
+| link        | string        | リンクのURL（Atom：`<link rel="alternate">`の`href`）           |
+| description | string        | 概要（RSS：HTMLエンティティをデコードしたもの、Atom：`summary`） |
+| content     | string        | `content:encoded`（HTMLエンティティをデコードしたもの）、Atom：`content` |
+| author      | string        | `dc:creator`（RSS 2.0：または`author`、Atom：`author` > `name`） |
+| category    | array         | カテゴリー名（RSS 2.0：`category`、RSS 1.0：`dc:subject`、Atom：`category`の`term`） |
+| tag         | array         | 常に空の配列（未実装）                                          |
+
+## 関数 {#methods}
+
+<CategoryDocCardList label="関数" />

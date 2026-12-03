@@ -1,0 +1,77 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# はじめに
+
+> アプリケーションログに書き込みます
+
+`Fegg\Log`は、アプリケーションログ（**`htdocs/_fegg/site/data/log/fegg-YYYY-MM-DD.log`**、1日1ファイル）に、1件を1行で書き込みます。コントローラー、`site/src/`の独自クラス、コマンドなど、どこからでも呼べます。捕まえられなかったエラーも、Feggがここに書き込みます（[ログとエラー](../../basic/logging.mdx)を参照）。
+
+## 使用方法 {#how-to-use}
+
+関数はstaticです。`Fegg\Log`をインポートし、[レベル](#levels)と同じ名前の関数を呼びます。
+
+```php title="Controller"
+use Fegg\Log;
+
+Log::info('Import finished', array('rows' => $count));
+Log::warning('Unknown category {id}', array('id' => $id));
+
+try {
+    $mail->send($to);
+} catch (\Exception $e) {
+    Log::error('Mail not sent to {to}', array('to' => $to, 'exception' => $e));
+}
+```
+
+```text title="site/data/log/fegg-2026-11-14.log"
+[2026-11-14 13:44:54 +09:00] INFO Import finished {"rows":120} | POST /cms/import/ 203.0.113.5
+[2026-11-14 13:44:54 +09:00] WARNING Unknown category 7 {"id":7} | GET /news/?category=7 198.51.100.20
+[2026-11-14 13:44:54 +09:00] ERROR Mail not sent to info@example.com {"to":"info@example.com","exception":"RuntimeException: SMTP connect() failed at /path/Contact.php:88"} | POST /contact/post/ 203.0.113.5
+```
+
+各行には、日時、レベル、メッセージ、JSONにしたコンテキストが並び、Webのリクエストではその後にメソッド、URL、訪問者のアドレスが続きます。
+
+- メッセージの`{key}`は`$context['key']`に置き換わります（文字列、数値、`true`／`false`、`__toString()`を持つオブジェクト）。
+- コンテキスト全体もJSONで追加します。例外（`\Throwable`）はクラス、メッセージ、ファイル、行で、ほかのオブジェクトはクラス名で書き込みます。
+- メッセージ中の改行は空白に変わるので、1件は必ず1行になります。
+- パスワード、トークン、個人情報をそのままログに書かないでください。
+
+## レベル {#levels}
+
+レベルはPSR-3のもので、低い順に次のとおりです。
+
+| レベル      | 用途 |
+| :---------- | :--- |
+| `debug`     | 開発中の詳しい情報 |
+| `info`      | 知っておくとよいことが起きた（インポートが終わった） |
+| `notice`    | 正常だが重要なこと |
+| `warning`   | 想定外だが、ページは対応できたこと（ほかのサービスが応答しなかった） |
+| `error`     | 何かが失敗した（メールを送れなかった、保存に失敗した） |
+| `critical`  | サイトの一部が動かない |
+| `alert`     | すぐに誰かが対応する必要がある |
+| `emergency` | サイトが使えない |
+
+`$settings['log_level']`より低いレベルは書き込みません（[設定](#settings)を参照）。
+
+## 設定 {#settings}
+
+| 設定 | デフォルト | 備考 |
+| :--- | :--------- | :--- |
+| `$settings['log_level']` | `''` | 書き込む最低のレベル。`''`なら、本番では`warning`、それ以外では`debug` |
+| `$settings['log_retention_days']` | `30` | これより古いファイルを削除します（1日1回確認）。`0`ならすべて残します |
+| `FEGG_LOG_DIR`（`env.php`または環境変数） | `site/data/log` | ログファイルのディレクトリ（なければ作成します） |
+
+```php title="htdocs/_fegg/site/config/settings.php"
+$settings['log_level'] = 'info';
+$settings['log_retention_days'] = 90;
+```
+
+`site/data/`はgitで管理せず、`htdocs/_fegg/.htaccess`でWebからのアクセスを拒否しています。ディレクトリやファイルに書き込めないときは、代わりにPHPのエラーログに書き込みます。
+
+## 関数 {#methods}
+
+<CategoryDocCardList label="関数" />

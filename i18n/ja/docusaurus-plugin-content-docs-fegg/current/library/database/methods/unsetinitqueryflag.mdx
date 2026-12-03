@@ -1,0 +1,28 @@
+---
+sidebar_position: 31
+---
+
+# Pdo::unsetInitQueryFlag
+
+> 実行後もクエリを残して、次のクエリで使えるようにします
+
+## 説明 {#description}
+
+```php
+public self Pdo::unsetInitQueryFlag()
+```
+
+[execute](./execute.mdx)の後も、設定した内容（項目、条件、JOIN、並び順、LIMITなど）を残し、次のクエリで使えるようにします。`Model::find()`は、同じ条件で件数と行を取得するためにこの関数を使っています。[setInitQueryFlag](./setinitqueryflag.mdx)で元に戻すか、[reset](./reset.mdx)ですべて消します。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Count and fetch with the same conditions
+$db->unsetInitQueryFlag()->setWhere('category = ?', 2);
+$count = $db->count('cms_news')->execute()->one();
+
+$db->setInitQueryFlag()->setLimit(10);
+$rows = $db->select('cms_news')->execute()->all();
+```

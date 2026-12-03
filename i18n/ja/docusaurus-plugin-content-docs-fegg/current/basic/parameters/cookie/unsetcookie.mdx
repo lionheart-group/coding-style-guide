@@ -1,0 +1,38 @@
+---
+sidebar_position: 3
+---
+
+# Application::unsetCookie
+
+> クッキーを削除します
+
+## 説明 {#description}
+
+```php
+public void Application::unsetCookie( string $name )
+```
+
+クッキーを削除します。過去の有効期限を付けて（パス`/`で）クッキーを送り直すので、ブラウザはそのクッキーを捨てます。現在のリクエストの残りの処理でも、`getCookie()`からは消えます。次のリクエストからは、ブラウザがそのクッキーを送らなくなります。
+
+削除できるのは、パスが`/`のクッキーだけです。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考     |
+| :---- | :-------- | :------ | :---------- |
+| $name | string    |         | クッキーの名前 |
+
+## 例 {#example}
+
+```php title="Controller - First request"
+$this->setCookie('foo', 'bar');
+```
+
+```php title="Controller - Second request"
+echo $this->getCookie('foo'); // -> bar
+$this->unsetCookie('foo');
+```
+
+```php title="Controller - Third request"
+echo $this->getCookie('foo'); // -> ''
+```

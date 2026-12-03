@@ -1,0 +1,37 @@
+---
+sidebar_position: 8
+---
+
+# Validation::time
+
+> 時刻の形式をチェックします
+
+## 説明 {#description}
+
+```php
+public boolean Validation::time( string $name, mixed $value, [ mixed $code = '' ] )
+```
+
+区切りの`:`を取り除いた値が、24時間表記の4桁`HHMM`（`00:00`〜`23:59`）であれば有効です。`9:30`は無効なので、`09:30`と書きます。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --- | --- | --- | --- |
+| $name | string | | 項目名（エラーメッセージのキー） |
+| $value | mixed | | チェックする値 |
+| $code | mixed | '' | エラーコード、エラーコードとパラメーターの配列、またはエラーメッセージ（[設定](../configuration.mdx)を参照） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Validation;
+
+$validation = new Validation();
+
+$validation->time('success', '09:30', array('@time', 'Time')); // -> true
+$validation->time('failed', '24:00', array('@time', 'Time')); // -> false
+
+var_dump($validation->getErrorMessage());
+// -> array('failed' => '<strong>Time</strong> の時間では登録できません')
+```

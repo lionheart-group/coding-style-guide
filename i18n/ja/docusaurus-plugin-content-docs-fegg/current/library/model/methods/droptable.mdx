@@ -1,0 +1,26 @@
+---
+sidebar_position: 55
+---
+
+# Model::dropTable
+
+> テーブルを削除します
+
+## 説明 {#description}
+
+```php
+public void Model::dropTable()
+```
+
+モデルのテーブルを削除します。クエリに失敗すると`Fegg\Database\QueryException`を投げます。
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table' => 'sample',
+));
+
+// Drop Table "sample"
+$model->dropTable();
+```

@@ -1,0 +1,45 @@
+---
+sidebar_position: 26
+---
+
+# Model::join
+
+> JOINを追加します
+
+## 説明 {#description}
+
+```php
+public self Model::join( string|array $table, [ string $type = 'INNER', string $on = null, mixed $data = [] ] )
+```
+
+別のテーブルを結合します。`$table`はテーブル名か`array('table', 'alias')`です。どちらも単純な名前でなければならず、それ以外は`InvalidArgumentException`を投げます。`$on`には`?`プレースホルダーを使え、`$data`は[where](./where.mdx)と同じように渡します。
+
+自動で付く`valid = 1`と公開フラグの条件は、モデル自身のテーブルにだけ効きます。結合したテーブルにも必要なら、`$on`に書き足してください。
+
+## 引数 {#arguments}
+
+| 名前   | データ型     | デフォルト | 備考                                                      |
+| ------ | ------------ | ---------- | --------------------------------------------------------- |
+| $table | string/array |            | テーブル名、または`array('table', 'alias')`               |
+| $type  | string       | 'INNER'    | `'INNER'`、`'LEFT'`、`'RIGHT'`（それ以外は`INNER`）       |
+| $on    | string       | null       | `?`プレースホルダーを使ったONの条件                       |
+| $data  | mixed        | []         | ONのプレースホルダーに入れる値                            |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+// Select cms_news.*, f.org_name
+// From "cms_news"
+// LEFT JOIN "cms_file" AS "f" ON f.file_id = cms_news.file_id AND f.valid = 1
+// Where ...
+$records = $model
+    ->select('cms_news.*, f.org_name')
+    ->join(array('cms_file', 'f'), 'LEFT', 'f.file_id = cms_news.file_id AND f.valid = ?', 1)
+    ->find();
+```

@@ -1,0 +1,43 @@
+---
+sidebar_position: 48
+---
+
+# Model::updateWhere
+
+> 条件に合う行を、列挙したカラムで更新します
+
+## 説明 {#description}
+
+```php
+public int Model::updateWhere( string $item, array $data, string $where, mixed $wh_data )
+```
+
+`$where`に合うすべての行を更新し、更新した行数を返します。新しく書くコードでは[updateRowsWhere](./updaterowswhere.mdx)を使ってください。`updateWhere()`は、`$item`に指定したカラムのうち`$data`にないものに`''`を書き込み、NULLを保存できません。
+
+`$wh_data`は1つの値、またはプレースホルダーごとに1つずつ値を並べた配列です。条件は必須です。`$where`が空だと`InvalidArgumentException`を投げます。本当にすべての行を更新するときは`'1 = 1'`を渡します。
+
+## 引数 {#arguments}
+
+| 名前     | データ型 | デフォルト | 備考                                         |
+| -------- | -------- | ---------- | -------------------------------------------- |
+| $item    | string   |            | カラム（カンマ区切り）                       |
+| $data    | array    |            | 値                                           |
+| $where   | string   |            | `?`プレースホルダーを使った条件              |
+| $wh_data | mixed    |            | プレースホルダーに入れる値                   |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+$item = 'title, content';
+$data = array(
+    'title'   => 'Sample title',
+    'content' => 'Sample content',
+);
+$updated = $model->updateWhere($item, $data, 'category = ? AND news_id > ?', array(2, 10));
+```

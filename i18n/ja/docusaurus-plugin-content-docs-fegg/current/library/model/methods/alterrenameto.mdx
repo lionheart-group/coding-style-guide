@@ -1,0 +1,32 @@
+---
+sidebar_position: 58
+---
+
+# Model::alterRenameTo
+
+> テーブル名を変更します
+
+## 説明 {#description}
+
+```php
+public void Model::alterRenameTo( string $rename )
+```
+
+モデルのテーブルの名前を変更します。モデル自体は古い名前のままなので、続けて使うときは[setTableName](./settablename.mdx)を呼びます。クエリに失敗すると`Fegg\Database\QueryException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考             |
+| ------- | -------- | ---------- | ---------------- |
+| $rename | string   |            | 新しいテーブル名 |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table' => 'sample',
+));
+
+// Alter Table "sample" RENAME TO "sample_old"
+$model->alterRenameTo('sample_old');
+```

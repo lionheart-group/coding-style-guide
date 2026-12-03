@@ -1,0 +1,35 @@
+---
+sidebar_position: 18
+---
+
+# Model::whereNull
+
+> カラムがNULLの行に絞り込みます
+
+## 説明 {#description}
+
+```php
+public self Model::whereNull( string $column, [ string $andOr = 'AND' ] )
+```
+
+`column IS NULL`を追加します。`$column`が単純な名前でない場合は`InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考                                                 |
+| ------- | -------- | ---------- | ---------------------------------------------------- |
+| $column | string   |            | カラム名                                             |
+| $andOr  | string   | 'AND'      | 前の条件とのつなぎ方（`AND`または`OR`）              |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+// ... Where image_id IS NULL AND ...
+$records = $model->whereNull('image_id')->find();
+```

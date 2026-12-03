@@ -1,0 +1,120 @@
+---
+sidebar_position: 1
+---
+
+# 環境と秘密情報
+
+サーバーごとの値と秘密情報（環境、データベース、APIキー、パスワード）は、`settings.php`も含めて、どこにもコミットしません。`feggEnv()`で読みます。
+
+```php
+$secret = feggEnv('FEGG_RECAPTCHA_SECRET', '');   // feggEnv(string $name, mixed $default = null)
+```
+
+`feggEnv()`は、次の順に探して最初に見つかった値を返します。
+
+1. 同じ名前の環境変数（Apacheの`SetEnv`、nginxの`fastcgi_param`、Dockerの`environment`など）
+2. **`htdocs/_fegg/site/config/env.php`のキー**
+3. **`htdocs/_fegg/site/config/env/<name>.php`のキー**。このサーバーのパスで選ばれる、コミット済みの環境ファイルです（[git pullでデプロイするテストサーバー](#test-servers-deployed-with-git-pull)を参照）
+4. `$default`
+
+`SetEnv`の値が届くのはWebだけです。`fegg-cli`（デプロイ後に実行する`fegg-cli migration`を含む）が見るのは、自分のシェルの環境変数とファイルだけです。サーバーで`fegg-cli`を実行する場合は、データベースの設定をファイルに置いてください。
+
+`env.php`はPHPの配列を返します。`.gitignore`に入っていて、サーバーごとに`site/config/env.php.dist`をコピーして作ります。
+
+```php title="htdocs/_fegg/site/config/env.php"
+<?php
+defined('FEGG_CORE_DIR') || exit;
+
+return array(
+    // production | staging | development
+    'FEGG_ENV' => 'development',
+
+    // Database. Default: SQLite file in site/data/db/db.db
+    // 'FEGG_DB_DSN'      => 'mysql:host=127.0.0.1;port=3306;dbname=example;charset=utf8mb4',
+    // 'FEGG_DB_USER'     => '',
+    // 'FEGG_DB_PASSWORD' => '',
+
+    // Contact form spam protection
+    'FEGG_RECAPTCHA_SITE_KEY' => '',
+    'FEGG_RECAPTCHA_SECRET'   => '',
+    'FEGG_TURNSTILE_SITE_KEY' => '',
+    'FEGG_TURNSTILE_SECRET'   => '',
+);
+```
+
+| 名前 | 用途 |
+| :--- | :------- |
+| `FEGG_ENV` | `production`（デフォルト。不明な値もこれになります） / `staging` / `development`。定数`FEGG_ENV`としても使えます |
+| `FEGG_DB_DSN`, `FEGG_DB_USER`, `FEGG_DB_PASSWORD`, `FEGG_DB_SLAVE_DSN` | データベースの接続（[データベース](./index.mdx#database)を参照） |
+| `FEGG_DB_PATH` | `FEGG_DB_DSN`を設定しないときの、SQLiteのファイルのパス |
+| `FEGG_RECAPTCHA_SITE_KEY`, `FEGG_RECAPTCHA_SECRET`, `FEGG_TURNSTILE_SITE_KEY`, `FEGG_TURNSTILE_SECRET` | お問い合わせフォームのスパム対策（[Captcha](../../library/captcha/index.mdx)を参照） |
+| `FEGG_SMTP_PASSWORD`（`FEGG_SMTP_HOST`、`FEGG_SMTP_USERNAME`） | SMTPでの送信（[メール](../../library/mail/index.mdx#smtp)を参照） |
+| `FEGG_LOG_DIR` | `site/data/log`の代わりに使う、アプリケーションログのディレクトリ |
+| `FEGG_UPLOAD_DIR` | CMSのアップロードに使う別のディレクトリ（デフォルトは`htdocs/_fegg/site/up_dir`。`site/config/upload_dir.php`を参照）。Webサーバーで`/_fegg/site/up_dir/`として配信する必要があります |
+| `FEGG_RECAPTCHA_SCORE_THRESHOLD` | 必要なreCAPTCHAのスコア（デフォルトは`0.5`。`1.0`にするとすべてのフォームを拒否するので、エラーメッセージの確認に使えます） |
+| `FEGG_CMS_INITIAL_LOGIN`, `FEGG_CMS_INITIAL_NAME`, `FEGG_CMS_INITIAL_PASSWORD_HASH`（または`FEGG_CMS_INITIAL_PASSWORD`） | 最初のCMSユーザー。[`fegg-cli migration`](../cli.mdx#migration)が作ります |
+| `FEGG_ENV_NAME` | 環境変数でだけ指定できます。`paths.php`の代わりに、使う`site/config/env/<name>.php`を選びます |
+
+独自のキーも同じように追加し、`feggEnv('NAME', $default)`で読みます。
+
+:::warning
+
+**`env.php`も、パスに合う環境ファイルもないサイトは、本番として動きます。** 手元のマシンでは、`'FEGG_ENV' => 'development'`を書いた`env.php`を作ってください。作らないと、開発者にもエラーの詳細が表示されません。LionHeartの開発サーバーのテストサーバーは、専用のファイルを置かなくても`staging`として動きます（次のセクション）。
+
+:::
+
+`FEGG_ENV`で、次のことが決まります。
+
+- [開発者モード](#developer-mode)になれるかどうか（本番ではなれません）
+- お問い合わせフォームが、管理者宛てのメールをテスト用のアドレスに送るかどうか（本番以外）
+- `log_level`のデフォルト（本番では`warning`、それ以外では`debug`）
+
+## git pullでデプロイするテストサーバー {#test-servers-deployed-with-git-pull}
+
+LionHeartの開発サーバー（`http://p83.<project>.develop.lionheart.co.jp/`、プロジェクトのディレクトリは`/var/www/vhosts/<project>/p83`）では、`git pull`の後に`fegg-cli migration`を実行してデプロイします。サーバーに手でファイルを置けないので、テストサーバーの設定はコミットします。
+
+```php title="htdocs/_fegg/site/config/env/paths.php"
+return array(
+    // project root pattern (fnmatch; * and ? do not cross /) => environment file name
+    '/var/www/vhosts/*/p[0-9]*' => 'staging',
+);
+```
+
+```php title="htdocs/_fegg/site/config/env/staging.php"
+return array(
+    'FEGG_ENV' => 'staging',
+    // first CMS user, created by fegg-cli migration (see below)
+    'FEGG_CMS_INITIAL_LOGIN'         => 'admin',
+    'FEGG_CMS_INITIAL_PASSWORD_HASH' => '$2y$10$...',   // ./fegg-cli user:hash
+    // Turnstile test keys (no host name registration needed): always pass (2x00000000000000000000AB / 2x0000000000000000000000000000000AA always fail)
+    'FEGG_TURNSTILE_SITE_KEY' => '1x00000000000000000000AA',
+    'FEGG_TURNSTILE_SECRET'   => '1x0000000000000000000000000000000AA',
+);
+```
+
+どちらのファイルもスケルトンに入っています。プロジェクトのルート（`fegg-cli`のあるディレクトリ）を`paths.php`のパターンと照らし合わせ、最初に合ったもので`site/config/env/<name>.php`を選びます。ほかのパス（本番、手元のマシン）には影響しません。
+
+- **パスで判定する理由：** リクエストのホスト名は、クライアントが自由に決められます。ホスト名で判定すると、本番に`Host: x.develop.lionheart.co.jp`でリクエストするだけで、本番がテストの設定（必ず通るテスト用のCaptchaのキー、テスト用の管理者）に切り替わってしまいます。パスはサーバー側で決まり、`fegg-cli`からもWebと同じパスに見えます。
+- **確認方法：** デプロイのログにある`fegg-cli migration`の最初の行に、環境とそのファイルが表示されます（[fegg-cli](../cli.mdx#migration)を参照）。
+- **最初のCMSユーザー：** `cms_user`が空のあいだに、`fegg-cli migration`が1回だけ作ります（[fegg-cli](../cli.mdx#migration)を参照）。コミットするのはパスワードではなくハッシュ（`./fegg-cli user:hash`）です。最初にログインしたら、パスワードを変更してください。
+
+:::warning
+
+リポジトリを読める人は、誰でもこれらのファイルを読めます。置くのはテストサーバー用に作った値だけにして、本番のキーやパスワードは絶対に置かないでください。サーバー上の`env.php`と環境変数は、これらのファイルより優先されます。
+
+:::
+
+## 開発者モード {#developer-mode}
+
+Feggが開発者モード（定数`FEGG_DEVELOPER`が`'1'`）で動くのは、次の**両方**を満たすときだけです。
+
+- リクエストが`developer_ip`のアドレスから来ている
+- `FEGG_ENV`が`production`ではない
+
+開発者モードでは、次のようになります。
+
+- PHPのエラーを表示します。
+- 捕捉されなかった例外について、メッセージ、ファイルと行、テンプレートの行（`Template: <file>.tpl:<line>`）、スタックトレース、`$this->page`を表示します。ほかの訪問者にはエラーページを表示します（[ログとエラー](../../basic/logging.mdx)を参照）。どちらの場合も、エラーはPHPのエラーログとアプリケーションログに書かれます。
+- 404のページに、Feggが読み込もうとしたコントローラーのファイルを表示します。
+
+`developer_ip`だけでは、セキュリティの境界になりません。プロキシやロードバランサーの後ろでは、すべてのリクエストが同じアドレスから来ることがあります。

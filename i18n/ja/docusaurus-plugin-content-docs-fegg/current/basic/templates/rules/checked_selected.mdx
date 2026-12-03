@@ -1,0 +1,72 @@
+---
+sidebar_position: 8
+---
+
+# チェック/選択
+
+> checked, selected
+
+## 説明 {#description}
+
+```html
+{{ checked key=$optionValue value=$currentValue }}
+{{ selected key=$optionValue value=$currentValue }}
+{{ checked key=1 value=$currentValue typecheck=true }}
+```
+
+現在の値が、この入力や選択肢の値と一致するときに、` checked`（または` selected`。先頭にスペースが付きます）を出力します。
+
+- `key`は、この`<input>`/`<option>`の値です。変数、数値、引用符で囲んだ文字列で書きます。
+- `value`は現在の値です。通常はリクエスト（`$in.category`）か、保存されたデータ（`$page.data[$id]`）から取ります。
+- `value == key`のとき、または`value`が`key`を含む配列のとき（複数のチェックボックス、複数選択）に一致とみなします。
+- `typecheck=true`を付けると、`===`で比較します（`in_array`も厳密な比較になります）。
+- `value`が設定されていなければ、何も出力しません。
+
+タグは、ほかの属性の直後に、前にスペースを入れずに書きます。出力の先頭にスペースが付くためです。
+
+## 例 {#example}
+
+```php title="Controller"
+$this->page['current'] = 'value';
+```
+
+```html title="Template"
+<label><input type="radio" name="radio" value="value"{{ checked key='value' value=$page.current }}> value</label>
+<label><input type="radio" name="radio" value="other"{{ checked key='other' value=$page.current }}> other</label>
+
+<select name="select">
+    <option value="value"{{ selected key='value' value=$page.current }}>value</option>
+    <option value="other"{{ selected key='other' value=$page.current }}>other</option>
+</select>
+```
+
+```html title="Output"
+<label><input type="radio" name="radio" value="value" checked> value</label>
+<label><input type="radio" name="radio" value="other"> other</label>
+
+<select name="select">
+    <option value="value" selected>value</option>
+    <option value="other">other</option>
+</select>
+```
+
+### 複数のチェックボックス {#multiple-checkboxes}
+
+```php title="Controller"
+$this->page['data']['colors'] = array('red', 'blue');
+$this->page['colors'] = array('red', 'green', 'blue');
+```
+
+```html title="Template"
+{{ foreach $page.colors as $color }}
+<label><input type="checkbox" name="colors[]" value="{{ $color }}"{{ checked key=$color value=$page.data.colors }}> {{ $color }}</label>
+{{ end foreach }}
+```
+
+```html title="Output"
+<label><input type="checkbox" name="colors[]" value="red" checked> red</label>
+<label><input type="checkbox" name="colors[]" value="green"> green</label>
+<label><input type="checkbox" name="colors[]" value="blue" checked> blue</label>
+```
+
+`<select>`の`<option>`タグを配列からまとめて作るには、[オプション](./options.mdx)を参照してください。

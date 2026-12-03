@@ -1,0 +1,98 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# はじめに
+
+> アップロードとファイルのチェック
+
+## 使用方法 {#how-to-use}
+
+`Fegg\Tool\Upload`をインポートし、`new`で作成します。アップロードディレクトリを設定してから、`input[type="file"]`の`name`を渡して[Upload::upload](./methods/upload.mdx)を呼びます。
+
+```php title="Controller"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Tool\Upload;
+
+class Entry extends Controller
+{
+    public function post()
+    {
+        $this->loadConfig('upload_dir');
+
+        $upload = new Upload();
+        $upload->setUploadDir($this->config['upload_dir']['path'] . '/entry');
+        $upload->setMaxFileSize(5);
+        $upload->setFileType(array('jpg', 'jpeg', 'png', 'pdf'));
+
+        if ($upload->upload('file', uniqid('f_'), 'Attachment')) {
+            $data = $upload->getUploadedData('file');
+            // $data['name'], $data['org_name'], $data['type'], $data['size'] ...
+        } else {
+            $errors = $upload->getErrorMessage('file');
+        }
+    }
+}
+```
+
+`$this->loadConfig('upload_dir')`は、`site/config/upload_dir.php`（`path`は`htdocs/_fegg/site/up_dir`、`url`は`/_fegg/site/up_dir`）を読み込んで`$this->config['upload_dir']`に入れます。CMSの画面（`Fegg\Controller\Cms\Image`、`Media`、`Multi`）も、同じ方法でこのクラスを使っています。
+
+エラーメッセージは`file_error_message.php`で定義しています。[設定](./configuration.mdx)を参照してください。
+
+## チェックする内容 {#what-is-checked}
+
+[Upload::upload](./methods/upload.mdx)は、次の順にチェックします。
+
+1. アップロードエラーとサイズ（`@empty`、`@size`、`@failed`）。
+2. 拡張子が[setFileType](./methods/setfiletype.mdx)で許可されていること。スクリプトの拡張子（`php`、`phtml`、`phar`、`cgi`など）は、許可するリストに入れても拒否します（`@type`）。
+3. 内容が拡張子と一致していること（`@content`）。画像（`jpg`、`jpeg`、`png`、`gif`、`webp`）は`getimagesize()`で読み取れる必要があります。[Upload::MIME_TYPES](#mime-types)にある拡張子では、`finfo`が判定したMIMEタイプが、その拡張子に登録されたタイプのどれかである必要があります。`.jpg`に名前を変えたPHPファイルや、`.pdf`という名前のテキストファイルは拒否します。
+
+ファイルの保存は次のように行います。
+
+- ファイルは指定した名前（`uniqid('f_')`など）で保存し、訪問者のファイル名は使いません。元のファイル名（`org_name`）は、データベースにだけ保存してください。
+- ディレクトリはモード`0755`で作成し、ファイルは`0644`で保存します。
+
+## MIMEタイプ {#mime-types}
+
+`Upload::MIME_TYPES`は、拡張子ごとのタイプをまとめた唯一の表です（`jpg`、`png`、`gif`、`webp`、`pdf`、`docx`・`xlsm`・`pptx`などのOffice形式、`zip`、`txt`、`csv`）。拡張子ごとに、タイプを次のように使います。
+
+- アップロード時は、`finfo`の判定が登録されたタイプのどれかであれば受け付けます。
+- 保存したファイルを送るときは、最初のタイプを使います（[Upload::mimeType](./methods/mimetype.mdx)）。
+
+```php
+Upload::MIME_TYPES['docx'];
+// array('application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip', 'application/octet-stream')
+```
+
+表にない拡張子は、拡張子だけでチェックします。送るときは、`finfo`がファイルから読み取ったタイプを使います。
+
+## アップロードディレクトリの保護 {#protecting-the-upload-directory}
+
+アップロードディレクトリ`htdocs/_fegg/site/up_dir/`は、アクセスを拒否している`_fegg/`の中にあります。ルートの`.htaccess`は`/_fegg/site/up_dir/`へのアクセスだけを通し、存在しないファイル（まだ作っていないサイズの画像、`/file/<id>/`）はPHPに渡します。アップロードディレクトリがドキュメントルートの下にある場合は、[setUploadDir](./methods/setuploaddir.mdx)がそこに`.htaccess`（`Upload::HTACCESS`）を書き込みます（既存のファイルはそのままにします）。この`.htaccess`はアップロードできる種類のファイルだけを配信し、スクリプトを実行しないので、アップロードしたファイルがコードとして実行されることはありません。CMSのダッシュボードも、開いたときにこのファイルを書き込みます。スケルトンにも、このファイルが含まれています。
+
+`site/up_dir/.htaccess`やルートのルールがない場合は、`fegg-cli doctor`とCMSのダッシュボードが知らせます（[fegg-cli](../../first/cli.mdx#doctor)を参照）。FTPでアップロードするときは注意してください。多くのFTPクライアントはドットファイルを送りません。nginxでは`.htaccess`が無視されるので、[ディレクトリ構造](../../first/cont.mdx#protecting-_fegg)にある`location ^~ /_fegg/site/up_dir/`のブロックを使ってください。
+
+## 保存したファイルの送信 {#sending-stored-files}
+
+CMSは、保存したファイル（`/_fegg/site/up_dir/file/<id>/`、メディアと画像の画面）を`Fegg\Http\Download::sendHeaders()`で送ります。このメソッドは、`X-Content-Type-Options: nosniff`、正しい`Cache-Control`、元のファイル名をエスケープしたRFC 6266形式の`Content-Disposition`（ASCIIの代替名とUTF-8の名前）を送ります。HTML、SVG、XML、JavaScriptのファイルは常に添付ファイルとして送り、ブラウザ内には表示しません。自分のコントローラーで保存したファイルを送るときも、このメソッドを使ってください。
+
+```php title="Controller"
+use Fegg\Http\Download;
+
+Download::sendHeaders(array(
+    'type'     => $file['type'],
+    'size'     => filesize($path),
+    'org_name' => $file['org_name'],
+), false);              // false: browser cache only (private); true: public
+$this->halt(file_get_contents($path));
+```
+
+## 関数 {#methods}
+
+<CategoryDocCardList label="関数" />

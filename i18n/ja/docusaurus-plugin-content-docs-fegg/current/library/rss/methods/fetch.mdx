@@ -1,0 +1,27 @@
+---
+sidebar_position: 2
+---
+
+# RSS::fetch
+
+> フィードの次のエントリーを取得します
+
+## 説明 {#description}
+
+```php
+public mixed RSS::fetch()
+```
+
+次のエントリーを配列で返します（[エントリーのデータ](../index.mdx#entry-data)を参照）。エントリーが残っていなければ`false`を返します。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\RSS;
+
+$rss = new RSS('https://example.com/feed');
+
+while ($post = $rss->fetch()) {
+    // $post['title'], $post['link'], $post['datetime'] ...
+}
+```

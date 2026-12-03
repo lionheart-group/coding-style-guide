@@ -1,0 +1,25 @@
+---
+sidebar_position: 39
+---
+
+# Pdo::getLastIndexId
+
+> 最後に追加した行のIDを取得します
+
+## 説明 {#description}
+
+```php
+public string Pdo::getLastIndexId()
+```
+
+その接続で最後に実行したINSERTが生成したID（`PDO::lastInsertId()`）を、文字列で返します。同じインスタンスで、[execute](./execute.mdx)の直後に呼んでください。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$db->setValues(array('title' => 'Sample'))->insert('cms_news')->execute();
+$id = (int) $db->getLastIndexId();
+// -> 24
+```

@@ -1,0 +1,54 @@
+---
+sidebar_position: 59
+---
+
+# Model::pragma
+
+> テーブルにSQLiteのPRAGMAを実行します
+
+## 説明 {#description}
+
+```php
+public array Model::pragma( string $mode )
+```
+
+モデルのテーブルに対してSQLiteの`PRAGMA`を実行し、結果の行を返します。SQLite専用です。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考          |
+| ----- | -------- | ---------- | ------------- |
+| $mode | string   |            | PRAGMAのモード |
+
+### PRAGMAのモード {#pragma-mode}
+
+| モード       | クエリ                                                |
+| ------------ | ----------------------------------------------------- |
+| `table`      | `PRAGMA table_info("table")`（不明なモードもこれになります） |
+| `index_list` | `PRAGMA index_list("table")`                          |
+| `index`      | `PRAGMA index_info("table")`                          |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table' => 'cms_news',
+));
+
+// PRAGMA table_info("cms_news")
+$columns = $model->pragma('table');
+
+print_r($columns[0]);
+```
+
+```php title="Output"
+Array
+(
+    [cid] => 0
+    [name] => news_id
+    [type] => INTEGER
+    [notnull] => 1
+    [dflt_value] =>
+    [pk] => 1
+)
+```

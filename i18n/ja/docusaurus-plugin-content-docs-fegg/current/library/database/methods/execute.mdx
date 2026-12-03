@@ -1,0 +1,28 @@
+---
+sidebar_position: 32
+---
+
+# Pdo::execute
+
+> クエリを実行します
+
+## 説明 {#description}
+
+```php
+public self Pdo::execute()
+```
+
+[select](./select.mdx)などの組み立て用の関数を呼んでいればクエリを組み立て、そうでなければ[setQuery](./setquery.mdx)で設定したクエリを使って実行します。SELECTとPRAGMAはスレーブで実行し、その行は[all](./all.mdx)や[one](./one.mdx)で読みます。それ以外のクエリはマスターで実行します。トランザクション中は、すべてのクエリをトランザクションの接続で実行します。実行後は、組み立て中のクエリが消えます（[unsetInitQueryFlag](./unsetinitqueryflag.mdx)を参照）。
+
+接続やクエリに失敗すると`Fegg\Database\QueryException`を投げます。メッセージの最後には、値を埋め込んだSQLが付きます。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$rows = $db->setWhere('category = ?', 2)->select('cms_news')->execute()->all();
+
+$db->setValues(array('title' => 'Sample'))->insert('cms_news')->execute();
+$id = $db->getLastIndexId();
+```

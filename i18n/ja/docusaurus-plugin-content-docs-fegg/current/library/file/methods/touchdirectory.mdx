@@ -1,0 +1,33 @@
+---
+sidebar_position: 11
+---
+
+# File::touchDirectory
+
+> ディレクトリ内のファイルの更新日時を変更します
+
+## 説明 {#description}
+
+```php
+public bool File::touchDirectory( string $directory, string $datetime )
+```
+
+`$directory`の下にあるすべてのファイルとサブディレクトリ（再帰的）の更新日時を、`strtotime()`で解釈した`$datetime`にします。シンボリックリンクは飛ばします。
+
+`$directory`がディレクトリでない場合、`$datetime`を解釈できない場合、更新日時を変更できなかったものがある場合は`false`を返します。
+
+## 引数 {#arguments}
+
+| 名前       | データ型 | デフォルト | 備考                                   |
+| ---------- | -------- | ---------- | -------------------------------------- |
+| $directory | string   |            | 対象のディレクトリ                     |
+| $datetime  | string   |            | 日時（`strtotime()`で扱える形式）      |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\File;
+
+$file = new File();
+$file->touchDirectory('path/to/foo', '2024-04-01 10:00:00');
+```

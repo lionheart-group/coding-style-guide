@@ -1,0 +1,40 @@
+---
+sidebar_position: 2
+---
+
+# Client::get
+
+> GETリクエストを送ります
+
+## 説明 {#description}
+
+```php
+public array Client::get( string $url [, array $headers = array() ] )
+```
+
+`array('status' => int, 'body' => string)`を返します。エラーのステータスのレスポンスも通常どおり返り、通信に失敗したときは`Fegg\Http\ClientException`を投げます（[エラー](../index.mdx#errors)を参照）。
+
+## 引数 {#arguments}
+
+| 名前     | データ型 | デフォルト | 備考 |
+| -------- | -------- | ---------- | ---- |
+| $url     | string   |            | `http://`または`https://`のURL（クエリ文字列を含む） |
+| $headers | array    | `array()`  | リクエストヘッダー。1つずつ`'Name: value'`の形で書きます |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Http\Client;
+
+$query = http_build_query(array('category' => 2, 'q' => $this->in('q')));
+$response = (new Client())->get('https://api.example.com/items?' . $query, array(
+    'Accept: application/json',
+    'Authorization: Bearer ' . feggEnv('ITEMS_API_TOKEN'),
+));
+
+if ($response['status'] === 200) {
+    $items = json_decode($response['body'], true);
+}
+```
+
+トークンはコードに書かず、`feggEnv()`で`env.php`から読みます（[設定](../../../first/config/environments.mdx)を参照）。

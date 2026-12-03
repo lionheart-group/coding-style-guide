@@ -1,0 +1,33 @@
+---
+sidebar_position: 1
+title: Upload::__construct
+---
+
+# Upload::\_\_construct
+
+> アップローダーを作成し、エラーメッセージを読み込みます
+
+## 説明 {#description}
+
+```php
+public Upload::__construct( [ string $languageCode = null ] )
+```
+
+`file_error_message.php`からエラーメッセージを読み込みます（[設定](../configuration.mdx)を参照）。初期設定は、アップロードディレクトリなし、最大ファイルサイズ2MB、ファイル形式`jpg`、`jpeg`、`png`、`gif`です。
+
+## 引数 {#arguments}
+
+| 名前          | データ型 | デフォルト | 備考                                                             |
+| ------------- | -------- | ---------- | ---------------------------------------------------------------- |
+| $languageCode | string   | null       | 言語コード。指定すると`config/{languageCode}/file_error_message.php`を使います |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Upload;
+
+$upload = new Upload();
+
+// English error messages from config/en/file_error_message.php
+$upload = new Upload('en');
+```

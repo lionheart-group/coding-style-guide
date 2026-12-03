@@ -35,8 +35,6 @@ echo $this->getSession('none'); // -> '' (empty string)
 
 ### Get all session data
 
-If you omit the argument, `getSession` returns all SESSION data.
-
 ```php title="Controller - First request"
 $this->setSession('foo', 'bar');
 $this->setSession('baz', 'qux');

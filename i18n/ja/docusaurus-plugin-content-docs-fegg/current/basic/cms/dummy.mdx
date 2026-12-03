@@ -1,0 +1,84 @@
+---
+sidebar_position: 3
+---
+
+# ダミーデータ
+
+> 本番以外の環境で、CMSの投稿タイプにダミーの投稿を入れ、一覧、ページ、ページングを中身のある状態で確認します
+
+テストサーバーや開発サーバー（`FEGG_ENV`が`production`以外）では、投稿タイプの一覧の「新規追加」の隣に「ダミーデータ」ボタンを置けます。ボタンを押すと開く画面で、ダミーの投稿を作り、編集できる形で表示して登録できます。登録したダミーの投稿を削除することもできます。本番ではボタンは表示されず、画面は404になります。
+
+## 有効にする {#turning-it-on}
+
+投稿タイプのCMSコントローラーにトレイトを追加します。`$_dummyOptions`は省略できます。
+
+```php title="site/src/Controller/Cms/Event.php"
+class Event extends Controller
+{
+    use \Fegg\Cms\Dummy\DummyActions;   // /cms/event/dummy/
+
+    protected $_cmsSection = 'event';
+
+    protected $_dummyOptions = array(
+        'category' => 'event',                              // the category column takes keys of $category_info['event']
+        'gallery'  => array('table' => 'cms_event_image'),  // gallery rows: post ID, image_id, ordered
+    );
+    // ...
+}
+```
+
+次に、一覧テンプレートにボタンと、ボタンで開くモーダルを置きます。
+
+```html title="site/template/cms/tpl/event/lists.tpl"
+{{ include head '/cms/dummy/html_head' }}
+{{ transclude '/cms/frame/siteframe' }}
+{{ section body }}
+
+<h1 class="c-h1">{{ $page.mode_title }} <a href="{{ $site.prefix }}/add" class="c-button is-small is-primary">新規追加</a> {{ include '/cms/dummy/button' }}</h1>
+```
+
+スケルトンでは、ニュース（`Cms\News`、カテゴリーあり）とLab（`Cms\Lab`、ギャラリーあり）で有効になっています。
+
+| オプション | 動作 |
+| :----- | :----------- |
+| `'category' => 'news'` | `category`カラムに、`$category_info['news']`（`site/config/category_info.php`）のキーを入れます |
+| `'gallery' => array('table' => ...)` | ダミー画像を使ったギャラリーの行を追加します。カラムは`'parent'`（デフォルトは投稿の主キー）、`'image'`（`image_id`）、`'order'`（`ordered`）です |
+| `'marker' => array('column' => ..., 'prefix' => ...)` | ダミーの投稿に目印を付ける場所です。デフォルトでは`title`の先頭に【DUMMY】を付けます。`title`カラムのないテーブルでは設定してください |
+
+## 画面 {#the-screen}
+
+- **投稿の作成。** 画面はデータベースからテーブルのカラムを読み、各カラムをどう埋めるかを名前と型から推測します。推測した内容は、どのカラムでも変更できます。
+
+  | カラム | 入る値 |
+  | :----- | :---------- |
+  | `title`, `subject` | 短いタイトル |
+  | `content`, `body`, `detail` | 記事のHTML（見出し、段落、リスト、引用、表、画像）。`short`、`medium`、`long`、`random`から選びます。`long:42`のように番号を付けると、同じ記事をもう一度作れます |
+  | `*_image`, `image_id` ... (INTEGER) | ランダムなダミー画像 |
+  | `category` | ランダムなカテゴリー（`category`オプションを指定した場合） |
+  | `name`, `company`, `address`, `zip` ... | 名前、会社名、住所、郵便番号 |
+  | `email`, `url`, `tel` | `dummy{n}@example.com`、`https://example.com/dummy/{n}/`、`03-0000-{n}`（`{n}`は行の番号）。実在のアドレスは使いません |
+  | `visible` | `1` |
+  | 日付、`BOOLEAN`、`INTEGER` | 過去1年以内の日付、0か1、0から100の数 |
+  | その他の`*_id` | 空（NULL） |
+
+- **プレビュー。** 「プレビュー」を押すと、投稿を編集できる項目として表示します。「プレビューの内容で登録」を押すと、編集した内容で登録します。「作成して登録」は、プレビューせずに新しい投稿を登録します。一度に100件まで作れ、すべて登録されるか、1件も登録されないかのどちらかです。
+- **削除。** 新しい順にN件、またはすべてのダミーの投稿を、ギャラリーの行と一緒に完全に削除します。削除するのは、目印の付いた投稿（タイトルが【DUMMY】で始まる投稿）だけです。
+
+値はサーバー側で、Fegg自身が持つ日本語の単語から作ります。ほかのサイトからは何も読み込みません。記事のHTMLにはエディターが書く要素だけが入り、CMSのフォームと同じく`HtmlSanitizer::clean()`を通して保存します。
+
+## 画像 {#images}
+
+コアには、2枚のプレースホルダー画像（`_fegg/assets/img/dummy/`）があります。独自の画像を使うには、`site/template/cms/img/dummy/`に画像を置きます。投稿で初めて画像が必要になったときに、各画像をCMSの画像として登録します（ファイル名が【DUMMY】で始まる`cms_image`の行）。以降の投稿では、その画像を使い回します。
+
+## コマンドラインから {#from-the-command-line}
+
+`fegg-cli`でも、推測した設定でダミーの行を作成、削除できます。本番では実行できません。
+
+```bash
+./fegg-cli dummy:create cms_news 20 --category=news
+./fegg-cli dummy:create cms_lab 5 --gallery=cms_lab_image
+./fegg-cli dummy:count cms_news
+./fegg-cli dummy:remove cms_news        # all dummy rows (dummy:remove cms_news 5: the newest 5)
+```
+
+記事の中の画像のURLは、ドキュメントルートに置いたサイト向けに書かれます（`/_fegg/site/up_dir/...`）。

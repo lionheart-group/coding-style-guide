@@ -1,0 +1,32 @@
+---
+sidebar_position: 60
+---
+
+# Model::reset
+
+> チェーンで設定した条件を消します
+
+## 説明 {#description}
+
+```php
+public self Model::reset()
+```
+
+チェーンメソッド（where、having、order、join、group、select、listMax、current、limit）で設定した条件を消します。モデルはクエリを実行するたびに（失敗した場合も含めて）これを自動で行うので、組み立てたが実行しないチェーンを捨てるときだけ呼びます。テーブル、主キー、公開フラグ、バインドの型、ページャーはそのまま残ります。
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table' => 'cms_news',
+    'id'    => 'news_id',
+));
+
+$model->where('category = ?', 1)->order('post_date', 'desc');
+
+// Changed our mind: start again
+$model->reset();
+
+// Select * From "cms_news" Where 1 = 1 And "cms_news".valid = 1
+$records = $model->all();
+```
