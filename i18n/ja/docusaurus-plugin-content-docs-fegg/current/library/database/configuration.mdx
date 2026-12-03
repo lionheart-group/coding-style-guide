@@ -1,0 +1,121 @@
+---
+sidebar_position: 2
+---
+
+# 設定
+
+### データベース接続設定 {#database-connect-setting}
+
+接続は**htdocs/\_fegg/site/config/database\_config.php**で設定します。スケルトンのこのファイルは、次の値を`feggEnv()`で読みます（環境変数、次に`site/config/env.php`の順。[設定](../../first/config/environments.mdx)を参照）。そのため、ファイル自体はコミットし、どのサーバーでも同じ内容になります。
+
+| 名前                | デフォルト                  | 備考 |
+| ------------------- | --------------------------- | ------- |
+| `FEGG_DB_DSN`       | `sqlite:` + `FEGG_DB_PATH`  | PDOのDSN |
+| `FEGG_DB_USER`      | `''`                        | ユーザー名（MySQL） |
+| `FEGG_DB_PASSWORD`  | `''`                        | パスワード（MySQL） |
+| `FEGG_DB_SLAVE_DSN` | `FEGG_DB_DSN`               | 読み取り専用のレプリカ |
+| `FEGG_DB_PATH`      | `site/data/db/db.db`        | SQLiteのファイル。`FEGG_DB_DSN`なしで環境変数として設定すると、`env.php`の`FEGG_DB_DSN`より優先されます（テストで使っています） |
+
+このファイルは2つの項目を設定します。`dsn`、`username`、`password`はPHPの`PDO`に渡します。
+
+```php title="site/config/database_config.php (shape)"
+$database_config['master'] = array('dsn' => ..., 'username' => ..., 'password' => ...);
+$database_config['slave']  = array(
+    array('dsn' => ..., 'username' => ..., 'password' => ...), // more than one server allowed
+);
+```
+
+- `master`は、INSERT、UPDATE、DELETE、スキーマの変更、トランザクションに使います。SELECTとPRAGMAは、`slave`の中からランダムに選んだ1つを使います。データベースが1つなら、どちらも同じDSNにします。
+- 2つ目のデータベースを使うときは、`new \Fegg\Database\Pdo('name')`とすると、代わりに`name/database_config.php`と`name/database_regular_use_query.php`を読みます。
+
+### MySQL {#mysql}
+
+デフォルトはSQLiteです。MySQL（5.7 / 8.x）やMariaDBを使うときは、`site/config/env.php`（または環境変数）で接続を設定します。
+
+```php title="site/config/env.php"
+'FEGG_DB_DSN'      => 'mysql:host=127.0.0.1;port=3306;dbname=example;charset=utf8mb4',
+'FEGG_DB_USER'     => 'example',
+'FEGG_DB_PASSWORD' => '...',
+```
+
+- DSNには必ず`charset=utf8mb4`を付けてください。付けないと、絵文字などの4バイト文字が失われます。
+- 接続は`sql_mode = ANSI_QUOTES`で動きます。Feggは名前を`"`で囲むので、生のSQLでは文字列リテラルを**シングルクォート**で書いてください（`WHERE title = 'foo'`。`"foo"`はカラム名になります）。クエリはバッファリングされます。
+- **本番以外では接続が厳格モードになります**（`FEGG_ENV`がdevelopmentまたはstaging。[設定](../../first/config/environments.mdx)を参照）。カラムに入らない値は`QueryException`を投げます。たとえば`INT`のカラムへの`''`や文字列（`Incorrect integer value: '' for column 'image_id'`）、`CHAR`への255文字を超える文字列、存在しない日付です。本番では緩いモードのままなので、MySQLはエラーを出さずに`0`、切り詰めた文字列、ゼロの日付を保存します。厳格モードにしておくと、こうした誤りは本番サイトでデータを失う前に、開発サーバーでエラーとして見つかります。フォームで省略できる数値や日付のカラムには、バインドの型を指定してください（[addBindParam](../model/methods/addbindparam.mdx)を参照）。
+- `./fegg-cli migration`、`migration:db2schema`、`/cms/migrate/`は、MySQLでもSQLiteと同じように動きます。テーブルはInnoDB、`utf8mb4_unicode_ci`で作成し、変更があったテーブルはその場で変更します（`ADD` / `MODIFY` / `DROP COLUMN`）。
+
+YAMLの型は次のように対応します（YAMLに`VARCHAR(100)`のようにサイズを書いた場合は、書いたとおりに使います）。
+
+| YAMLの型   | MySQLの型      |
+| :--------- | :------------- |
+| `INTEGER`  | `INT`          |
+| `CHAR`     | `VARCHAR(255)` |
+| `TEXT`     | `MEDIUMTEXT`   |
+| `BOOLEAN`  | `TINYINT(1)`   |
+| `DATETIME` | `DATETIME`     |
+| `BLOB`     | `LONGBLOB`     |
+| `REAL`     | `DOUBLE`       |
+
+YAMLの型はカラムのコメント（`fegg:CHAR`）に残すので、`migration:db2schema`は同じYAMLを書き戻せます。`TEXT`カラムのインデックスは、先頭の191文字を使います。
+
+`fegg-cli migration`は、YAMLファイルにないテーブルとカラムを削除します（[migration](../../first/cli.mdx#migration)を参照）。サイトには専用のデータベースを用意し、ほかのアプリケーションと共有しないでください。
+
+スケルトンのMySQLのテストは、`composer test:mysql`で、`FEGG_TEST_MYSQL_DSN`、`FEGG_TEST_MYSQL_USER`、`FEGG_TEST_MYSQL_PASSWORD`に設定したサーバーに対して実行します。各テストは専用のデータベースを作成し、終わると削除します。
+
+### 自動付加クエリ設定 {#automatic-append-query-configuration}
+
+`Fegg\Model`と`Fegg\Database\Pdo`の組み立て用の関数で作ったクエリに自動で付け加えるクエリは、**htdocs/\_fegg/core/config/database_regular_use_query.php**で設定します。変更するときは、このファイルを`site/config/`にコピーします（[コアの上書き](../../first/cont.mdx#overriding-the-core)を参照）。ファイル全体が置き換わります。
+
+`CURRENT_TABLE`はテーブル名に、`now()`は現在の日時に置き換わります。クエリですでに設定している項目（たとえば`insertRow()`に渡した`valid`）は、重ねて付け加えません。
+
+```php title="core/config/database_regular_use_query.php"
+<?php
+defined('FEGG_CORE_DIR') || exit;
+
+/**
+ * Automatically appended queries
+ *
+ * Queries appended automatically when the "select", "insert", "update" and "delete" methods of the DB class run
+ * (to be extended as needed).
+ */
+$database_regular_use_query = array(
+    // Queries appended regardless of the table
+    'regular_use' => array(
+        'select' => array(
+            'where' => 'CURRENT_TABLE.valid = 1',
+            'order' => '',
+        ),
+        'count' => array(
+            'where' => 'CURRENT_TABLE.valid = 1',
+            'order' => '',
+        ),
+        'insert' => array(
+            'item' => 'modified = now(), created = now(), valid = 1',
+        ),
+        'update' => array(
+            'item' => "modified = now()",
+            'where' => '',
+        ),
+    ),
+
+    /*
+    // Queries appended per table
+    'table' => array(
+        'table_name' => array(
+            'select' => array(
+                'where' => 'show_flag = 0',
+                'order' => '',
+            ),
+            'insert' => array(
+                'item' => 'update_time = now(), create_datetime = now()',
+            ),
+            'update' => array(
+                'item' => 'update_time = now()',
+                'where' => '',
+            ),
+        ),
+    ),
+    */
+);
+```
+
+モデルに[必須のカラム](../model/index.mdx#required-columns)があるのは、これらのクエリのためです。これらのクエリを付け加えない方法は、`unsetRegularUseQuery()`、`unsetRegularUseQueryForTable()`、`disabledRegularUseQuery()`（[Model](../model/methods/unsetregularusequery.mdx)、[Pdo](./methods/unsetregularusequery.mdx)）を参照してください。

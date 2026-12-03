@@ -1,0 +1,30 @@
+---
+sidebar_position: 13
+---
+
+# Pdo::dropIndex
+
+> DROP INDEXのクエリを組み立てます
+
+## 説明 {#description}
+
+```php
+public self Pdo::dropIndex( string $index )
+```
+
+`Drop Index "index"`を組み立てます。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考           |
+| ------ | -------- | ---------- | -------------- |
+| $index | string   |            | インデックス名 |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Drop Index "sample_title"
+$db->dropIndex('sample_title')->execute();
+```

@@ -1,0 +1,59 @@
+---
+sidebar_position: 5
+---
+
+# Csv::parseUpload
+
+> フォームで送信されたCSVファイルを読み込みます
+
+## 説明 {#description}
+
+```php
+public static array Csv::parseUpload( string $field [, array $options = array() ] )
+```
+
+ファイル入力`$field`で送信されたファイルをPHPの一時ファイルから読み込み、[parse()](./parse.mdx)と同じ形で行を返します。ファイルは保存しません。エラーメッセージは、送信されたファイルの名前で始まります。
+
+読み込むのは、このリクエストでPHPがアップロードとして受け取ったファイル（`is_uploaded_file()`）のうち、名前が`.csv`か`.txt`で終わり、サイズが`max_size`バイト以下のものだけです。
+
+次の場合は`\RuntimeException`を投げます。
+
+- ファイルが送信されていない、またはその項目で複数のファイルが送信された
+- ファイルが、PHPが受け付けるサイズ（`upload_max_filesize`）または`max_size`より大きい
+- アップロードに失敗した
+- 名前が`.csv`か`.txt`で終わらない
+- 壊れた行がある、または`columns`の見出しが見つからない
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| -------- | --------- | --------- | ------- |
+| $field   | string    |           | ファイル入力の名前 |
+| $options | array     | `array()` | `max_size`（バイト。デフォルトは`5 * 1024 * 1024`で5MB）と、[parse()](./parse.mdx#options)の`header`、`columns`、`encoding` |
+
+## 例 {#example}
+
+```html title="Template"
+<form action="{{ $site.prefix }}/import" method="post" enctype="multipart/form-data">
+    {{ include '/cms/parts/csrf' }}
+    <input type="file" name="csv" accept=".csv">
+    <button type="submit">Import</button>
+</form>
+```
+
+```php title="CMS controller"
+use Fegg\Tool\Csv;
+
+try {
+    $rows = Csv::parseUpload('csv', array(
+        'header'   => true,
+        'columns'  => array('タイトル' => 'title', '投稿日' => 'post_date'),
+        'max_size' => 1024 * 1024,
+    ));
+} catch (\RuntimeException $e) {
+    $this->page['error'] = array($e->getMessage());
+    $this->displayPage($this->page['prefix'] . '/import');
+}
+```
+
+すべての行のチェックを含むインポート全体は、[ファイルのインポート](../index.mdx#importing-a-file)を参照してください。

@@ -1,0 +1,92 @@
+---
+sidebar_position: 1
+---
+
+# 拡張ライブラリについて
+
+Feggは軽量で記述量が少ないことを目指しているので、コントローラーの基底クラスには最小限の機能しかありません。それ以外の機能は、コア（`htdocs/_fegg/core/src/`）のライブラリクラスとして用意しています。
+
+## 使用方法 {#how-to-use}
+
+ライブラリはどれも名前空間付きのクラスで、オートローダーが読み込みます。`use`でインポートし、`new`で作成します。
+
+```php title="Controller"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Tool\Mail;
+use Fegg\Tool\Validation;
+
+class Contact extends Controller
+{
+    public function post()
+    {
+        $validation = new Validation();
+        $validation->required('mail', $this->in('mail'), array('@required', 'Email'));
+
+        if (!$validation->isError()) {
+            $mail = new Mail('Mail subject', 'Mail body');
+            $mail->send($this->in('mail'), 'Sender name', 'from@example.com');
+        }
+    }
+}
+```
+
+## 拡張ライブラリ {#extension-libraries}
+
+ライブラリは`Fegg\Tool\`名前空間にあります。`Fegg\Model`、`Fegg\Database\Pdo`、`Fegg\Http\Client`、`Fegg\Log`はフレームワークのクラスなので、`Fegg\Tool\`には入っていません。
+
+| ライブラリ | クラス | 説明 |
+| --- | --- | --- |
+| [バリデーション](./validation/index.mdx) | `Fegg\Tool\Validation` | フォームのバリデーション |
+| [データベース](./database/index.mdx) | `Fegg\Database\Pdo` | データベースへのアクセス（PDO） |
+| [モデル](./model/index.mdx) | `Fegg\Model` | モデル：クエリと行の操作 |
+| [ファイル](./file/index.mdx) | `Fegg\Tool\File` | ファイルとディレクトリの操作 |
+| [アップロード](./upload/index.mdx) | `Fegg\Tool\Upload` | アップロードとファイルのチェック |
+| [メール](./mail/index.mdx) | `Fegg\Tool\Mail` | メール送信（PHPMailer） |
+| [RSS](./rss/index.mdx) | `Fegg\Tool\RSS` | RSS／Atomフィードの読み込み |
+| [Trim](./trim/index.mdx) | `Fegg\Tool\Trim` | 画像のリサイズと切り抜き |
+| [Embed](./embed/index.mdx) | `Fegg\Tool\Embed` | YouTube動画とGoogleマップの埋め込み（エディターと同じ形式） |
+| [Captcha](./captcha/index.mdx) | `Fegg\Tool\Captcha\ReCAPTCHA`, `Fegg\Tool\Captcha\Turnstile` | Google reCAPTCHA／Cloudflare Turnstileの応答の検証 |
+| [Yaml](./yaml/index.mdx) | `Fegg\Tool\Yaml` | YAMLファイルの読み書き |
+| [HTTPクライアント](./http-client/index.mdx) | `Fegg\Http\Client` | ほかのサービスへのHTTPリクエスト |
+| [ログ](./log/index.mdx) | `Fegg\Log` | アプリケーションログへの書き込み |
+| [キャッシュ](./cache/index.mdx) | `Fegg\Tool\Cache` | 値をファイルに一定時間保存 |
+| [CSV](./csv/index.mdx) | `Fegg\Tool\Csv` | Excel向けCSVの書き出しと読み込み |
+| [レート制限](./rate-limit/index.mdx) | `Fegg\Tool\RateLimit` | 1人の訪問者が同じ操作をできる回数の制限 |
+| [サイトマップ](./sitemap/index.mdx) | `Fegg\Tool\Sitemap` | sitemap.xmlの書き出し |
+| [JSON-LD](./json-ld/index.mdx) | `Fegg\Tool\JsonLd` | 検索エンジン向けの構造化データ |
+| [フィード](./feed/index.mdx) | `Fegg\Tool\Feed` | サイトの投稿のRSS 2.0フィードの書き出し |
+
+## プロジェクトのライブラリ {#project-libraries}
+
+独自のクラスは、`Site\`名前空間で`htdocs/_fegg/site/src/`に置きます。同じようにオートロードされます。
+
+```php title="htdocs/_fegg/site/src/MyLib/Foo.php"
+<?php
+namespace Site\MyLib;
+
+defined('FEGG_CORE_DIR') || exit;
+
+class Foo
+{
+}
+```
+
+```php title="Controller"
+use Site\MyLib\Foo;
+
+$foo = new Foo();
+```
+
+## 外部ライブラリ {#external-libraries}
+
+次のライブラリは`htdocs/_fegg/core/vendor/`に同梱されていて、オートロードされます。
+
+- [PHPMailer](https://github.com/PHPMailer/PHPMailer)（7.2）
+  - [メール](./mail/index.mdx)で使います。名前空間は`PHPMailer\PHPMailer`です
+  - 送信に失敗すると`PHPMailer\PHPMailer\Exception`を投げます
+
+JSONはPHPの`json_encode`と`json_decode`で、YAMLは[Yaml](./yaml/index.mdx)で扱います。

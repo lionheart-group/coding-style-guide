@@ -1,0 +1,24 @@
+---
+sidebar_position: 5
+---
+
+# Model::getPrimary
+
+> 主キーのカラム名を取得します
+
+## 説明 {#description}
+
+```php
+public string|null Model::getPrimary()
+```
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'id' => 'news_id',
+));
+
+echo $model->getPrimary();
+// -> 'news_id'
+```

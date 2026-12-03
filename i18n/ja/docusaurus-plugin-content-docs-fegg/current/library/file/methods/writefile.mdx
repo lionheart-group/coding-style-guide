@@ -1,0 +1,41 @@
+---
+sidebar_position: 12
+---
+
+# File::writeFile
+
+> ファイルにデータを書き込みます
+
+## 説明 {#description}
+
+```php
+public bool File::writeFile( string $file, string $data, [ string $writeOption = 'a' ] )
+```
+
+`$file`を`fopen()`のモード`$writeOption`で開いて`$data`を書き込み、ファイルのパーミッションを`0644`（誰でも読める）にします。デフォルトのモード`a`はファイルに追記します。上書きするときは`w`を使います。
+
+ファイルを開けない場合や、書き込めない場合は`false`を返します。
+
+## 引数 {#arguments}
+
+| 名前         | データ型 | デフォルト | 備考                                       |
+| ------------ | -------- | ---------- | ------------------------------------------ |
+| $file        | string   |            | 書き込むファイル                           |
+| $data        | string   |            | 書き込むデータ                             |
+| $writeOption | string   | 'a'        | `fopen()`のモード（`a`：追記、`w`：上書き） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\File;
+
+$file = new File();
+
+// Append a line
+$file->writeFile('path/to/foo.log', date('Y-m-d H:i:s') . " done\n");
+
+// Overwrite the file
+if (!$file->writeFile('path/to/foo.txt', 'New contents', 'w')) {
+    // could not be written
+}
+```

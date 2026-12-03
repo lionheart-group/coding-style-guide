@@ -1,0 +1,54 @@
+---
+sidebar_position: 5
+---
+
+# JsonLd::article
+
+> ニュースやブログの投稿などの記事
+
+## 説明 {#description}
+
+```php
+public static array JsonLd::article( array $data [, string $type = 'NewsArticle' ] )
+```
+
+記事の項目を返します。下表のキーは変換し、それ以外のキーはそのまま残します。空の値は出力しません。
+
+日付を読み取れない場合は`\InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト      | 備考 |
+| ----- | -------- | --------------- | ---- |
+| $data | array    |                 | 下記を参照 |
+| $type | string   | `'NewsArticle'` | `'NewsArticle'`、`'BlogPosting'`、`'Article'`のいずれか |
+
+### `$data`のキー {#data}
+
+| キー          | 値 | 出力 |
+| ------------- | -- | ---- |
+| headline      | タイトル | そのまま |
+| datePublished | データベースの`'Y-m-d H:i:s'`、Unix時間、または日付オブジェクト | タイムゾーン付きのISO 8601 |
+| dateModified  | 同上 | タイムゾーン付きのISO 8601 |
+| image         | パスまたはURL、またはその配列 | 絶対URLの配列 |
+| url           | ページのパス | 絶対URL |
+| author        | 名前 | `{"@type": "Organization", "name": ...}`（配列ならそのまま） |
+| publisher     | 名前 | 同上 |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\JsonLd;
+
+JsonLd::article(array(
+    'headline'      => $data['title'],
+    'datePublished' => $data['post_date'],
+    'dateModified'  => $data['modified'],
+    'image'         => $data['image_id'] ? FEGG_CURRENT_DOMAIN . getImageUrl($data['image_id']) : '',
+    'url'           => '/blog/' . $data['blog_id'] . '/',
+    'author'        => array('@type' => 'Person', 'name' => $data['writer']),
+    'publisher'     => 'Example Inc.',
+), 'BlogPosting');
+```
+
+`getImageUrl()`が返すパスにはベースパスがすでに入っているので、付けるのはドメインだけです（[絶対URL](../../sitemap/index.mdx#absolute-urls)を参照）。

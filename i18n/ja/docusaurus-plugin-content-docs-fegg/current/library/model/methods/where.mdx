@@ -1,0 +1,74 @@
+---
+sidebar_position: 12
+---
+
+# Model::where
+
+> WHEREの条件を追加します
+
+## 説明 {#description}
+
+```php
+public self Model::where( string $query, [ mixed $data = [], string $andOr = 'AND' ] )
+```
+
+`?`プレースホルダーを使った条件を追加します。値は必ずバインドし、SQLに直接書き込むことはありません。複数回呼ぶと`AND`でつなぎます（`$andOr`で`OR`にできます）。
+
+- プレースホルダーのない条件（`'note IS NULL'`）には`$data`は要りません。
+- 1つのプレースホルダーに配列をバインドすると、展開します（`id IN (?, ?, ...)`）。[値とプレースホルダー](../../database/index.mdx#values-and-placeholders)を参照してください。展開できない配列は、クエリの実行時に例外を投げます。
+- 空の`$query`（`''`）は何も追加しません。省略できる検索条件に便利です。
+
+括弧の外に`OR`を含む条件は、ほかの条件とつなぐときに括弧で囲みます。たとえば`where('category = ?', 1)->where('title = ? OR summary = ?', array($q, $q))`は`category = 1 AND (title = ? OR summary = ?)`になります。モデルが自動で付ける条件（公開フラグと`valid = 1`）は、指定した条件のあとに`AND`でつなぎます。指定した条件に`OR`があればそちらを括弧で囲む（`Where (a = ? OR b = ?) AND ...`）ので、非公開の行や削除済みの行が条件に合うことはありません。[having](./having.mdx)も同じです。指定する条件の中で条件をまとめるときは、[whereOpen](./whereopen.mdx)と[whereClose](./whereclose.mdx)を使います。
+
+よく使う条件には、カラム名のチェックもするヘルパーがあります。[whereIn](./wherein.mdx)、[whereNotIn](./wherenotin.mdx)、[whereLike](./wherelike.mdx)、[whereNull](./wherenull.mdx)、[whereNotNull](./wherenotnull.mdx)、[whereBetween](./wherebetween.mdx)です。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考                                                              |
+| ------ | -------- | ---------- | ----------------------------------------------------------------- |
+| $query | string   |            | `?`プレースホルダーを使った条件（ユーザーの入力を入れないこと）   |
+| $data  | mixed    | []         | 1つの値、またはプレースホルダーの順に並べた値の配列               |
+| $andOr | string   | 'AND'      | 前の条件とのつなぎ方（`AND`または`OR`）                           |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+$records = $model->where('category = ?', 2)->find();
+// Select * From "cms_news" Where category = 2 AND cms_news.visible = '1' And "cms_news".valid = 1 ...
+
+// Several placeholders: an array in placeholder order
+$records = $model->where('category = ? AND post_date >= ?', array(2, '2026-01-01'))->find();
+
+// An array on one placeholder: IN (...)
+$records = $model->where('news_id IN (?)', array(1, 2, 3))->find();
+// ... Where news_id IN (1, 2, 3) AND ...
+```
+
+### 複雑なWHEREの条件 {#complex-where-query}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+$model->where('category = ?', 2);
+$model->whereOpen();
+$model->where('title = ?', 'foo');
+$model->where('post_date <= ?', '2021-01-01', 'OR');
+$model->whereClose();
+
+// Select *
+// From "cms_news"
+// Where category = 2
+//   AND (title = 'foo' OR post_date <= '2021-01-01')
+//   AND cms_news.visible = '1' And "cms_news".valid = 1
+$records = $model->find();
+```

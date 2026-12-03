@@ -1,0 +1,47 @@
+---
+sidebar_position: 8
+---
+
+# Pdo::createTable
+
+> CREATE TABLEのクエリを組み立てます
+
+## 説明 {#description}
+
+```php
+public self Pdo::createTable( string $table, array $field )
+```
+
+`Create Table`を組み立てます。テーブルは通常、`site/config/database/*.yaml`で定義し、`./fegg-cli migration`で作成します。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考                           |
+| ------ | -------- | ---------- | ------------------------------ |
+| $table | string   |            | テーブル名                     |
+| $field | array    |            | カラムの定義の一覧（下記）     |
+
+### カラムの定義 {#column-definition}
+
+すべてのキーを指定します。
+
+| キー         | データ型 | 備考                                                   |
+| ------------ | -------- | ------------------------------------------------------ |
+| `name`       | string   | カラム名                                               |
+| `type`       | string   | カラムの型                                             |
+| `notnull`    | boolean  | NOT NULLを付ける                                       |
+| `dflt_value` | mixed    | デフォルト値（`null`、`''`、`0`ならデフォルトなし）    |
+| `pk`         | boolean  | PRIMARY KEYを付ける                                    |
+| `ai`         | boolean  | AUTOINCREMENTを付ける                                  |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Create Table "sample" (id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, title TEXT DEFAULT 'none')
+$db->createTable('sample', array(
+    array('name' => 'id',    'type' => 'INTEGER', 'notnull' => true,  'dflt_value' => null,   'pk' => true,  'ai' => true),
+    array('name' => 'title', 'type' => 'TEXT',    'notnull' => false, 'dflt_value' => 'none', 'pk' => false, 'ai' => false),
+))->execute();
+```

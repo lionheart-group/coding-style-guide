@@ -1,0 +1,29 @@
+---
+sidebar_position: 64
+---
+
+# Model::disabledRegularUseQuery
+
+> 自動で追加するクエリを以後すべて省きます
+
+## 説明 {#description}
+
+```php
+public self Model::disabledRegularUseQuery()
+```
+
+このモデルのインスタンスで以後実行するすべてのクエリで、自動で追加するクエリ（すべてのテーブル用とこのテーブル用。[設定](../../database/configuration.mdx)を参照）を省きます。読み込みでは`valid = 0`の行も返し、挿入と更新では`created`、`modified`、`valid`を入れなくなります。次の1回のクエリだけ省くときは[unsetRegularUseQuery](./unsetregularusequery.mdx)を使います。
+
+## 例 {#example}
+
+```php title="Controller"
+// A table without valid / created / modified columns
+$model = new Model(true, array(
+    'table' => 'sample_log',
+    'id'    => 'log_id',
+));
+$model->disabledRegularUseQuery();
+
+$records = $model->all();
+$model->insertRow(array('message' => 'Hello'));
+```

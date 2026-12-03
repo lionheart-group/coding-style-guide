@@ -1,0 +1,37 @@
+---
+sidebar_position: 6
+---
+
+# RateLimit::clear
+
+> キーの試行を消します
+
+## 説明 {#description}
+
+```php
+public void RateLimit::clear( string $key )
+```
+
+このバケットにある`$key`の試行をすべて削除します。たとえばログインに成功した後に呼ぶと、それまでの失敗は数えられなくなります。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| ---- | -------- | ---------- | ---- |
+| $key | string   |            | 数える対象 |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\RateLimit;
+
+$limit = new RateLimit('member-login', 5, 900);
+if ($limit->attempt($loginId)) {
+    $this->redirect('/member/login/?locked=1');
+}
+
+if ($this->_checkPassword($loginId, $password)) {
+    $limit->clear($loginId);
+    // ... log in
+}
+```

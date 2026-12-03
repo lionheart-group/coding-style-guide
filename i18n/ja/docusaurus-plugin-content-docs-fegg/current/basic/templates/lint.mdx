@@ -1,0 +1,94 @@
+---
+sidebar_position: 7
+---
+
+# Lintとエラー
+
+> `fegg-cli template:lint`でテンプレートをチェックし、エラーが起きたテンプレートの行を見つけます
+
+## template:lint {#templatelint}
+
+```bash
+./fegg-cli template:lint                       # every template in site/template and core/template
+./fegg-cli template:lint path/to/file.tpl ...  # only the given files
+```
+
+このコマンドは、テンプレートを実行せずにコンパイルし、問題1つにつき1行を`file:line: message`の形で表示します。行番号は`.tpl`ファイルの行です。最後に`OK: n template(s)`を表示するか、`NG: n problem(s) in m template(s)`を表示して終了ステータス1で終わるので、CIでも使えます。コマンドラインで指定するファイルは、テンプレートのディレクトリの下にある必要があります。
+
+テンプレートを変更するたびに実行してください。`composer test`でも、リポジトリのすべてのテンプレートに対して実行されます。
+
+```text title="Example output"
+htdocs/_fegg/site/template/main/tpl/news/detail.tpl:2: text outside {{ section }} in a template with {{ transclude }}: it is output before the parent template
+htdocs/_fegg/site/template/main/tpl/news/detail.tpl:6: unknown tag {{ endif }} (it is output as text)
+htdocs/_fegg/site/template/main/tpl/news/detail.tpl:8: include target not found: ./missing
+htdocs/_fegg/site/template/main/tpl/news/detail.tpl:9: unknown modifier "fegDate" (define it in site/functions/*.php)
+NG: 4 problem(s) in 1 template(s)
+```
+
+## チェックする内容 {#what-it-checks}
+
+| チェック | メッセージの例 |
+| --- | --- |
+| どのルールにも当てはまらないタグ。テキストとして出力されてしまいます | `unknown tag {{ endif }} (it is output as text)` |
+| 閉じていないブロック（`if`、`foreach`、`loop`、`section`） | `{{ foreach }} is never closed` |
+| 余分な閉じタグ、`if`の外の`else` | `{{ end }} without an open block`, `{{ else }} outside an {{ if }}` |
+| ブロックと対応しない閉じタグ（開いているブロックは閉じられます） | `{{ end foreach }} closes the {{ if }} opened on line 1` |
+| コンパイル後のPHPを解析できない（`if`、`assign`、`code`などの式が壊れている） | `compiled PHP does not parse: syntax error, ...` |
+| `transclude`の親が見つからない | `transclude target "/no/such/frame" not found` |
+| `include`、`include head`、`include foot`、`include html`の対象が見つからない（パスを直接書いた場合のみ） | `include target not found: ./missing` |
+| PHPの関数として定義されていない修飾子 | `unknown modifier "fegDate" (define it in site/functions/*.php)` |
+| `transclude`を使うテンプレートで、`{{ section }}`の外にあるテキスト | `text outside {{ section }} in a template with {{ transclude }}: ...` |
+| `<script>`の中の出力で、`feggJs`と`noescape`がないもの | `... is in <script>: write {{ $value\|feggJs\|noescape }} (no quotes around it)` |
+| `on...`属性の中の出力で、`feggJs`がないもの、または`noescape`があるもの | `... is in an event attribute: write {{ $value\|feggJs }} (no quotes around it, no noescape)` |
+| `href`、`src`、`action`、`formaction`の値の先頭にある出力で、`feggUrl`がないもの | `... starts a URL: write {{ $value\|feggUrl }} so javascript: URLs are refused` |
+
+最後の3つのチェックでは、次のものは対象外です。`$site`の値（設定）、URLについてはCMSのURL修飾子（`getImageUrl`、`getImageUrlFromDB`、`getFileUrl`、`getFileRawUrl`）、`type`がJavaScriptでない`<script>`要素（`text/template`など）です。[セキュリティ](./security.mdx)を参照してください。
+
+## 実行時のエラー {#errors-at-runtime}
+
+### `TemplateException` {#templateexception}
+
+次の場合は`Fegg\Template\TemplateException`を投げます。
+
+- `displayPage()`、`fetchPage()`、`displayTemplate()`、`fetchTemplate()`に渡したテンプレートが存在しない。
+- `{{ include }}`の対象や`{{ transclude }}`の親が存在しない。
+- ブロックの対応が取れていない（閉じていないブロック、余分な`{{ end }}`、`{{ if }}`の外の`{{ else }}`）。
+- キャッシュファイルを書き込めない（`htdocs/_fegg/site/data/cache/template/`に書き込めるか確認してください）。
+
+例外を捕捉しなければHTTP 500になり、PHPのエラーログに書き込まれます。途中まで処理したページは何も送信しません。メッセージにはテンプレートと行番号が入ります。たとえば`{{ if }} is never closed (htdocs/_fegg/site/template/main/tpl/news/detail.tpl:4)`のようになります。
+
+テンプレートがないことが通常ありうる場合は、例外を捕捉します。
+
+```php
+try {
+    $this->displayPage('campaign/current');
+} catch (\Fegg\Template\TemplateException $e) {
+    $this->displayPage('not_found');
+}
+```
+
+### テンプレートの中のエラー {#errors-inside-a-template}
+
+テンプレートは、キャッシュ（`htdocs/_fegg/site/data/cache/template/*.cache.php`）にコンパイルされたPHPとして実行されます。コンパイル後のコードは`.tpl`ファイルの行番号を保っているので、Feggはエラーをテンプレートの位置に対応付けられます。エラーログには`Template: <file>.tpl:<line>`の行が出力されます。
+
+```text title="PHP error log"
+Fegg: Uncaught ErrorException: Undefined array key "x" in /path/to/htdocs/_fegg/site/data/cache/template/@news@detail.1a2b3c4d.cache.php:12
+Template: htdocs/_fegg/site/template/main/tpl/news/detail.tpl:12
+Stack trace:
+...
+```
+
+[開発者モード](../../first/config/environments.mdx#developer-mode)では、ブラウザーにもエラー、`Template:`の行、スタックトレースを表示します。それ以外の人にはエラーページを表示します（[ログとエラー](../logging.mdx)を参照）。
+
+## よくある間違い {#pitfalls}
+
+- **閉じタグ**：`{{ endif }}`、`{{ /if }}`、`{{ endforeach }}`はタグではなく、テキストとして出力されます。`{{ end }}`（どのブロックにも使えます）、`{{ end foreach }}`、`{{ end section name }}`を使います。
+- **`{{ section }}`の中**：`{{ assign }}`、`{{ include head }}`、`{{ include foot }}`は、そのセクションの中にしか効きません。テンプレートの最上位に書きます（[Transclude](./rules/transclude.mdx)を参照）。
+- **セクションの外のテキスト**：`{{ transclude }}`を使うテンプレートでは、`{{ section }}`ブロックの外にあるものはすべて、親レイアウトより前に出力されます。
+- **ループの変数**：`$page`、`$site`などと同じ名前空間を使います。`{{ foreach $list as $page }}`と書くと`$page`を上書きします。
+- **文字列の連結**：タグの中の`$a.b`は常に配列の参照です。連結するときは、スペースを入れて`$a . $b`と書きます。
+- **配列には修飾子が必要**：`{{ $array }}`は何も出力しません。`{{ $array|feggImplode:', ' }}`や`{{ $array|feggJs|noescape }}`でテキストにします。
+- **未設定の値のデフォルト**：`{{ $missing|feggDefault:'-' }}`は何も出力しません。値が未設定のときは、修飾子が動く前に出力を省くためです。`{{ if $x }}...{{ else }}-{{ end }}`を使います。
+- **null安全なのは一部の場所だけ**：未設定の変数は、`if`、`else if`、`assign`、`loop`では`null`として読まれます。修飾子の引数と`{{ code }}`ではPHP 8で警告になり、Feggはそれをエラーにします。
+- **相対パス**：`include`/`transclude`で`/`から始まらないパスは、タグを書いたテンプレートからの相対パスです。`../`の数え間違いはよくある失敗なので、`/`から始まるパスを使います。
+- **波括弧の出力**：`{{`を含むテキスト（Vueのテンプレート、コピーした文章）はタグとして読まれます。`{-{`と`}-}`と書きます（[波括弧の出力](./rules/literal_braces.mdx)を参照）。

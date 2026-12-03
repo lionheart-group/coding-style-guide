@@ -1,0 +1,29 @@
+---
+sidebar_position: 1
+title: ReCAPTCHA::__construct
+---
+
+# ReCAPTCHA::\_\_construct
+
+> reCAPTCHAのシークレットキーとスコアのしきい値を設定します
+
+## 説明 {#description}
+
+```php
+public ReCAPTCHA::__construct( string $secret, [ float $threshold = 0.5 ] )
+```
+
+## 引数 {#arguments}
+
+| 名前       | データ型 | デフォルト | 備考                                                                    |
+| ---------- | -------- | ---------- | ----------------------------------------------------------------------- |
+| $secret    | string   |            | reCAPTCHAのシークレットキー。`site/config/env.php`から`feggEnv('FEGG_RECAPTCHA_SECRET')`で読みます |
+| $threshold | float    | 0.5        | 最低スコア（0.0〜1.0）。これより低いスコアは[ReCAPTCHA::auth](./recaptcha-auth.mdx)で失敗します |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Captcha\ReCAPTCHA;
+
+$recaptcha = new ReCAPTCHA(feggEnv('FEGG_RECAPTCHA_SECRET', ''), 0.5);
+```

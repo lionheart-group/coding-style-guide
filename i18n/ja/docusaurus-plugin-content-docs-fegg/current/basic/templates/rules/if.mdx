@@ -1,0 +1,55 @@
+---
+sidebar_position: 3
+---
+
+# If
+
+> if, else if, else
+
+## 説明 {#description}
+
+```html
+{{ if condition }}
+{{ else if condition }}
+{{ else }}
+{{ end }}
+```
+
+条件が真のときだけ、テンプレートの一部を出力します。条件はPHPの式です。比較演算子や論理演算子（`===`、`>`、`&&`、`||`、`!`など）、PHPの関数（`is_array`、`count`など）が使えます。テンプレート変数は、いつもどおり`$page.foo`のように書きます。
+
+- 変数1つだけの`{{ if $var }}`は、`isset($var) && $var`を調べます。変数が設定されていなければ偽です。
+- それ以外の式では、設定されていない変数は警告なしに`null`として読まれます。そのため、`count`がなくても`{{ if $page.count > 0 }}`は安全です。
+- `{{ else if }}`のほか、スペースのない`{{ elseif }}`も使えます。
+- `{{ end }}`でブロックを閉じます。`if`の外にある`{{ else }}`や`{{ else if }}`、`{{ end }}`の不足や余分は、行番号付きのエラーとして報告されます（[Lintとエラー](../lint.mdx)を参照）。
+
+## 例 {#example}
+
+```html title="Template"
+{{ if $page.foo === 'bar' }}
+    foo is bar
+{{ else if $page.foo === 'baz' }}
+    foo is baz
+{{ else }}
+    foo is neither bar nor baz
+{{ end }}
+```
+
+### 値が設定されているか調べる {#checking-whether-a-value-is-set}
+
+```html title="Template"
+{{ if $page.image_id }}
+<img src="{{ $page.image_id|getImageUrl }}" alt="">
+{{ end }}
+
+{{ if !isset($page.data) || count($page.data) === 0 }}
+<p>No news yet.</p>
+{{ end }}
+```
+
+### 関数を使う {#using-a-function}
+
+```html title="Template"
+{{ if isNew($post.post_date) }}<span class="c-label">NEW</span>{{ end }}
+```
+
+`isNew()`は、スケルトンが`htdocs/_fegg/site/functions/modifier.php`で定義しています。そこで定義した関数は、どの式でも呼べます。

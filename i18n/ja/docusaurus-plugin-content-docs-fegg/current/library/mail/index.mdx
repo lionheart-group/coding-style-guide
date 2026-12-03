@@ -1,0 +1,95 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# はじめに
+
+> メールの送信（PHPMailer）
+
+`Fegg\Tool\Mail`は、同梱の[PHPMailer](https://github.com/PHPMailer/PHPMailer)のラッパーです。メールはプレーンテキストで、UTF-8・base64エンコードで送ります。デフォルトではsendmailで送ります（PHPMailerのデフォルトのsendmailのパスがない場合は、php.iniの`sendmail_path`を使います）。[SMTP](#smtp)で送ることもできます。
+
+## 使用方法 {#how-to-use}
+
+`Fegg\Tool\Mail`をインポートし、`new`で作成します。送信に失敗すると`PHPMailer\PHPMailer\Exception`を投げるので、送信の処理は`try` / `catch`で囲んでください。
+
+```php title="Controller"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Tool\Mail;
+use PHPMailer\PHPMailer\Exception;
+
+class Contact extends Controller
+{
+    public function post()
+    {
+        $body = $this->fetchPage('/contact/mail/to_admin');
+
+        try {
+            $mail = new Mail('Mail subject', $body);
+            $mail->send('admin@example.com', 'Sender name', 'from@example.com');
+        } catch (Exception $e) {
+            // Failed to send: $e->getMessage()
+        }
+    }
+}
+```
+
+スケルトンのお問い合わせフォーム（`htdocs/_fegg/site/src/Controller/Contact.php`）が、全体の使用例です。メールを送らずにログファイルへ書き出す[Mail::setDebugFlag](./methods/setdebugflag.mdx)の使い方も含まれています。
+
+## 送信者 {#sender}
+
+[Mail::send](./methods/send.mdx)に送信者アドレスを渡さない場合は、`site/config/settings.php`の`$settings['mail']`にある`from`と`from_name`を使います。どちらにも送信者アドレスがない場合、`send()`は`\InvalidArgumentException`を投げます。
+
+```php title="htdocs/_fegg/site/config/settings.php"
+$settings['mail'] = array('transport' => 'sendmail', 'from' => 'info@example.com', 'from_name' => 'Example Inc.');
+```
+
+```php title="Controller"
+$mail = new Mail('Mail subject', $body);
+$mail->send('admin@example.com');   // From: Example Inc. <info@example.com>
+```
+
+## SMTP {#smtp}
+
+sendmailではなくSMTPサーバーで送るときは、`site/config/settings.php`に`$settings['mail']`を設定し、パスワードを`FEGG_SMTP_PASSWORD`として`site/config/env.php`（または環境変数）に書きます。すると、お問い合わせフォームを含め、すべての`Mail`オブジェクトがSMTPで送ります。
+
+```php title="htdocs/_fegg/site/config/settings.php"
+$settings['mail'] = array(
+    'transport'  => 'smtp',
+    'host'       => 'smtp.example.com',
+    'port'       => 587,
+    'encryption' => 'tls',
+    'username'   => 'user@example.com',
+);
+```
+
+```php title="htdocs/_fegg/site/config/env.php"
+'FEGG_SMTP_PASSWORD' => '...',
+```
+
+| キー         | デフォルト    | 備考 |
+| :----------- | :------------ | :------ |
+| `transport`  | `'sendmail'`  | SMTPを使うときは`'smtp'` |
+| `host`       | `'localhost'` | SMTPサーバー。`env.php`の`FEGG_SMTP_HOST`があれば、そちらを使います |
+| `port`       | `587`         | ポート |
+| `encryption` | `'tls'`       | `'tls'`：STARTTLS。`'ssl'`：SMTPS（通常はポート465）。`''`：暗号化なし |
+| `username`   | `''`          | ログインユーザー。指定しなければ認証しません。`env.php`の`FEGG_SMTP_USERNAME`があれば、そちらを使います |
+| `from`       | `''`          | `send()`に送信者アドレスを渡さないときのアドレス（[送信者](#sender)を参照） |
+| `from_name`  | `''`          | `from`と一緒に使う送信者名 |
+
+接続は10秒でタイムアウトします。`settings.php`はコミットするファイルなので、パスワードは絶対に書かないでください。
+
+:::note
+
+このラッパーにない設定が必要なときは、PHPMailerのインスタンスを`$mail->_mailer`で使えます。
+
+:::
+
+## 関数 {#methods}
+
+<CategoryDocCardList label="関数" />

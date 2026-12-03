@@ -1,0 +1,37 @@
+---
+sidebar_position: 10
+---
+
+# Hidden
+
+> hiddenの入力を出力します
+
+## 説明 {#description}
+
+```html
+{{ hidden }}
+```
+
+コントローラーで[setHidden()](../helpers/sethidden.mdx)を使って設定した値ごとに、`<input type="hidden">`を出力します。
+
+`<form>`の中に書きます。主に、IDやワンタイムチケットを、入力画面から確認画面、保存処理へと引き継ぐのに使います。
+
+## 例 {#example}
+
+```php title="Controller"
+$this->setHidden('internal_id', 12);
+```
+
+```html title="Template"
+<form method="post" action="{{ base }}/contact/confirm/">
+    {{ hidden }}
+    <button type="submit">Send</button>
+</form>
+```
+
+```html title="Output"
+<form method="post" action="/contact/confirm/">
+    <input type="hidden" name="internal_id" value="12">
+    <button type="submit">Send</button>
+</form>
+```

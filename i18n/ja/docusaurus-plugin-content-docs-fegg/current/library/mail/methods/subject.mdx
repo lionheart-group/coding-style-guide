@@ -1,0 +1,28 @@
+---
+sidebar_position: 2
+---
+
+# Mail::subject
+
+> 件名を設定します
+
+## 説明 {#description}
+
+```php
+public self Mail::subject( string $subject )
+```
+
+## 引数 {#arguments}
+
+| 名前     | データ型 | デフォルト | 備考           |
+| -------- | -------- | ---------- | -------------- |
+| $subject | string   |            | メールの件名   |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Mail;
+
+$mail = new Mail();
+$mail->subject('Mail subject');
+```

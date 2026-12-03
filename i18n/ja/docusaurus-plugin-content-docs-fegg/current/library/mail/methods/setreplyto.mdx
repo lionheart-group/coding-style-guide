@@ -1,0 +1,32 @@
+---
+sidebar_position: 6
+---
+
+# Mail::setReplyTo
+
+> Reply-Toのアドレスを追加します
+
+## 説明 {#description}
+
+```php
+public self Mail::setReplyTo( string $address, [ string $name = null ] )
+```
+
+呼び出すたびに、Reply-Toのアドレスを1つずつ追加します。削除するときは[Mail::clearReplyTo](./clearreplyto.mdx)を使います。
+
+## 引数 {#arguments}
+
+| 名前     | データ型 | デフォルト | 備考                 |
+| -------- | -------- | ---------- | -------------------- |
+| $address | string   |            | Reply-Toのアドレス   |
+| $name    | string   | null       | Reply-Toの名前       |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Mail;
+
+$mail = new Mail('Mail subject', 'Mail body');
+$mail->setReplyTo($this->in('mail'), $this->in('name'));
+$mail->send('admin@example.com', 'Contact form', 'noreply@example.com');
+```

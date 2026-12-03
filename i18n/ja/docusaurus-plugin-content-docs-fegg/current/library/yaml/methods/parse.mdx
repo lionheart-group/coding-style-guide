@@ -1,0 +1,41 @@
+---
+sidebar_position: 2
+---
+
+# Yaml::parse
+
+> YAMLのテキストを読み込みます
+
+## 説明 {#description}
+
+```php
+public static array Yaml::parse( string $yaml [, string $source = '' ] )
+```
+
+YAMLのテキストを読み込み、配列で返します（[読み込めるもの](../index.mdx#what-it-reads)を参照）。
+
+`Yaml`が読み込めないYAMLには`Fegg\Tool\YamlException`を投げます。`$source`は、ファイル名のようにメッセージの中でテキストを示す名前です。渡さなければ、メッセージは`YAML`で始まります。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考 |
+| ------- | -------- | ---------- | ---- |
+| $yaml   | string   |            | YAMLのテキスト |
+| $source | string   | `''`       | エラーメッセージに出す名前（ファイル名、項目名など） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Yaml;
+use Fegg\Tool\YamlException;
+
+$data = Yaml::parse("title: News\ntags: [event, press]\n");
+// array('title' => 'News', 'tags' => array('event', 'press'))
+
+try {
+    Yaml::parse("items: [1, 2\n", 'items field');
+} catch (YamlException $e) {
+    echo $e->getMessage();
+    // -> items field:1:8: "[" is not closed
+}
+```

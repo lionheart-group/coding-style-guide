@@ -1,0 +1,43 @@
+---
+sidebar_position: 44
+---
+
+# Model::updateRowsWhere
+
+> 条件に合う行を連想配列で更新します
+
+## 説明 {#description}
+
+```php
+public int Model::updateRowsWhere( array $row, string $where, [ mixed $params = [] ] )
+```
+
+`$where`に合うすべての行を更新し、更新した行数を返します。カラムの書き込み方は[updateRow](./updaterow.mdx)と同じです。`$params`は[where](./where.mdx)と同じく、1つの値、またはプレースホルダーの順に並べた値の配列です（`IN (?)`のプレースホルダー1つに配列を渡すと展開します）。
+
+条件は必須です。`$where`が空だと`InvalidArgumentException`を投げます。本当にすべての行を更新するときは`'1 = 1'`を渡します。[where](./where.mdx)でつないだ条件は使われません。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考                                                   |
+| ------- | -------- | ---------- | ------------------------------------------------------ |
+| $row    | array    |            | 値（`column => value`）                                |
+| $where  | string   |            | `?`プレースホルダーを使った条件                        |
+| $params | mixed    | []         | 1つの値、またはプレースホルダーの順に並べた値の配列    |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+// Hide every news of category 3
+$updated = $model->updateRowsWhere(array('visible' => 0), 'category = ?', 3);
+
+$updated = $model->updateRowsWhere(array('category' => 1), 'news_id IN (?)', array(4, 5, 6));
+
+// Every row
+$updated = $model->updateRowsWhere(array('visible' => 1), '1 = 1');
+```

@@ -1,0 +1,35 @@
+---
+sidebar_position: 17
+---
+
+# Pdo::setValues
+
+> 書き込む値を連想配列で設定します
+
+## 説明 {#description}
+
+```php
+public self Pdo::setValues( array $values )
+```
+
+INSERTまたはUPDATEの値を、`column => value`の組で設定します。[setItem](./setitem.mdx)と違い、渡したカラムだけを書き込み、`null`はNULLとして保存します。`Model::insertRow()`と`Model::updateRow()`はこの関数を使っています。
+
+空の配列、単純な名前（英数字と`_`、または`table.column`）でないカラム名、配列やオブジェクトの値を渡すと`InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考                          |
+| ------- | -------- | ---------- | ----------------------------- |
+| $values | array    |            | 値（`column => value`）       |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Insert Into "cms_news" ("title", "image_id", modified, created, valid) Values ('Sample', NULL, ...)
+$db->setValues(array('title' => 'Sample', 'image_id' => null))->insert('cms_news')->execute();
+
+// Update "cms_news" Set "title"= ?, modified = ? Where news_id = ?
+$db->setValues(array('title' => 'New title'))->setWhere('news_id = ?', 1)->update('cms_news')->execute();
+```

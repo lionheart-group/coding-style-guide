@@ -1,0 +1,32 @@
+---
+sidebar_position: 2
+---
+
+# Cache::get
+
+> 保存した値を読みます
+
+## 説明 {#description}
+
+```php
+public static mixed Cache::get( string $key [, mixed $default = null ] )
+```
+
+`$key`の値を返します。値がないとき、または期限が切れているときは`$default`を返します。
+
+## 引数 {#arguments}
+
+| 名前     | データ型 | デフォルト | 備考 |
+| -------- | -------- | ---------- | ---- |
+| $key     | string   |            | 値の名前 |
+| $default | mixed    | `null`     | 値がないときに返す値 |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Cache;
+
+$ranking = Cache::get('ranking', array());
+```
+
+保存した`null`と値がない場合は区別できません。区別するには[has()](./has.mdx)を使ってください。

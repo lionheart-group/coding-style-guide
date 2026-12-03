@@ -1,0 +1,38 @@
+---
+sidebar_position: 2
+---
+
+# Application::getSetting
+
+> 設定の値を取得します
+
+## 説明 {#description}
+
+```php
+public mixed Application::getSetting( string $name )
+```
+
+`$settings`の値を取得します。`$settings`は、`core/config/settings.php`のデフォルトを`site/config/settings.php`で上書きしたものです（[設定](../../../first/config/index.mdx)を参照）。キーがなければ`''`を返します。
+
+プロジェクト独自のキーも使えます。`site/config/settings.php`に追加し、`getSetting()`で読みます。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考     |
+| :---- | :-------- | :------ | :---------- |
+| $name | string    |         | 設定のキー |
+
+## 例 {#example}
+
+```php title="htdocs/_fegg/site/config/settings.php"
+$settings['developer_ip'] = array('192.168.65.1');
+
+// A project-specific setting
+$settings['contact_admin_email'] = 'info@example.com';
+```
+
+```php title="Controller"
+var_dump($this->getSetting('developer_ip'));      // -> array(1) { [0]=> string(12) "192.168.65.1" }
+echo $this->getSetting('contact_admin_email');    // -> info@example.com
+echo $this->getSetting('no_such_key');            // -> ''
+```

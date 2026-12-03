@@ -1,0 +1,37 @@
+---
+sidebar_position: 41
+---
+
+# Pdo::getLastQueryDebug
+
+> デバッグ用に、最後のクエリと値を別々に取得します
+
+## 説明 {#description}
+
+```php
+public array Pdo::getLastQueryDebug()
+```
+
+`array('query' => ..., 'parameter' => ...)`を返します。`query`は`?`プレースホルダーのままの最後のクエリ、`parameter`はそこにバインドした値です。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$db->setWhere('category = ?', 2)->select('cms_news')->execute();
+
+print_r($db->getLastQueryDebug());
+```
+
+```php title="Output"
+Array
+(
+    [query] => Select * From "cms_news" Where  category = ?  And "cms_news".valid = 1
+    [parameter] => Array
+        (
+            [0] => 2
+        )
+
+)
+```

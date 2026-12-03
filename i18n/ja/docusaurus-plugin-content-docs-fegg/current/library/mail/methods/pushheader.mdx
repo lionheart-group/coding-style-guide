@@ -1,0 +1,38 @@
+---
+sidebar_position: 4
+---
+
+# Mail::pushHeader
+
+> カスタムヘッダーを追加します
+
+## 説明 {#description}
+
+```php
+public self Mail::pushHeader( mixed $key, [ string $val = null ] )
+```
+
+ヘッダーの名前と値に含まれる改行は削除します。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考                                        |
+| ---- | -------- | ---------- | ------------------------------------------- |
+| $key | mixed    |            | ヘッダー名、または「名前 => 値」の配列       |
+| $val | string   | null       | `$key`が文字列のときのヘッダーの値          |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Mail;
+
+$mail = new Mail();
+$mail->pushHeader('X-Foo', 'bar');
+$mail->pushHeader('X-Baz', 'qux');
+
+// Same with
+$mail->pushHeader(array(
+    'X-Foo' => 'bar',
+    'X-Baz' => 'qux',
+));
+```

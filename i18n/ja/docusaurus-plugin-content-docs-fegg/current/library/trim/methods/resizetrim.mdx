@@ -1,0 +1,53 @@
+---
+sidebar_position: 6
+---
+
+# Trim::resizeTrim
+
+> 比率を保ったまま画像をリサイズし、はみ出した部分を切り取ります（`object-fit: cover`と同様）
+
+## 説明 {#description}
+
+```php
+public void Trim::resizeTrim( int $w, int $h, string $cp )
+```
+
+出力はちょうど`$w` x `$h`になります。画像は縦横比を保ったまま全体を覆うように拡大・縮小し、はみ出した部分を切り取ります。画像のどの部分を残すかは`$cp`で決めます。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考                                    |
+| ---- | -------- | ---------- | --------------------------------------- |
+| $w   | int      |            | 出力の幅。`0`は元の幅                   |
+| $h   | int      |            | 出力の高さ。`0`は元の高さ               |
+| $cp  | string   |            | トリミング位置（下表を参照）            |
+
+### トリミング位置 {#crop-position}
+
+位置は`Trim::POSITIONS`にまとめてあります。
+
+| $cp  | 残す部分        |
+| ---- | --------------- |
+| `lt` | 左上            |
+| `t`  | 中央上          |
+| `rt` | 右上            |
+| `l`  | 左中央          |
+| `m`  | 中央            |
+| `r`  | 右中央          |
+| `lb` | 左下            |
+| `b`  | 中央下          |
+| `rb` | 右下            |
+
+それ以外の値は`lt`として扱います。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Trim;
+
+$trim = new Trim();
+$trim->setImage('path/to/image.jpg', 'path/to/converted.jpg');
+
+$trim->resizeTrim(300, 300, 'm');
+$trim->create();
+```

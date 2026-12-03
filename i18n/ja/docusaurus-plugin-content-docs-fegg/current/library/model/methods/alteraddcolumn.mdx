@@ -1,0 +1,39 @@
+---
+sidebar_position: 57
+---
+
+# Model::alterAddColumn
+
+> テーブルにカラムを追加します
+
+## 説明 {#description}
+
+```php
+public void Model::alterAddColumn( array $field )
+```
+
+モデルのテーブルにカラムを追加します。クエリに失敗すると`Fegg\Database\QueryException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考                                                                           |
+| ------ | -------- | ---------- | ------------------------------------------------------------------------------ |
+| $field | array    |            | カラムの定義。[create](./create.mdx)で説明しているキーをすべて指定します     |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table' => 'sample',
+));
+
+// Alter Table "sample" ADD COLUMN note TEXT
+$model->alterAddColumn(array(
+    'name'       => 'note',
+    'type'       => 'TEXT',
+    'notnull'    => false,
+    'dflt_value' => null,
+    'pk'         => false,
+    'ai'         => false,
+));
+```

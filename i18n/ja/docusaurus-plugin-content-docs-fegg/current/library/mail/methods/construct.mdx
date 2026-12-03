@@ -1,0 +1,35 @@
+---
+sidebar_position: 1
+title: Mail::__construct
+---
+
+# Mail::\_\_construct
+
+> 新しいメールを作成します
+
+## 説明 {#description}
+
+```php
+public Mail::__construct( [ string $subject = null, string $body = null, array $header = null ] )
+```
+
+## 引数 {#arguments}
+
+| 名前     | データ型 | デフォルト | 備考                                                       |
+| -------- | -------- | ---------- | ---------------------------------------------------------- |
+| $subject | string   | null       | メールの件名                                               |
+| $body    | string   | null       | メールの本文（プレーンテキスト）                           |
+| $header  | array    | null       | カスタムヘッダー。[Mail::pushHeader](./pushheader.mdx)に渡します |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Mail;
+
+$mail = new Mail('Mail subject', 'Mail body');
+
+// Same with
+$mail = new Mail();
+$mail->subject('Mail subject');
+$mail->body('Mail body');
+```

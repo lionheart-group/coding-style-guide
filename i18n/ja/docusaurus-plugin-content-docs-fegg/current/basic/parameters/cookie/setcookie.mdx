@@ -1,0 +1,48 @@
+---
+sidebar_position: 1
+---
+
+# Application::setCookie
+
+> COOKIEのデータを設定します
+
+## 説明 {#description}
+
+```php
+public void Application::setCookie( string $name, string $value, int $expire = '', string $path = '/', string $sameSite = 'Strict' )
+```
+
+COOKIEのデータを設定します。クッキーには常に`HttpOnly`を付けます（JavaScriptからは読めません）。リクエストがHTTPSのとき、または`$sameSite`が`None`のときは、`Secure`も付けます（HTTPSでだけ送り返されます）。`None`に`Secure`が必要なのは、ブラウザの要件です。ローカルの開発サーバーなど、HTTPの環境では`Secure`なしで動きます。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト                | 備考 |
+| :------ | :-------- | :--------------------- | :------ |
+| $name   | string    |                        | クッキーの名前 |
+| $value  | string    |                        | 値 |
+| $expire | int       | ''                     | 有効期間（**今からの秒数**）。省略するか`0`にすると1週間（604800秒） |
+| $path   | string    | '/'                    | クッキーが有効なパス |
+| $sameSite | string  | 'Strict'               | `SameSite`属性：`Strict`、`Lax`、`None` |
+
+## 例 {#example}
+
+```php title="Controller"
+$this->setCookie('foo', 'bar');
+```
+
+3つ目の引数で、有効期間を秒で指定します。
+
+```php title="Controller"
+// This cookie expires after 60 seconds.
+$this->setCookie('foo', 'bar', 60);
+```
+
+4つ目の引数でパスを、5つ目の引数で`SameSite`属性を指定します。
+
+```php title="Controller"
+// This cookie is only valid under "/test/".
+$this->setCookie('foo', 'bar', 0, '/test/');
+
+// Sent back when the visitor follows a link from another site (SameSite=Lax)
+$this->setCookie('campaign', 'spring', 86400 * 30, '/', 'Lax');
+```

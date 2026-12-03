@@ -1,0 +1,98 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# はじめに
+
+> エディターと同じ形でYouTube動画とGoogleマップを埋め込む
+
+`Fegg\Tool\Embed`は、YouTubeのURLやGoogleマップの埋め込みコードを読み取り、CMSのエディター（FeggEditor）と同じHTMLを書き出します。
+
+YouTubeやGoogleには問い合わせません。URLは決まったルールで読み取るので、リクエストもタイムアウトも例外も発生しません。YouTubeのURLでも地図でもない値には、URLを返す関数は`null`を、HTMLを返す関数は`''`を返します。プレーヤーは常に`https://www.youtube-nocookie.com/embed/<id>`です。
+
+エディター、このクラス、`Fegg\Cms\HtmlSanitizer`は同じURLを受け付けます。サニタイザーが残すiframeは、[Embed::isYoutubeEmbed](./methods/isyoutubeembed.mdx)か[Embed::isMapEmbed](./methods/ismapembed.mdx)が受け付けるものだけです。
+
+## 使用方法 {#how-to-use}
+
+### テンプレートで {#in-a-template}
+
+専用のCMS項目（「YouTubeのURL」や「地図」の入力欄）は、テンプレート修飾子`feggYoutube`と`feggMap`でブロックを出力します。それ以外の値では何も出力しません。結果はHTMLなので`noescape`を付けます（URLのチェックとエスケープは修飾子が行います）。
+
+```html title="Template"
+{{ $page.data.youtube_url|feggYoutube|noescape }}
+{{ $page.data.youtube_url|feggYoutube:'9-16':'center':50|noescape }}
+{{ $page.data.map|feggMap|noescape }}
+{{ $page.data.map|feggMap:'16-9':'center':80|noescape }}
+```
+
+引数は、比率、配置、本文に対する幅（%）です（[オプション](#options)を参照）。デフォルトのままにする引数は空（`''`）にします。
+
+```html title="Output"
+<div data-youtube-video class="fegg-video"><iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" width="640" height="360" allowfullscreen></iframe></div>
+```
+
+`feggMap`の場合、CMSの項目にはGoogleマップの「共有」>「地図を埋め込む」で表示される`<iframe>`か、そのURLだけを入れます。
+
+これらのブロックのスタイルは、エディターの本文と同じく`.c-entry-block`の下にあります（サイトの`scss/object/component/_wysiwyg.scss`。[CMS画面とエディター](../../basic/cms/editor.mdx#its-look-on-the-public-site)を参照）。ブロックを`<div class="c-entry-block">`の中に置くか、プロジェクトで`.fegg-video` / `.fegg-map`のスタイルを書いてください。
+
+### PHPで {#in-php}
+
+```php title="Controller"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Tool\Embed;
+
+class Movie extends Controller
+{
+    public function index()
+    {
+        // https://www.youtube-nocookie.com/embed/xxxxxxxxxxx, or null
+        $this->page['youtube'] = Embed::youtubeUrl('https://www.youtube.com/watch?v=xxxxxxxxxxx');
+
+        $this->displayPage('movie');
+    }
+}
+```
+
+```html title="Template"
+{{ if $page.youtube }}
+<iframe src="{{ $page.youtube|feggUrl }}" width="640" height="360" allowfullscreen class="c-youtube"></iframe>
+{{ end }}
+```
+
+ほかのoEmbedサービスは、プロジェクトで[Fegg\Http\Client](../http-client/index.mdx)を使って問い合わせてください。
+
+## YouTubeのURL {#youtube-urls}
+
+次のURLを読み取ります（`m.youtube.com`と`youtube-nocookie.com`、`http`と`https`のどちらでも読み取ります）。
+
+| URL | 埋め込みURL |
+| --- | --- |
+| `https://www.youtube.com/watch?v=<id>` | `.../embed/<id>` |
+| `https://youtu.be/<id>` | `.../embed/<id>` |
+| `https://www.youtube.com/shorts/<id>` | `.../embed/<id>`（9:16で表示） |
+| `https://www.youtube.com/live/<id>`、`/embed/<id>`、`/v/<id>` | `.../embed/<id>` |
+| `https://www.youtube.com/playlist?list=<list>` | `.../embed/videoseries?list=<list>` |
+
+開始時間（`t=`または`start=`。`90`、`90s`、`1m30s`、`1h2m3s`の形式）は`?start=<seconds>`になります。ほかのパラメーターは取り除きます。動画IDは11文字でなければなりません。
+
+## オプション {#options}
+
+[Embed::youtube](./methods/youtube.mdx)、[Embed::map](./methods/map.mdx)、修飾子は、次のオプションを取ります。
+
+| オプション | 値 | デフォルト |
+| --- | --- | --- |
+| ratio | 動画：`'16-9'`、`'9-16'`。地図：`'4-3'`、`'16-9'`、`'1-1'` | 動画：`'16-9'`（ショートは`'9-16'`）。地図：`'4-3'` |
+| align | `'center'`、`'right'` | 左 |
+| width | 本文に対する%（10〜100） | 100 |
+
+比率はクラス`is-<ratio>`（デフォルトの比率では付きません）に、配置は`aligncenter` / `alignright`に、幅は`style="width: N%"`になります。それ以外の値は無視します。
+
+## 関数 {#methods}
+
+<CategoryDocCardList label="関数" />

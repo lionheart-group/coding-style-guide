@@ -1,0 +1,149 @@
+---
+sidebar_position: 5
+---
+
+# 修飾子
+
+修飾子は、値を出力する前に変換します。
+
+## 修飾子の使い方 {#how-to-use-modifiers}
+
+修飾子は、変数の後にパイプ（`|`）を挟んで書きます。引数は、修飾子名の後にコロン（`:`）を挟んで書きます。修飾子はつなげて書けます。左から順に適用され、それぞれが前の修飾子の結果を受け取ります。
+
+```html
+{{ $page.post_date|feggDate:'Y/m/d' }}
+{{ $page.text|lineStrimWidth:80|br }}
+```
+
+- PHPの関数はどれでも修飾子として使えます。`{{ $x|name:arg1:arg2 }}`は`name($x, arg1, arg2)`を呼びます。
+- 引数はPHPの式です。文字列は引用符で囲み（`'Y/m/d'`）、テンプレート変数もそのまま使えます（`feggDate:$format`）。引用符で囲んだ文字列の中の`:`や`|`は、文字列の一部として扱います。
+- 結果は、ほかの出力と同じくHTMLエスケープされます。修飾子の並びに`noescape`があるときはエスケープしません。
+- 修飾子は、変数が設定されているときだけ実行されます。`{{ $missing|feggDefault:'-' }}`は何も出力しないので、デフォルト値には`{{ if }}`を使います。配列も修飾子に渡されます（`{{ $tags|feggImplode:', ' }}`）。結果がまだ配列なら、何も出力しません。
+- 未知の修飾子は`fegg-cli template:lint`が報告します（[Lintとエラー](./lint.mdx)を参照）。
+
+## テンプレートエンジンに組み込みの修飾子 {#built-into-the-template-engine}
+
+### noescape {#noescape}
+
+値をHTMLエスケープせずに出力します。信頼できるHTML（管理者がCMSで書いたリッチテキスト、自分の設定ファイルにあるメッセージ）だけに使ってください。[セキュリティ](./security.mdx#noescape)と、[変数](./rules/variable.mdx#escaping-and-noescape)の例を参照してください。
+
+### br {#br}
+
+値をエスケープしてから、改行を`<br />`に変換します（`nl2br`）。
+
+```php title="Controller"
+$this->page['foo'] = "First line.\nSecond line.";
+```
+
+```html title="Template"
+{{ $page.foo|br }}
+```
+
+```html title="Output"
+First line.<br />
+Second line.
+```
+
+### replace {#replace}
+
+`replace:'pattern':'replacement'`は、`mb_ereg_replace()`で置換します。パターンは正規表現なので、特殊文字はエスケープします（`'\.'`）。
+
+```html title="Template"
+{{ $page.tel|replace:'-':'' }}
+```
+
+## Feggの修飾子 {#fegg-modifiers}
+
+`htdocs/_fegg/core/functions/modifier.php`で定義しています。
+
+| 修飾子 | 説明 |
+| --- | --- |
+| `feggDate:'Y/m/d'` | 日付の文字列かUnixタイムスタンプを、`date()`の書式で整形します。`x`/`X`（日本語の曜日：`火`/`火曜日`）と`V`/`v`（元号と和暦の年：`令和`/`7`）も使えます。日付が空か不正なときは何も出力しません |
+| `feggImplode:', '` | 配列を区切り文字でつなぎます |
+| `feggDefault:'-'` | 値が空文字列か空の配列のときに代わりに出す値。未設定の変数には効きません |
+| `feggCheck:'value':'yes':'no'` | 値が`'value'`と同一（`===`）なら`'yes'`、そうでなければ`'no'` |
+| `feggReplace:'a':'b'` | `str_replace('a', 'b', $value)` |
+| `feggPregReplace:'/a/':'b'` | `preg_replace('/a/', 'b', $value)`。省略可の3番目の引数は、置換する最大の回数です |
+| `feggUrlParam:$params` | URLにクエリパラメーター（配列か文字列）を、`?`か`&`で付けます |
+| `feggUrl` | `href`/`src`に安全に使えるURLにします。`http`、`https`、`mailto`、`tel`以外のスキーム（`javascript:`、`data:`など）は`#`になります |
+| `feggJs` | 値をJavaScriptのリテラル（文字列、数値、配列、オブジェクト、null）にし、`<`、`>`、`&`、`'`、`"`をエンコードします。引用符で囲まないでください。[セキュリティ](./security.mdx)を参照 |
+| `feggYoutube` | YouTube動画を、エディターが埋め込むのと同じ形（`<div data-youtube-video class="fegg-video"><iframe src="https://www.youtube-nocookie.com/embed/…">`）で出力します。それ以外の値では何も出力しません。引数は比率（`'16-9'`、`'9-16'`）、配置（`'center'`、`'right'`）、幅（%）です。`noescape`を付けて出力します。[埋め込み](../../library/embed/index.mdx)を参照 |
+| `feggMap` | Googleマップを、エディターが埋め込むのと同じ形で出力します。元にするのは、Googleマップが出す`<iframe>`かそのURLです。それ以外の値では何も出力しません。引数は比率（`'4-3'`、`'16-9'`、`'1-1'`）、配置、幅（%）です。`noescape`を付けて出力します。[埋め込み](../../library/embed/index.mdx)を参照 |
+
+```php title="Controller"
+$this->page['post_date'] = '2025-04-01 10:00:00';
+$this->page['category'] = '1';
+$this->page['data']['link'] = 'javascript:alert(1)';
+$this->page['query'] = array('category' => 2, 'p' => 3);
+$this->setSiteinfo('prefix', '/news/');
+```
+
+```html title="Template"
+{{ $page.post_date|feggDate:'Y年n月j日(x)' }}
+<li class="c-tab{{ $page.category|feggCheck:'1':' is-active':'' }}">
+<a href="{{ $page.data.link|feggUrl }}">Link</a>
+<a href="{{ $site.prefix|feggUrlParam:$page.query }}">Search</a>
+```
+
+```html title="Output"
+2025年4月1日(火)
+<li class="c-tab is-active">
+<a href="#">Link</a>
+<a href="/news/?category=2&amp;p=3">Search</a>
+```
+
+### 配列をつなぐ {#joining-an-array}
+
+```html title="Template"
+{{ $page.tags|feggImplode:', ' }}
+```
+
+## CMSの修飾子 {#cms-modifiers}
+
+`htdocs/_fegg/core/functions/cms-modifier.php`と`model.php`で定義しています。
+
+| 修飾子 | 説明 |
+| --- | --- |
+| `getImageUrl` | IDから、CMSの画像のURLを返します |
+| `getImageUrl:320` | 幅320pxにリサイズします |
+| `getImageUrl:780:360` | 780×360pxにリサイズします。3番目の引数で、ファイル名に入るトリミングのモードを変えます（デフォルトは`'i'`） |
+| `getImageUrlFromDB`, `getImageUrlFromDB:320`, `getImageUrlFromDB:780:360` | リクエストのたびに画像を生成するURL（`/cms/image/get/...`）を返します |
+| `getFileUrl` | IDから、CMSのファイルのURLを返します |
+| `getFileRawUrl` | 保存されたファイルを直接指すURLを返します（`cms_file`でファイルを探します） |
+| `byteConvert` | バイト数を読みやすいサイズにします（`1536` → `1.5 KB`） |
+| `lineStrimWidth:40` | タグと改行を取り除いてから、表示幅40まで縮めて`…`を付けます。2番目の引数で`…`の代わりの文字を指定します |
+| `url2link` | テキスト中のURLを`<a>`のリンクにします。結果はHTMLです。下の警告を参照してください |
+| `feggCategoryLabel:'news'` | `site/config/category_info.php`のリスト`news`から、カテゴリーIDのラベルを返します |
+
+```html title="Template"
+<img src="{{ $page.data.image_id|getImageUrl:780:360 }}" alt="">
+<a href="{{ $page.data.file_id|getFileUrl }}">Download</a>
+<span class="c-label">{{ $post.category|feggCategoryLabel:'news' }}</span>
+<p>{{ $post.body|lineStrimWidth:80 }}</p>
+```
+
+:::warning
+
+`url2link`はHTMLを返し、ほかのテキストをエスケープしないため、`noescape`が必要です。信頼できるテキスト（管理者がCMSで書いたもの）だけに使い、ユーザーの入力には使わないでください。
+
+:::
+
+## プロジェクトの修飾子 {#project-modifiers}
+
+独自の修飾子は`htdocs/_fegg/site/functions/*.php`に置きます。これらのファイルは、コアのファイルの後に自動で読み込まれます。`htdocs/_fegg/`の下のファイルは、どれも直接アクセスを防ぐ行で始めます。
+
+```php title="htdocs/_fegg/site/functions/modifier.php"
+<?php
+defined('FEGG_CORE_DIR') || exit;
+
+function priceFormat($value)
+{
+    return number_format((int) $value) . ' yen';
+}
+```
+
+```html title="Template"
+{{ $page.price|priceFormat }}
+```
+
+スケルトンには`isNew($date, $gap = 2)`が定義されています。日付から`$gap`日たっていなければ真を返します。条件の中で使います（`{{ if isNew($post.post_date) }}NEW{{ end }}`）。

@@ -1,0 +1,53 @@
+---
+sidebar_position: 3
+---
+
+# Yaml::dump
+
+> 配列をYAMLに書き出します
+
+## 説明 {#description}
+
+```php
+public static string Yaml::dump( array $data )
+```
+
+[parse()](./parse.mdx)で読み込むと同じ配列に戻るYAMLを返します。
+
+- インデントは半角スペース2つです。
+- リストの項目がマッピングやリストのときは、`-`の次の行から書きます。
+- 改行を含むテキストは`|`ブロックで書きます。
+- 別の値として読まれてしまうテキスト（`true`、`null`、`3`、`:`や`#`を含むテキストなど）はクォートで囲みます。
+- データの中の空の配列は`[]`、`$data`自体が空なら`{}`になります。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考             |
+| ----- | -------- | ---------- | ---------------- |
+| $data | array    |            | 書き出すデータ   |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Yaml;
+
+echo Yaml::dump(array(
+    'title' => 'News',
+    'count' => 3,
+    'draft' => false,
+    'tags'  => array('event', 'press'),
+    'body'  => "line 1\nline 2",
+));
+```
+
+```yaml title="Output"
+title: News
+count: 3
+draft: false
+tags:
+  - event
+  - press
+body: |-
+  line 1
+  line 2
+```

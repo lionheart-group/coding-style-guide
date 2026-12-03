@@ -1,0 +1,25 @@
+---
+sidebar_position: 44
+---
+
+# Pdo::getReturnCode
+
+> 最後の書き込みで影響を受けた行数を取得します
+
+## 説明 {#description}
+
+```php
+public int|null Pdo::getReturnCode()
+```
+
+SELECTとPRAGMA以外で最後に実行したクエリの、影響を受けた行数を返します（最初のクエリの前は`null`）。通常は[getAffectedRow](./getaffectedrow.mdx)を使ってください。失敗したクエリは`Fegg\Database\QueryException`を投げるので、確認すべきエラーコードはありません。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$db->setValues(array('title' => 'Sample'))->insert('cms_news')->execute();
+$code = $db->getReturnCode();
+// -> 1
+```

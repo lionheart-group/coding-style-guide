@@ -1,0 +1,31 @@
+---
+sidebar_position: 37
+---
+
+# Pdo::simpleArray
+
+> 最後に実行したSELECTの2つのカラムから、キーと値の組を取得します
+
+## 説明 {#description}
+
+```php
+public array Pdo::simpleArray( string $keyName, string $valueName )
+```
+
+最後のSELECTの全行について2つのカラムを取り出し、`key => value`の配列で返します。`<select>`の選択肢などに使います。
+
+## 引数 {#arguments}
+
+| 名前       | データ型 | デフォルト | 備考                     |
+| ---------- | -------- | ---------- | ------------------------ |
+| $keyName   | string   |            | キーにするカラム         |
+| $valueName | string   |            | 値にするカラム           |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$titles = $db->setItem('news_id, title')->select('cms_news')->execute()->simpleArray('news_id', 'title');
+// -> array(1 => 'A', 2 => 'B', 3 => 'C')
+```

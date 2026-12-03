@@ -1,0 +1,32 @@
+---
+sidebar_position: 2
+---
+
+# Trim::getSize
+
+> 読み込んだ画像の幅と高さを取得します
+
+## 説明 {#description}
+
+```php
+public array Trim::getSize()
+```
+
+[Trim::setImage](./setimage.mdx)で読み込んだ画像の`array(width, height)`を、Exifの向きを反映した後の値で返します（縦向きに撮った写真なら、縦向きのサイズを返します）。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Trim;
+
+$trim = new Trim();
+$trim->setImage('path/to/image.jpg', 'path/to/converted.jpg');
+
+list($width, $height) = $trim->getSize();
+if ($width > $height) {
+    $trim->resize(600, 0);
+} else {
+    $trim->resize(0, 600);
+}
+$trim->create();
+```

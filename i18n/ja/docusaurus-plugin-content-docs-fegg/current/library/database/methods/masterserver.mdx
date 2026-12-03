@@ -1,0 +1,27 @@
+---
+sidebar_position: 45
+---
+
+# Pdo::masterServer
+
+> 次のクエリをマスターサーバーで実行します
+
+## 説明 {#description}
+
+```php
+public self Pdo::masterServer()
+```
+
+マスターのデータベース（[設定](../configuration.mdx)を参照）に接続し、次のクエリをそこで実行します。SELECTでもマスターで実行します。スレーブの反映が遅れる可能性があるときに、書き込んだ直後の行を読むために使います。接続に失敗すると`Fegg\Database\QueryException`を投げます。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$db->setValues(array('title' => 'Sample'))->insert('cms_news')->execute();
+$id = $db->getLastIndexId();
+
+// Read it back from the master
+$row = $db->masterServer()->setWhere('news_id = ?', $id)->select('cms_news')->execute()->one();
+```

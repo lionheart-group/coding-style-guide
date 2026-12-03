@@ -1,0 +1,69 @@
+---
+sidebar_position: 2
+---
+
+# Application::fetchPage
+
+> 標準のテンプレート変数を使って処理したページを、文字列で返します
+
+## 説明 {#description}
+
+```php
+public string Application::fetchPage( string $template )
+```
+
+標準のテンプレート変数（下記）を集め、[Application::fetchTemplate](./fetchtemplate.mdx)でテンプレートを処理し、結果を出力せずに返します。[Application::displayPage](./displaypage.mdx)はこのメソッドを使っています。
+
+ページを文字列として扱いたいとき（後から加工する、メールの本文にするなど）に使います。`displayPage()`と違い、レスポンスは終えません。
+
+## 引数 {#arguments}
+
+| 名前      | データ型 | デフォルト | 備考 |
+| --------- | --------- | ------- | ------- |
+| $template | string    |         | テンプレートのルートからの相対パスで書いたテンプレート名。`.tpl`は付けません |
+
+## テンプレート変数 {#template-variables}
+
+| 変数 | 内容 |
+| --- | --- |
+| `$page` | コントローラーの`$this->page`。ページのデータです |
+| `$site` | サイト情報。`site/config/site_info.php`（ベースのコントローラーが読み込みます）と、[setSiteinfo](../helpers/setsiteinfo.mdx)で設定した値です |
+| `$in` | リクエストパラメーター、つまり`$_GET`と`$_POST`（`$this->in()`）。エスケープされていないので、必ずデフォルトのエスケープを通して出力します |
+| `$config` | 読み込んだ設定ファイル（`$this->config`） |
+| `$session` | セッションのデータ。セッションが有効な間は`session_id`と`session_name`も入ります。読んでもセッションは開始しないので、セッションのCookieがなければ空です |
+| `$cookie` | Cookieのデータ |
+| `$className` | 名前空間を除いたコントローラーのクラス名（`News`） |
+| `$languageCode` | 現在の言語コード |
+| `$define` | ユーザーが定義したPHPの定数 |
+| `$hiddenForTemplate` | [setHidden](../helpers/sethidden.mdx)で設定した値。`{{ hidden }}`タグが出力します |
+
+## 例 {#example}
+
+```php title="htdocs/_fegg/site/src/Controller/Foo.php"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+class Foo extends Controller
+{
+    // URL: https://example.com/foo/bar/?get=param
+    public function bar()
+    {
+        $this->page['baz'] = 'qux';
+        echo $this->fetchPage('foo/bar');
+    }
+}
+```
+
+```html title="htdocs/_fegg/site/template/main/tpl/foo/bar.tpl"
+Baz param : {{ $page.baz }}
+$_GET[get] param : {{ $in.get }}
+Controller name : {{ $className }}
+```
+
+```html title="Output"
+Baz param : qux
+$_GET[get] param : param
+Controller name : Foo
+```

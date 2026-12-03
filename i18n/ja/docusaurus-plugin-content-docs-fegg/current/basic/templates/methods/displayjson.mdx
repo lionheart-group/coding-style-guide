@@ -1,0 +1,63 @@
+---
+sidebar_position: 5
+---
+
+# Application::displayJson
+
+> データをJSONで送り、レスポンスを終えます
+
+## 説明 {#description}
+
+```php
+public void Application::displayJson( mixed $data [, int $status = 200 ] )
+```
+
+`$data`をJSONにエンコードし、`Content-Type: application/json; charset=utf-8`と`Cache-Control: no-store`を付けて送ります。その後、[Application::displayPage](./displaypage.mdx)と同じようにレスポンスを終えます（[レスポンスの終了](../../controller.mdx#ending-a-response)を参照）。`displayJson()`の後のコードは実行されません。
+
+ページから`fetch()`で呼ぶアクションで、`echo json_encode(...)`の代わりに使います。
+
+- 日本語と`/`はそのまま書き出します。`<`、`>`、`&`は`\u003C`、`\u003E`、`\u0026`として書き出すので、レスポンスがHTMLとして読まれることはありません。
+- テンプレートは使いません。送るのは`$data`だけで、`$this->page`は送りません。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考 |
+| ------- | --------- | ------- | ------- |
+| $data   | mixed     |         | 配列、文字列、数値、真偽値、`null`、`JsonSerializable`を実装したオブジェクト |
+| $status | int       | 200     | HTTPステータス |
+
+## 例 {#example}
+
+```php title="htdocs/_fegg/site/src/Controller/Shop.php"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Model;
+
+class Shop extends Controller
+{
+    public function search()
+    {
+        $model = new Model(false, array('table' => 'cms_shop', 'id' => 'shop_id', 'visible' => 'visible'));
+        $rows = $model->select('shop_id, name, area')
+                      ->whereLike('name', (string) $this->in('q'))
+                      ->order('name', 'asc')->limit(20)->all();
+
+        if (!$rows) {
+            $this->displayJson(array('error' => 'Not found'), 404);
+        }
+        $this->displayJson(array('items' => $rows));
+    }
+}
+```
+
+```js title="Script"
+const response = await fetch('/shop/search/?q=' + encodeURIComponent(query));
+const data = await response.json();   // {"items": [{"shop_id": ..., "name": "Tokyo", "area": ...}, ...]}
+```
+
+## エラー {#errors}
+
+エンコードできないデータ（UTF-8として正しくないテキスト、`INF`、`NAN`など）があると`\JsonException`を投げ、何も送信しません。

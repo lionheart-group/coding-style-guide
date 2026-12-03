@@ -1,0 +1,46 @@
+---
+sidebar_position: 1
+---
+
+# Feggコーディングガイド
+
+:::info
+
+これは**Fegg 5**のガイドです。プロジェクトがまだFegg 4（`fegg/`と`code/`のディレクトリ）を使っている場合は、ナビゲーションバーのバージョン選択で**Fegg 4.x**に切り替えてください。
+
+:::
+
+## Feggについて {#about-fegg}
+
+Feggは小さなPHPフレームワークです。[Genies, Inc.](https://github.com/genies-inc/Fegg)が作ったものを、LionHeartがCMSの基盤（ログイン、メディアと画像の管理、投稿タイプ）を加えて拡張しました。
+
+LionHeartのプロジェクトは、スケルトンのリポジトリ[lionheart-group/lh-fegg-skelton](https://github.com/lionheart-group/lh-fegg-skelton)から始めます。スケルトンには、Fegg本体、CMS、サンプルページ（トップページ、ニュース、お問い合わせフォーム）と、フロントエンドのビルド環境が入っています。
+
+## 特徴 {#features}
+
+- **PHP 7.4から8.5**に対応しています。
+- **コアとサイトが分かれています。**
+  - `htdocs/_fegg/core/`は**コア**です。フレームワークと、すべてのプロジェクトで共通のCMS基盤が入っています。編集しないでください。WordPress本体の更新と同じように、`fegg-cli core:update`でまるごと置き換えます。
+  - `htdocs/_fegg/site/`は**サイト**です。プロジェクトのコントローラー、テンプレート、設定が入っています。更新で変更されることはありません。
+  - コアが提供するもの（CMSのテンプレート、CMSの画面、設定）を変えたいときは、`site/`から上書きします。
+- **1つのプロジェクトに複数のサイトを置けます。** サイトごと（`/`のサイト、`/recruit/`の採用サイトなど）に、テンプレート、SCSS、JS、画像のフォルダを`site/template/<site>/`に持ちます（[サイト](./basic/templates/index.mdx#sites)を参照）。CMSを使わないサイトは、`$settings['cms'] = false`でCMSを無効にします。
+- **名前空間とオートロード。** コントローラーは`Site\Controller\...`のクラスで、フレームワークのクラスは`Fegg\...`（`Fegg\Model`、`Fegg\Tool\Validation`、`Fegg\Tool\Mail`など）です。クラスは`new`で作ります。
+- **エラーを隠しません。** データベースのエラーでは`Fegg\Database\QueryException`を、テンプレートが見つからないときは`Fegg\Template\TemplateException`を投げます。どちらも捕捉されなければ、ログに記録されたうえでHTTP 500になります（エラーページ`site/template/error/500.html`はプロジェクトで用意できます）。アプリケーションログは`Fegg\Log`で書きます。
+- **サーバーごとの設定と秘密情報**は、`site/config/env.php`（コミットしない）か環境変数に置き、`feggEnv()`で読みます。開発者にエラーの詳細を表示するかどうかは、`FEGG_ENV`（未設定なら`production`）で決まります。
+- **初期状態で安全です。** すべてのレスポンスにセキュリティヘッダーを付け、セッションは必要なときだけ開始し（`HttpOnly`、`SameSite=Lax`、strictモード）、CMSにはCSRFトークン、ログイン試行の制限、アップロードしたファイルの中身のチェックがあります。
+- **SQLiteとMySQL。** `fegg-cli migration`はどちらでも動きます。
+- **新しいCMS。** CMSのスクリプトはプレーンなJavaScriptです。リッチテキストの項目にはFeggEditor（Tiptap）を使い、段組み、ギャラリー、ボタン、地図、ファイルへのリンクを入れられます。保存したHTMLはサーバー側でサニタイズします。アイコンはTabler Iconsです。[CMSの画面とエディター](./basic/cms/index.mdx)を参照してください。
+- **コマンドラインツール。** `fegg-cli`で、テンプレートのチェック（`template:lint`）、データベースのスキーマの一覧（`db:schema`）、サイトの追加（`site:create`）、CMSユーザーの管理（`user:create`）、コアの更新（`core:update`）、`_fegg/`がWebから読めないことの確認（`doctor`）ができます。
+
+Fegg 3 / 4のプロジェクトは、スケルトンから作り直します。[Fegg 3 / 4のプロジェクトの移行](./first/migration/index.mdx)を参照してください。
+
+## はじめに読むページ {#where-to-start}
+
+- [ディレクトリ構造](./first/cont.mdx)：`core/`と`site/`に何があるか
+- [設定](./first/config/index.mdx)：`site/config/settings.php`、`env.php`とデータベースの接続
+- [fegg-cli](./first/cli.mdx)：コマンドラインツール
+- [コアの更新](./first/update.mdx)
+- [Fegg 3 / 4のプロジェクトの移行](./first/migration/index.mdx)
+- [URL](./basic/url.mdx)と[コントローラー](./basic/controller.mdx)：リクエストがプロジェクトのコードに届くまで
+- [セキュリティ](./basic/security.mdx)と[ログとエラー](./basic/logging.mdx)
+- [CMSの画面とエディター](./basic/cms/index.mdx)：CMSのスクリプト、アイコン、リッチテキストの項目

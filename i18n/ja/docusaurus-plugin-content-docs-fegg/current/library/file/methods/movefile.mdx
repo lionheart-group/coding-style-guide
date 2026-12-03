@@ -1,0 +1,31 @@
+---
+sidebar_position: 5
+---
+
+# File::moveFile
+
+> ファイルを移動（名前を変更）します
+
+## 説明 {#description}
+
+```php
+public bool File::moveFile( string $from, string $to )
+```
+
+`rename()`で`$from`を`$to`に移動します。`$from`がない場合や、移動できない場合は`false`を返します。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考             |
+| ----- | -------- | ---------- | ---------------- |
+| $from | string   |            | 移動元のファイル |
+| $to   | string   |            | 移動先のファイル |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\File;
+
+$file = new File();
+$file->moveFile('path/to/foo.txt', 'path/to/bar.txt');
+```

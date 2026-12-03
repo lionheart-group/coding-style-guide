@@ -1,0 +1,31 @@
+---
+sidebar_position: 11
+---
+
+# Upload::isError
+
+> アップロードでエラーが起きたかを確認します
+
+## 説明 {#description}
+
+```php
+public boolean Upload::isError()
+```
+
+このオブジェクトで呼んだ[Upload::upload](./upload.mdx)のどれかでエラーが起きると、`true`を返すようになります。それまでは`null`（偽として扱われる値）を返します。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Upload;
+
+$upload = new Upload();
+$upload->setUploadDir($this->config['upload_dir']['path']);
+
+$upload->upload('image1', uniqid('i_'), 'Image 1');
+$upload->upload('image2', uniqid('i_'), 'Image 2');
+
+if ($upload->isError()) {
+    // At least one of the files failed
+}
+```

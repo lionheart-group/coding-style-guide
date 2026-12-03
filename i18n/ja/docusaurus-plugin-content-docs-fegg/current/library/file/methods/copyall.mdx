@@ -1,0 +1,33 @@
+---
+sidebar_position: 1
+---
+
+# File::copyAll
+
+> ディレクトリ内のファイルをすべて別のディレクトリにコピーします
+
+## 説明 {#description}
+
+```php
+public bool File::copyAll( string $fromDirectory, string $toDirectory )
+```
+
+`$fromDirectory`の直下にあるファイルをすべて、[File::copyFile](./copyfile.mdx)で`$toDirectory`にコピーします（パーミッション`0644`）。サブディレクトリとシンボリックリンクはコピーしません。サブディレクトリもコピーするときは[File::copyDirectory](./copydirectory.mdx)を使ってください。
+
+どちらかのディレクトリがない場合や、コピーできなかったファイルがある場合は`false`を返します。
+
+## 引数 {#arguments}
+
+| 名前           | データ型 | デフォルト | 備考                                 |
+| -------------- | -------- | ---------- | ------------------------------------ |
+| $fromDirectory | string   |            | コピー元のディレクトリ               |
+| $toDirectory   | string   |            | コピー先のディレクトリ（存在している必要があります） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\File;
+
+$file = new File();
+$file->copyAll('path/to/foo', 'path/to/bar');
+```

@@ -1,0 +1,39 @@
+---
+sidebar_position: 7
+---
+
+# Embed::map
+
+> エディターと同じ形でGoogleマップのHTMLを取得します
+
+## 説明 {#description}
+
+```php
+public static string Embed::map( string $pasted, [ array $options = array() ] )
+```
+
+エディターが地図に書き出すのと同じブロックを返します。`$pasted`がGoogleマップの埋め込み（「共有」>「地図を埋め込む」の`<iframe>`、またはそのURL）でない場合は`''`を返します。テンプレート修飾子`feggMap`は、この関数を呼び出します。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| -------- | --------- | ------- | ------------------------------------------------------------- |
+| $pasted  | string    |         | Googleマップの`<iframe>`、またはそのURL |
+| $options | array     | array() | `ratio`（`'4-3'`、`'16-9'`、`'1-1'`）、`align`、`width`（[オプション](../index.mdx#options)を参照） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Embed;
+
+echo Embed::map('https://www.google.com/maps/embed?pb=!1m18!1m12');
+// <div class="fegg-map"><iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12" title="地図" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+
+echo Embed::map($pasted, array('ratio' => '16-9', 'align' => 'right', 'width' => 80));
+// <div class="fegg-map is-16-9 alignright" style="width: 80%"><iframe ...></iframe></div>
+```
+
+```html title="Template"
+{{ $page.data.map|feggMap|noescape }}
+{{ $page.data.map|feggMap:'16-9':'center':80|noescape }}
+```

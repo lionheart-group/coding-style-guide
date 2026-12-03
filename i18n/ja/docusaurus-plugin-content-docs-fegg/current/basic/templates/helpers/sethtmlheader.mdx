@@ -1,0 +1,30 @@
+---
+sidebar_position: 3
+---
+
+# Application::setHtmlHeader
+
+> HTTPのレスポンスヘッダーを送ります
+
+## 説明 {#description}
+
+```php
+public void Application::setHtmlHeader( string $header )
+```
+
+HTTPのレスポンスヘッダーを送ります（PHPの`header()`を呼びます）。ページを出力する前、たとえば[Application::displayPage](../methods/displaypage.mdx)の前に呼んでください。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考 |
+| ------- | --------- | ------- | ------- |
+| $header | string    |         | ヘッダーの行（`Content-Type: application/json`など） |
+
+## 例 {#example}
+
+```php title="Controller"
+$this->setHtmlHeader('Content-Type: text/javascript; charset=UTF-8');
+echo $this->fetchPage('data/config_js');
+```
+
+`Content-Type: text/javascript; charset=UTF-8`ヘッダーを送ってから、テンプレートを出力します。

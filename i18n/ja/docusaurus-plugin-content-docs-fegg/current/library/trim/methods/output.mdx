@@ -1,0 +1,28 @@
+---
+sidebar_position: 8
+---
+
+# Trim::output
+
+> 画像を保存せずにブラウザに出力します
+
+## 説明 {#description}
+
+```php
+public void Trim::output()
+```
+
+出力形式の`Content-Type`ヘッダーと、リサイズした画像を、保存せずに送ります。保存もするときは、[Trim::create](./create.mdx)と[Trim::view](./view.mdx)を使ってください。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Trim;
+
+$trim = new Trim();
+$trim->setImage('path/to/image.jpg', 'path/to/preview.jpg');
+
+$trim->resize(600, 0);
+$trim->output();
+$this->halt();
+```

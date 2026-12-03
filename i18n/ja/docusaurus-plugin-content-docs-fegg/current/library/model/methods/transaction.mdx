@@ -1,0 +1,41 @@
+---
+sidebar_position: 53
+---
+
+# Model::transaction
+
+> 複数のクエリを、すべて実行するか1つも実行しないかのどちらかにします
+
+## 説明 {#description}
+
+```php
+public mixed Model::transaction( callable $callback )
+```
+
+`$callback`をトランザクションの中で実行し、その戻り値を返します。コールバックが値を返すとコミットし、例外を投げるとロールバックしてから、その例外を投げ直します。
+
+- コールバックはこのモデルを受け取ります。
+- コールバックの中のクエリは、どのモデル（または[Fegg\Database\Pdo](../../database/index.mdx)）で実行しても、すべて同じトランザクションに入ります。
+- `transaction()`の中で`transaction()`を呼ぶと、外側のトランザクションに合流します。
+
+## 引数 {#arguments}
+
+| 名前      | データ型 | デフォルト | 備考                          |
+| --------- | -------- | ---------- | ----------------------------- |
+| $callback | callable |            | このモデルを受け取ります      |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Model;
+
+$news = new Model(true, array('table' => 'cms_news', 'id' => 'news_id', 'visible' => 'visible'));
+$labs = new Model(true, array('table' => 'cms_lab', 'id' => 'lab_id', 'visible' => 'visible'));
+
+$id = $news->transaction(function (Model $news) use ($labs) {
+    $id = $news->insertRow(array('title' => 'A'));
+    $labs->insertRow(array('title' => 'B'));   // another model joins the same transaction
+
+    return $id;
+});
+```

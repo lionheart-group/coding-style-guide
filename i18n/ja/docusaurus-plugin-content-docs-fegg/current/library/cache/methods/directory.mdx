@@ -1,0 +1,41 @@
+---
+sidebar_position: 7
+---
+
+# Cache::directory / Cache::setDirectory
+
+> ファイルのディレクトリを取得します。テストではディレクトリを差し替えます
+
+## 説明 {#description}
+
+```php
+public static string Cache::directory()
+public static void Cache::setDirectory( ?string $directory )
+```
+
+`directory()`は、キャッシュファイルのディレクトリを返します。`$settings['cache_dir']`の値で、設定が空なら`site/data/cache/data`です。
+
+`setDirectory()`は、リクエストの残りの間、別のディレクトリを使います。テスト用です。`null`を渡すと、設定を読み直します。
+
+## 引数 {#arguments}
+
+| 名前       | データ型     | デフォルト | 備考 |
+| ---------- | ------------ | ---------- | ---- |
+| $directory | string\|null |            | ディレクトリ（末尾の`/`は取り除きます）。`null`なら設定の値 |
+
+## 例 {#example}
+
+```php title="Test"
+use Fegg\Tool\Cache;
+
+protected function setUp(): void
+{
+    Cache::setDirectory(sys_get_temp_dir() . '/fegg-cache-test');
+}
+
+protected function tearDown(): void
+{
+    Cache::clear();
+    Cache::setDirectory(null);
+}
+```

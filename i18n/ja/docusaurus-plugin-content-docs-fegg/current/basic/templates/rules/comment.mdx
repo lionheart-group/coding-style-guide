@@ -1,0 +1,46 @@
+---
+sidebar_position: 13
+---
+
+# コメント
+
+> テンプレートのコメント
+
+## 説明 {#description}
+
+```html
+{{* comment *}}
+```
+
+`{{*`と`*}}`の間はすべて、テンプレートのコンパイル時に取り除かれます。HTMLのコメントと違い、ブラウザーには届きません。コメントは複数行にでき、中のタグは無視されるので、テンプレートの一部を無効にするのにも使えます。
+
+コメントの中の改行は残るので、複数行のコメントの後でも、エラーや`fegg-cli template:lint`は正しい`.tpl`の行番号を報告します。
+
+## 例 {#example}
+
+```html title="Template"
+<p>Visible</p>
+{{* TODO: show the campaign banner from April *}}
+{{*
+{{ if $page.campaign }}
+<p>{{ $page.campaign.title }}</p>
+{{ end }}
+*}}
+<p>Also visible</p>
+```
+
+```html title="Output"
+<p>Visible</p>
+
+
+
+
+
+<p>Also visible</p>
+```
+
+:::note
+
+`<!-- ... -->`は普通のHTMLのコメントです。ブラウザーに送られ、中のタグも実行されます。
+
+:::

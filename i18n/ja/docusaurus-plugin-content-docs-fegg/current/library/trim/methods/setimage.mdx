@@ -1,0 +1,41 @@
+---
+sidebar_position: 1
+---
+
+# Trim::setImage
+
+> 元の画像と出力先のパスを設定します
+
+## 説明 {#description}
+
+```php
+public void Trim::setImage( string $org_path, string $cnv_path )
+```
+
+元の画像を読み込みます。出力形式は`$cnv_path`の拡張子（`jpg`または`jpeg`、`png`、`gif`）で決まります。JPEGの写真は、Exifの向きの情報に合わせて回転します。
+
+次の場合は`\RuntimeException`を投げます。
+
+- `$org_path`がファイルでない。
+- `$cnv_path`の拡張子が`jpg`、`jpeg`、`png`、`gif`のどれでもない。
+- `$org_path`がJPEG、PNG、GIFの画像でない、または読み込めない。
+
+## 引数 {#arguments}
+
+| 名前      | データ型 | デフォルト | 備考                                                    |
+| --------- | -------- | ---------- | ------------------------------------------------------- |
+| $org_path | string   |            | 元の画像のパス                                          |
+| $cnv_path | string   |            | 出力する画像のパス（`.jpg`、`.jpeg`、`.png`、`.gif`）   |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Trim;
+
+$trim = new Trim();
+try {
+    $trim->setImage('path/to/image.jpg', 'path/to/converted.jpg');
+} catch (\RuntimeException $e) {
+    // missing file, not an image, or another output type
+}
+```

@@ -1,0 +1,40 @@
+---
+sidebar_position: 7
+---
+
+# Csv::field
+
+> 1つの値をCSVの項目にします
+
+## 説明 {#description}
+
+```php
+public static string Csv::field( mixed $value [, bool $escapeFormulas = true ] )
+```
+
+[toString()](./tostring.mdx)が書き出すのと同じ形で`$value`を返します。テキストに変換し、数式の前に`'`を付け、必要なら引用符で囲みます（[書き出し](../index.mdx#writing)を参照）。独自のCSVを1行ずつ書き出すときに使います。
+
+`$value`が配列の場合は`\InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --------------- | --------- | ------- | ------- |
+| $value          | mixed     |         | 文字列、数値、bool、`null`、日付 |
+| $escapeFormulas | bool      | `true`  | `false`：`=` `+` `-` `@`で始まるテキストの前に`'`を付けません |
+
+## 例 {#example}
+
+```php
+use Fegg\Tool\Csv;
+
+Csv::field('Hello');           // Hello
+Csv::field('a,b');             // "a,b"
+Csv::field('say "hi"');        // "say ""hi"""
+Csv::field('=1+2');            // '=1+2
+Csv::field('-5');              // -5 (numeric text is not escaped)
+Csv::field(-5);                // -5
+Csv::field(null);              // (empty)
+Csv::field(true);              // 1
+Csv::field(new \DateTime('2026-11-15 10:00'));   // 2026-11-15 10:00:00
+```

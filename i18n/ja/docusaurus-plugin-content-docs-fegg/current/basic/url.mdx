@@ -1,0 +1,151 @@
+---
+sidebar_position: 1
+---
+
+# URL
+
+## URLとコントローラークラス {#url-and-controller-class}
+
+Feggは、URLのセグメントをコントローラークラス、関数、引数に対応させます。
+
+```
+https://example.com/class/method/param1/param2/
+```
+
+1. コントローラークラス（`site/src/Controller/Class.php`、先頭は大文字）
+2. コントローラークラスの関数
+3. 関数の引数
+
+関数のセグメントが空のときは、`index()`が呼ばれます。コントローラーを指すセグメントがないときは、そのディレクトリの`Index`コントローラーを使います。
+
+`site/src/Controller/`のサブディレクトリは、URLと名前空間の一部になります。
+
+| URL                     | ファイル                                       | 呼び出し                                   |
+| :---------------------- | :----------------------------------------- | :--------------------------------------- |
+| `/`                     | `site/src/Controller/Index.php`                | `Site\Controller\Index::index()`         |
+| `/news/`                | `site/src/Controller/News.php`                 | `Site\Controller\News::index()`          |
+| `/news/detail/12/`      | `site/src/Controller/News.php`                 | `Site\Controller\News::detail('12')`     |
+| `/cms/news/edit/3/`     | `site/src/Controller/Cms/News.php`             | `Site\Controller\Cms\News::edit('3')`    |
+| `/cms/media/`           | `core/src/Controller/Cms/Media.php`（サイトのクラスがない場合） | `Fegg\Controller\Cms\Media::index()` |
+
+- 先にサイト（`Site\Controller\...`）を探し、次にコア（`Fegg\Controller\...`）を探します。コアのCMS画面と同じ名前のクラスをサイトに置くと、そのクラスに置き換わります（[コントローラー](./cms/controllers.mdx#extending-a-core-controller)を参照）。
+- セグメントは左から順に見ていきます。同じ名前のディレクトリがあっても、コントローラーのファイルを最初に指したセグメントが優先されます。
+- コントローラー名とディレクトリ名は、PHPのクラス名として有効な名前（英字、数字、`_`）にします。`/about-us/`のようなURLには[ルート](#routing)を使います。
+- 抽象クラス（ベースの`Controller`クラス）は、URLから呼び出されることはありません。
+- 呼び出せるのはコントローラー自身のアクションだけで、それ以外の関数は404になります（[アクションになる関数](./controller.mdx#which-methods-are-actions)を参照）。
+- 一致するコントローラーや関数がない場合は、`NotFound`コントローラーが404ページを表示します。
+
+引数は常に文字列です。
+
+## 例 {#example}
+
+```bash title="URL"
+https://example.com/post/edit/1/
+```
+
+```php title="htdocs/_fegg/site/src/Controller/Post.php"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+class Post extends Controller
+{
+    public function edit($id)
+    {
+        echo $id; // Result: 1
+    }
+}
+```
+
+## 末尾のスラッシュ {#trailing-slash}
+
+拡張子のないURLは、末尾が`/`になるようにそろえます。`/news/detail/1`への`GET`や`HEAD`のリクエストは、クエリ文字列を保ったまま`/news/detail/1/`にリダイレクト（301）します（`/news?p=2` → `/news/?p=2`）。ほかのメソッド（`POST`など）は、リダイレクトせずにそのまま処理します。拡張子のあるURL（`/news/post_1.html`）は変えません。
+
+余分なリダイレクトを避けるため、テンプレートのリンクは末尾にスラッシュを付けて書いてください。
+
+## ルーティング {#routing}
+
+クラス/関数の構造に従わないURLを使うには、`htdocs/_fegg/site/config/route.php`にルートを追加します。
+
+```php
+$route['from'] = 'to';
+```
+
+キーはURL（先頭の`/`なし）で、値は対応させる`class/method/arguments`のパスです。
+
+- ワイルドカードのないルートを最初にチェックします。その後、書いた順にルートを試し、最初に一致したものを使います。具体的なルートを一般的なルートより上に書いてください。
+- 拡張子のないルートは、末尾のスラッシュがあってもなくても一致します（`'contact/'`は`/contact`にも`/contact/`にも一致します）。
+- どのルートにも一致しないときは、URLそのものをパスとして使います。
+
+### ワイルドカード {#wildcards}
+
+| ワイルドカード | 一致するもの |
+| :------- | :------ |
+| `:num`   | 数字だけ（`[0-9]+`） |
+| `:any`   | 1つのセグメント（`/`以外の任意の文字） |
+
+一致した値は、値の側で`$1`、`$2`...として参照します。
+
+### 例 {#example-1}
+
+```php title="htdocs/_fegg/site/config/route.php"
+<?php
+defined('FEGG_CORE_DIR') || exit;
+
+// Handle index.html (in the skeleton by default)
+$route[':any/index.html'] = '$1/index';
+// https://example.com/news/index.html -> Site\Controller\News::index()
+
+$route['news/post_:num.html'] = 'news/detail/$1';
+// https://example.com/news/post_1.html -> Site\Controller\News::detail('1')
+
+$route['item/:any/'] = 'product/item_lookup/$1';
+// https://example.com/item/foobar/ -> Site\Controller\Product::item_lookup('foobar')
+
+$route['contact/']             = 'contact/index';
+$route['contact/confirm.html'] = 'contact/confirm';
+// https://example.com/contact/confirm.html -> Site\Controller\Contact::confirm()
+```
+
+## 静的なページ {#static-pages}
+
+独自のデータを持たないページには、コントローラーは要りません。スケルトンの`Site\Controller\Page`にルーティングすると、ルートで指定したテンプレートを表示します。
+
+```php title="htdocs/_fegg/site/config/route.php"
+$route['about/']          = 'page/render/about';      // site/template/main/tpl/about.tpl
+$route['guide/:any.html'] = 'page/render/guide/$1';   // site/template/main/tpl/guide/*.tpl
+$route['recruit/jobs/']   = 'page/render/jobs';       // site/template/recruit/tpl/jobs.tpl
+```
+
+テンプレートは、URLが属するサイトの`tpl/`から読み込みます（[サイト](./templates/index.mdx#sites)を参照）。
+
+`Page::render()`は、引数をつなげてテンプレートのパスにします。テンプレートがなければ、トップページにリダイレクトします。
+
+### ルート専用のコントローラー {#route-only-controllers}
+
+`Page`は、マーカーインターフェース`Fegg\Http\RouteOnly`を実装しています。これを実装したコントローラーは、**`route.php`のルートを通したときだけ呼ばれます**。通常の`/class/method/arguments`の対応付けでは対象外になるので、ブラウザに`/page/render/about/`と入力しても404になります。こうして、`Page`が表示するテンプレートを訪問者が選べないようにしています。テンプレートを決められるのは、プロジェクトで書いたルートだけです。
+
+引数をURLから直接受け取ってはいけない自作のコントローラーにも、`RouteOnly`を使います。
+
+```php title="htdocs/_fegg/site/src/Controller/Landing.php"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Http\RouteOnly;
+
+class Landing extends Controller implements RouteOnly
+{
+    public function show($campaign)
+    {
+        $this->page['campaign'] = $campaign;
+        $this->displayPage('landing/' . $campaign);
+    }
+}
+```
+
+```php title="htdocs/_fegg/site/config/route.php"
+$route['campaign/spring/'] = 'landing/show/spring';
+```

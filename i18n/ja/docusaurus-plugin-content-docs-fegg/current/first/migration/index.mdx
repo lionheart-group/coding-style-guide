@@ -1,0 +1,78 @@
+---
+sidebar_position: 1
+---
+
+import { SiblingDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# Fegg 3 / 4のプロジェクトの移行
+
+Fegg 5には、Fegg 3 / 4のコードとの互換性がありません。`getClass()`も、Fegg 4のクラス名（`MyApplication`、`Model`、`DB_pdo`、`LH_FW`など）もなく、名前空間のないコントローラーは呼ばれません。そのため、プロジェクトをその場でアップグレードすることはできません。**Fegg 5のスケルトンから新しいプロジェクトを始め、プロジェクト固有のものを持ってきます。** PHPはFegg 5の書き方で書き直します。データベース、アップロードしたファイル、テンプレート、フロントエンドのファイルはそのまま使えます。作り直した後は、ほかのFegg 5のプロジェクトと同じように`fegg-cli core:update`で更新します。
+
+このページは概要です。コマンドと表をすべて含む詳しい手順は、スケルトンのリポジトリの[docs/migration-v3-v4-to-v5.md](https://github.com/lionheart-group/lh-fegg-skelton/blob/master/docs/migration-v3-v4-to-v5.md)にあります。
+
+作業はプロジェクトのリポジトリの新しいブランチで行い（古いコードは古いブランチに残ります）、本番のデータベースのコピーでテストします。
+
+## 1. 古いプロジェクト固有のものを洗い出す {#1-list-what-the-old-project-has-of-its-own}
+
+プロジェクトの元になったスケルトンのバージョンを調べます（`package.json`の`version`、または`fegg/Application.php`の`@version`）。スケルトンをそのタグでチェックアウトし、プロジェクトのコアのファイル（`fegg/`、`code/lib/`、`code/application/cms/`、`code/template/cms/`、`htdocs/cms/`、`htdocs/index.php`、`htdocs/.htaccess`）を上にコピーして、`git diff`を見ます。次のものを書き出してください。
+
+- **コアへの変更**：Fegg 5ではコアの大部分を書き直したので、変更ごとにまだ必要かどうかを判断します。必要なものは、`site/`での上書きとして書き直します（[コントローラー](../../basic/cms/controllers.mdx#extending-a-core-controller)を参照）。
+- **プロジェクト固有のコード**：コントローラー（公開ページと投稿タイプ）、`code/lib/`にあるプロジェクトのライブラリ、`code/lib/Modifire.php`、`MyApplication`に追加した処理
+- **プロジェクト固有のファイル**：テンプレート、`htdocs/data/`（SCSS、JS、画像）、テーブル定義、設定の値、`code/data/`、アップロードしたファイル
+
+## 2. Fegg 5のスケルトンから始める {#2-start-from-the-fegg-5-skeleton}
+
+1. ブランチの中身をFegg 5のスケルトン（`.git`以外のすべて）で置き換え、新しいプロジェクトと同じように名前を変えます（`package.json`のパッケージ名、`e2e/playwright.config.ts`のローカルのURL）。
+2. 開発サーバーやステージングサーバーごとに、`site/config/env.php.dist`を`site/config/env.php`にコピーし、`'FEGG_ENV' => 'development'`を設定します。設定しないと、サイトは本番として動き、エラーの詳細を表示しません（[設定](../config/environments.mdx)を参照）。
+3. 古い`fegg/settings.php`でプロジェクトが変えていた値（`developer_ip`、`run_mode`、`maintenance_page_url`、Basic認証、言語）を、`site/config/settings.php`に設定します。
+4. 古い`htdocs/.htaccess`にあるプロジェクト固有のルール（リダイレクト、ヘッダー）を、新しいファイルに追加します。プロジェクトで`index.php`のパスを変えていた場合は、3つの定数（`FEGG_HTML_DIR`、`FEGG_CORE_DIR`、`FEGG_SITE_DIR`）をそれに合わせます（[ディレクトリ構造](../cont.mdx#entry-files-and-layout)を参照）。
+
+## 3. そのまま使えるファイルを持ってくる {#3-bring-over-the-files-that-carry-over}
+
+| v3 / v4                                                          | Fegg 5                                                     |
+| :--------------------------------------------------------------- | :--------------------------------------------------------- |
+| `htdocs/data/`（SCSS、JS、画像）                                | `htdocs/_fegg/site/template/main/`（`scss/`、`js/`、`img/`。`npm run build:scss`） |
+| `htdocs/cms/scss/unique.scss`（プロジェクトのCMSのスタイル）         | `htdocs/_fegg/site/template/cms/scss/unique.scss`          |
+| `cms/`以外の`code/template/`                                  | `htdocs/_fegg/site/template/main/tpl/`（`./fegg-cli template:lint`で確認） |
+| `code/template/cms/<post type>/`                                 | `htdocs/_fegg/site/template/cms/tpl/<post type>/`          |
+| `code/config/database/`（プロジェクトのテーブル）                         | `htdocs/_fegg/site/config/database/`                       |
+| `code/config/`にあるプロジェクトの値                                 | `htdocs/_fegg/site/config/`にあるスケルトンのファイルにまとめる |
+| `code/data/`                                                     | `htdocs/_fegg/site/data/`                                  |
+| `htdocs/up_dir/`                                                 | `htdocs/_fegg/site/up_dir/`（`/_fegg/site/up_dir/`で配信） |
+| 古いCMSのメニューにある投稿タイプ                               | `htdocs/_fegg/site/config/cms_menu.php`に1つずつブロックを書く    |
+
+`fegg/`、`code/lib/`にあるコアのライブラリ、コアのCMSの画面とテンプレート、`bin/`、`htdocs/cms/`は持ってきません。スケルトンにFegg 5版があります。
+
+テンプレートのパスは`main/tpl/`からの相対パスです（[サイト](../../basic/templates/index.mdx#sites)を参照）。テンプレートの`{{ base }}/data/`は`{{ $site.assets }}/`に置き換えます（`{{ $site.assets }}/css/style.css`、`{{ $site.assets }}/img/...`）。
+
+アップロードしたファイルのURLは`/_fegg/site/up_dir/...`になります。データベースに保存されたリッチテキストは、まだ`/up_dir/`にリンクしています。リッチテキストを保存しているカラムすべてで置き換えてください。たとえば次のようにします。
+
+```sql
+UPDATE cms_news SET content = REPLACE(content, '/up_dir/', '/_fegg/site/up_dir/');
+```
+
+データベースはそのまま使います。本番のデータベースのコピーにプロジェクトを接続して`./fegg-cli migration`を実行すると、新しいコアのテーブル（`rate_limit`など）だけが追加されます。
+
+`cms_news.category`には、`$category_info['news']`のキー（`info`、`recruit`）が入ります。Fegg 5ではこのカラムは`CHAR`ですが、v3 / v4のスケルトンでは`INTEGER`でした。持ってきた`cms_news.yaml`（と、カテゴリーのキーが文字列のほかの投稿タイプ）で型を変えると、`./fegg-cli migration`が値を残したままカラムを変更します。SQLiteでは、キーはもともと文字列として保存されていました。MySQLではそうではありません。strictモードなしで接続していたため、どのキーも`0`として保存されています。`SELECT category, COUNT(*) FROM cms_news GROUP BY category`で確認してください。`0`で保存されたカテゴリーは元に戻せないので、設定し直す必要があります。
+
+## 4. PHPを書き直す {#4-rewrite-the-php}
+
+各コントローラーを、`htdocs/_fegg/site/src/Controller/`に名前空間付きのクラスとして書き直します。Fegg 4のクラスはFegg 5の名前に置き換え、データを変えるCMSのアクションすべてに`$this->requirePost()`を追加します。そのうえで、動作の変更を確認します。Fegg 4がエラーを出さずに処理を続けていたところで、Fegg 5はエラーになります。
+
+<SiblingDocCardList ids={["rewrite-php", "behaviour-changes"]} />
+
+## 5. 確認 {#5-check}
+
+- [ ] `./fegg-cli template:lint`がOKを表示する
+- [ ] `htdocs/_fegg`の下のPHPファイル（`vendor/`と`data/`を除く）で、`php -l`が構文エラーを報告しない
+- [ ] 本番のデータベースのコピーに対する`./fegg-cli migration`が、`rate_limit`などの新しいコアのテーブルだけを追加する（プロジェクトのテーブル定義が欠けておらず、すべてのYAMLファイルが読める。エラーにはファイルと行が表示されます）
+- [ ] `./fegg-cli core:status`が`No changes to core files.`を表示する
+- [ ] どのCMSの画面でも、ブラウザのコンソールにエラーがない（`$ is not defined`は、テンプレートがまだjQueryを使っているということです）。日付（時刻を含む）、リッチテキスト、ギャラリーの並び順が保存される
+- [ ] 古いサイトのデータとアップロードしたファイルで、公開ページ、お問い合わせフォーム（送信まで）、CMSへのログイン、投稿タイプごとの作成・編集・削除、メディアと画像のアップロードが動く
+- [ ] すべての投稿タイプが、CMSのサイドメニューとダッシュボードに表示される
+- [ ] `site/src/Controller/Cms/`にある保存のアクションがすべて`$this->requirePost()`を呼んでいる。ブラウザでそのURLを開く（GET。例：`/cms/news/update/`）と405が返る
+- [ ] `Fegg\Application`のメソッドと同じ名前のアクション（`mail`、`in`、`redirect`など）や、ベースのコントローラーにしか定義されていないアクションに、どのページもリンクしていない（どちらも今は404になります）
+- [ ] PHPのエラーログに警告がない
+- [ ] デプロイ後、`./fegg-cli doctor https://<production URL>`がOKを表示し（`/_fegg/assets/js/base.js`は配信され、それ以外の`/_fegg/`は、サイトのSCSSのソースも含めて配信されない）、CMSのダッシュボードに保護の警告が出ない
+
+元に戻すときは、古いブランチをデプロイし直します。テーブル定義には互換性があるので、同じデータベースをどちらでも使えます。

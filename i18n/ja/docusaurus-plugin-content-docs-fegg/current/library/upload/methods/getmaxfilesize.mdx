@@ -1,0 +1,25 @@
+---
+sidebar_position: 5
+---
+
+# Upload::getMaxFileSize
+
+> 最大ファイルサイズ（MB）を取得します
+
+## 説明 {#description}
+
+```php
+public numeric Upload::getMaxFileSize()
+```
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Upload;
+
+$upload = new Upload();
+echo $upload->getMaxFileSize(); // -> 2
+
+$upload->setMaxFileSize(32);
+echo $upload->getMaxFileSize(); // -> 32
+```

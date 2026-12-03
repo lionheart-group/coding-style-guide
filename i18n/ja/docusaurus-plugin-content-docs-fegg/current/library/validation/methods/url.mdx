@@ -1,0 +1,43 @@
+---
+sidebar_position: 9
+---
+
+# Validation::url
+
+> URLの形式をチェックします
+
+## 説明 {#description}
+
+```php
+public boolean Validation::url( string $name, mixed $value, [ mixed $code = '' ] )
+```
+
+値が`http://`、`https://`、`ftp://`のいずれかで始まり、URLに使える文字だけでできている場合に有効です。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --- | --- | --- | --- |
+| $name | string | | 項目名（エラーメッセージのキー） |
+| $value | mixed | | チェックする値 |
+| $code | mixed | '' | エラーコード、エラーコードとパラメーターの配列、またはエラーメッセージ（[設定](../configuration.mdx)を参照） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Validation;
+
+$validation = new Validation();
+
+$validation->url('success', 'https://example.com/', '<strong>URL</strong> の形式が正しくありません'); // -> true
+$validation->url('failed', 'javascript:alert(1)', '<strong>URL</strong> の形式が正しくありません'); // -> false
+
+var_dump($validation->getErrorMessage());
+// -> array('failed' => '<strong>URL</strong> の形式が正しくありません')
+```
+
+:::note
+
+デフォルトの`validation_error_message.php`には`@url`のコードがありません。エラーメッセージそのものを渡すか、`site/config/validation_error_message.php`にコードを追加してください。
+
+:::

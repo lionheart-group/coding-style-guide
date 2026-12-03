@@ -1,0 +1,33 @@
+---
+sidebar_position: 18
+---
+
+# Pdo::setIncrement
+
+> UPDATEで数値のカラムに加算します
+
+## 説明 {#description}
+
+```php
+public self Pdo::setIncrement( string $column, int|float $by )
+```
+
+[update](./update.mdx)に`"column" = "column" + ?`を加えます。加算をデータベースの中で行うので、同時に来たリクエストでもカウントが失われません。`Model::increment()`はこの関数を使っています。
+
+`$column`が単純な名前でないとき、または`$by`がintでもfloatでもないときは`InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前    | データ型  | デフォルト | 備考                                 |
+| ------- | --------- | ---------- | ------------------------------------ |
+| $column | string    |            | 数値のカラム                         |
+| $by     | int/float |            | 加算する値。負の値なら減算します     |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Update "cms_news" Set modified = ?, "view_count" = "view_count" + ? Where news_id = ?
+$db->setIncrement('view_count', 1)->setWhere('news_id = ?', 5)->update('cms_news')->execute();
+```

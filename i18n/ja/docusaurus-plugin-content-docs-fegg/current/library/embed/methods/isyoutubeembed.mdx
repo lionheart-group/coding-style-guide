@@ -1,0 +1,32 @@
+---
+sidebar_position: 4
+---
+
+# Embed::isYoutubeEmbed
+
+> URLがYouTubeのプレーヤーURLかどうかをチェックします
+
+## 説明 {#description}
+
+```php
+public static bool Embed::isYoutubeEmbed( string $src )
+```
+
+`$src`が、`iframe`の`src`として保存してよいYouTubeのプレーヤーURL（`https://www.youtube.com/embed/...`または`https://www.youtube-nocookie.com/embed/...`で、単純なパラメーターだけを含むもの）なら`true`を返します。`Fegg\Cms\HtmlSanitizer`は、エディターの本文のiframeのうち、`src`をこの関数（または[Embed::isMapEmbed](./ismapembed.mdx)）が受け付けるものだけを残します。
+
+動画ページのURLを読み取るには、[Embed::youtubeUrl](./youtubeurl.mdx)を使います。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| ---- | --------- | ------- | ---------------- |
+| $src | string    |         | チェックするURL |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Embed;
+
+Embed::isYoutubeEmbed('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=90'); // -> true
+Embed::isYoutubeEmbed('https://www.youtube.com/watch?v=dQw4w9WgXcQ');                // -> false
+```

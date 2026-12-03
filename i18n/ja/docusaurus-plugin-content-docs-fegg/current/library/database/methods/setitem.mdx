@@ -1,0 +1,40 @@
+---
+sidebar_position: 16
+---
+
+# Pdo::setItem
+
+> クエリのカラムと値を設定します
+
+## 説明 {#description}
+
+```php
+public self Pdo::setItem( string $query, [ array $parameter = '' ] )
+```
+
+クエリのカラムを設定します。
+
+- `$parameter`を省略すると、SELECTのカラムになります（`'news_id, title'`。式も書けます）。
+- 連想配列を渡すと、INSERT / UPDATEの値になり、`$query`のカラムと名前で対応付けます。`$query`にあって配列にないカラムは`''`を書き込みます。
+- リストを渡すと、`$query`のカラムの順に値を対応付けます。
+
+INSERTとUPDATEには[setValues](./setvalues.mdx)を使ってください。渡したカラムだけを書き込み、NULLを保存でき、カラム名もチェックします。
+
+## 引数 {#arguments}
+
+| 名前       | データ型 | デフォルト | 備考                           |
+| ---------- | -------- | ---------- | ------------------------------ |
+| $query     | string   |            | カラム（カンマ区切り）         |
+| $parameter | array    | ''         | 値（名前または位置で対応）     |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Select news_id, title From "cms_news" Where "cms_news".valid = 1
+$rows = $db->setItem('news_id, title')->select('cms_news')->execute()->all();
+
+// Insert Into "cms_news" ("title", "category", modified, created, valid) Values (?, ?, ?, ?, ?)
+$db->setItem('title, category', array('title' => 'Sample', 'category' => 2))->insert('cms_news')->execute();
+```

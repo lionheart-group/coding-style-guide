@@ -1,0 +1,44 @@
+---
+sidebar_position: 13
+---
+
+# Validation::maxbyte
+
+> 最大バイト数をチェックします
+
+## 説明 {#description}
+
+```php
+public boolean Validation::maxbyte( string $name, mixed $value, numeric $byte, [ mixed $code = '' ] )
+```
+
+値のバイト数（`strlen()`）が`$byte`以下の場合に有効です。UTF-8では、日本語は1文字3バイトです。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --- | --- | --- | --- |
+| $name | string | | 項目名（エラーメッセージのキー） |
+| $value | mixed | | チェックする値 |
+| $byte | numeric | | 最大バイト数 |
+| $code | mixed | '' | エラーコード、エラーコードとパラメーターの配列、またはエラーメッセージ（[設定](../configuration.mdx)を参照） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Validation;
+
+$validation = new Validation();
+
+$validation->maxbyte('success', 'abc', 5, '<strong>Name</strong> が長すぎます'); // -> true
+$validation->maxbyte('failed', 'あいう', 5, '<strong>Name</strong> が長すぎます'); // -> false
+
+var_dump($validation->getErrorMessage());
+// -> array('failed' => '<strong>Name</strong> が長すぎます')
+```
+
+:::note
+
+デフォルトの`validation_error_message.php`には`@maxbyte`のコードがありません。エラーメッセージそのものを渡すか、`site/config/validation_error_message.php`にコードを追加してください。
+
+:::

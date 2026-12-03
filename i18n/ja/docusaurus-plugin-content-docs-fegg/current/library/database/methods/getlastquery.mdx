@@ -1,0 +1,26 @@
+---
+sidebar_position: 40
+---
+
+# Pdo::getLastQuery
+
+> デバッグ用に、最後のクエリを値を埋め込んだ形で取得します
+
+## 説明 {#description}
+
+```php
+public string Pdo::getLastQuery()
+```
+
+[execute](./execute.mdx)で最後に実行した（または[compile](./compile.mdx)で組み立てた）クエリを、値を引用符で囲んで埋め込んだ形で返します。ログとデバッグ専用なので、返った文字列は絶対に実行しないでください。SQLと値を別々に取得するには、[getQuery](./getquery.mdx)と[getParam](./getparam.mdx)を使います。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$db->setWhere('title = ?', "it's")->select('cms_news')->execute();
+
+echo $db->getLastQuery();
+// -> Select * From "cms_news" Where title = 'it''s' And "cms_news".valid = 1
+```

@@ -1,0 +1,48 @@
+---
+sidebar_position: 20
+---
+
+# Validation::setError
+
+> エラーコードでエラーを設定します
+
+## 説明 {#description}
+
+```php
+public mixed Validation::setError( string $name, [ mixed $code = '' ] )
+```
+
+`$name`をエラーにします。メッセージは、チェック関数と同じ方法で`$code`から決まります。`$name`にすでにエラーがある場合は何も変えずに`false`を返します。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --- | --- | --- | --- |
+| $name | string | | 項目名（エラーメッセージのキー） |
+| $code | mixed | '' | エラーコード、エラーコードとパラメーターの配列、またはエラーメッセージ（[設定](../configuration.mdx)を参照） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Validation;
+
+$validation = new Validation();
+
+// Error code with parameters
+$validation->setError('name', array('@required', 'Name'));
+
+// Error message
+$validation->setError('zip1', '<strong>Zip code</strong> をご入力ください');
+
+var_dump($validation->getErrorMessage());
+// -> array(
+//     'name' => '<strong>Name</strong> をご入力ください',
+//     'zip1' => '<strong>Zip code</strong> をご入力ください',
+// )
+```
+
+:::note
+
+`_setError()`は同じ引数を取りますが、`$name`の既存のエラーを置き換えます。スケルトンのお問い合わせフォームでは、複数の項目を組み合わせたチェックに使っています。
+
+:::

@@ -1,0 +1,49 @@
+---
+sidebar_position: 1
+---
+
+# Csv::toString
+
+> 行をCSVのテキストとして返します
+
+## 説明 {#description}
+
+```php
+public static string Csv::toString( iterable $rows [, array $options = array() ] )
+```
+
+`$rows`のCSVテキストを返します。`'utf-8-bom'`では先頭にBOMを付けます（[書き出し](../index.mdx#writing)を参照）。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| -------- | --------- | --------- | ------- |
+| $rows    | iterable  |           | 行。配列（リストでも連想配列でもよく、値だけを書き出します）、またはジェネレーター |
+| $options | array     | `array()` | 下記を参照 |
+
+### オプション {#options}
+
+| キー | デフォルト | 備考 |
+| --------------- | ------------- | ------- |
+| header          | `array()`     | 1行目に書き出す見出し |
+| encoding        | `'utf-8-bom'` | `'utf-8-bom'`、`'utf-8'`、`'sjis'`のいずれか |
+| escape_formulas | `true`        | `false`にすると、`=` `+` `-` `@`で始まるテキストをそのまま書き出します（[数式](../index.mdx#formulas)を参照） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Csv;
+
+$csv = Csv::toString(array(
+    array('Hello, world', 3, true, null),
+    array('=SUM(A1:A2)', -5, false, new \DateTime('2026-11-15 10:00')),
+), array('header' => array('Text', 'Number', 'Flag', 'Date'), 'encoding' => 'utf-8'));
+```
+
+```text title="$csv"
+Text,Number,Flag,Date
+"Hello, world",3,1,
+'=SUM(A1:A2),-5,0,2026-11-15 10:00:00
+```
+
+CSVをメールに添付したり、ファイルに保存したりするときに使います。ブラウザに送信するには[download()](./download.mdx)を使います。

@@ -1,0 +1,40 @@
+---
+sidebar_position: 30
+---
+
+# Model::limit
+
+> 行数を制限します
+
+## 説明 {#description}
+
+```php
+public self Model::limit( int $count, [ int $offset = 0 ] )
+```
+
+[all](./all.mdx)、[column](./column.mdx)、[toSql](./tosql.mdx)に`LIMIT`を付けます。[one](./one.mdx)、[value](./value.mdx)、[exists](./exists.mdx)はオフセットを使います。[count](./count.mdx)は無視します。[find](./find.mdx)は代わりに[listMax](./listmax.mdx)と[current](./current.mdx)でページングし、`limit()`を設定していると`LogicException`を投げます。
+
+`$count`が1未満、または`$offset`が0未満の場合は`InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考                      |
+| ------- | -------- | ---------- | ------------------------- |
+| $count  | int      |            | 最大の行数                |
+| $offset | int      | 0          | 読み飛ばす行数            |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+// The 5 newest
+$records = $model->order('post_date', 'desc')->limit(5)->all();
+
+// The next 5 (rows 6 to 10)
+$records = $model->order('post_date', 'desc')->limit(5, 5)->all();
+```

@@ -1,0 +1,54 @@
+---
+sidebar_position: 32
+---
+
+# Model::getPager
+
+> 最後のfind()のページャーの情報を取得します
+
+## 説明 {#description}
+
+```php
+public array Model::getPager()
+```
+
+このモデルで最後に実行した[find](./find.mdx)のページャーの情報を返します（最初の`find()`より前は空の配列）。`find()`を実行するたびに置き換わります。
+
+| キー                | 備考                                                   |
+| ------------------- | ------------------------------------------------------ |
+| `current_page`      | `find()`が返したページ                                 |
+| `page_min`          | 表示する最初のページ番号（現在のページから最大4つ前）  |
+| `page_max`          | 表示する最後のページ番号（現在のページから最大4つ後）  |
+| `previous_page`     | 前のページ。ある場合だけ入ります                       |
+| `next_page`         | 次のページ。ある場合だけ入ります                       |
+| `last_page`         | ページ数                                               |
+| `number_of_records` | 条件に合う行数                                         |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+// 23 rows, 5 per page, page 2
+$records = $model->listMax(5)->current(2)->find();
+$pager = $model->getPager();
+
+print_r($pager);
+```
+
+```php title="Output"
+Array
+(
+    [current_page] => 2
+    [page_min] => 1
+    [page_max] => 5
+    [previous_page] => 1
+    [next_page] => 3
+    [last_page] => 5
+    [number_of_records] => 23
+)
+```

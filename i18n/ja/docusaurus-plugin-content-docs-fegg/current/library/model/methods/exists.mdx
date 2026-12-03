@@ -1,0 +1,29 @@
+---
+sidebar_position: 39
+---
+
+# Model::exists
+
+> 条件に合う行があるかを確認します
+
+## 説明 {#description}
+
+```php
+public bool Model::exists()
+```
+
+条件に合う行が1つ以上あれば`true`を返します。
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+if ($model->where('title = ?', $title)->exists()) {
+    // a news with this title already exists
+}
+```

@@ -1,0 +1,40 @@
+---
+sidebar_position: 21
+---
+
+# Pdo::setQuery
+
+> 実行するSQLをそのまま設定します
+
+## 説明 {#description}
+
+```php
+public self Pdo::setQuery( string $query, [ array $parameter = [] ] )
+```
+
+[execute](./execute.mdx)で実行するSQLを、そのまま設定します。
+
+- `$parameter`は、`?`プレースホルダーに入れる値のリストです（順番どおり）。ここでは配列を展開しないので（展開するのは[setWhere](./setwhere.mdx)です）、値1つにつき`?`を1つ書きます。
+- 自動付加クエリは付きません。`valid = 1`は自分で書いてください。
+- 行を返し（[all](./all.mdx)、[one](./one.mdx)）、スレーブで実行するのは、`SELECT`か`PRAGMA`で始まるクエリだけです。それ以外のクエリ（`WITH ... SELECT`も含む）は、マスターで更新系の文として実行します。実行後は[getAffectedRow](./getaffectedrow.mdx)を読みます。
+
+## 引数 {#arguments}
+
+| 名前       | データ型 | デフォルト | 備考                                   |
+| ---------- | -------- | ---------- | -------------------------------------- |
+| $query     | string   |            | `?`プレースホルダーを含むSQL           |
+| $parameter | array    | []         | 値（プレースホルダーの順）             |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$rows = $db->setQuery(
+    'SELECT category, count(*) AS n FROM cms_news WHERE valid = 1 GROUP BY category HAVING n > ?',
+    array(1)
+)->execute()->all();
+
+$db->setQuery('UPDATE cms_news SET visible = ? WHERE post_date < ?', array(0, '2020-01-01'))->execute();
+$updated = $db->getAffectedRow();
+```

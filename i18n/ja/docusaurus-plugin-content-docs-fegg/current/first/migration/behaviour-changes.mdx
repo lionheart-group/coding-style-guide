@@ -1,0 +1,62 @@
+---
+sidebar_position: 2
+---
+
+# 動作の変更
+
+Fegg 4がエラーを出さずに処理を続けていたところで、Fegg 5はエラーになります。すべての変更は`htdocs/_fegg/core/UPGRADE.md`の5.0.0のセクションにあります。このページでは、持ってきたコードに影響しやすいものを挙げます。
+
+## データベースとモデル {#database-and-models}
+
+- **データベースのエラー**では、エラーを表示して`exit`する代わりに、`Fegg\Database\QueryException`を投げます（メッセージにはSQLとパラメーターが入ります）。捕捉されなければ、ログに記録されたうえでHTTP 500になります。
+- `updateWhere()`、`deleteWhere()`、`eraseWhere()`に**空の条件**を渡すと、すべての行を変更する代わりに例外を投げます。本当にすべての行が対象のときは、`'1 = 1'`を渡します。
+- `Model::order()`、`join()`と、`table` / `id` / `visible`のオプションには、**単純な名前だけ**を渡せます。式は`orderRaw()`に移します。
+- **本番以外ではMySQLがstrictモードになります。** 開発サーバーでは、`INT`のカラムへの`''`や文字列、`CHAR`のカラムへの255文字を超える文字列、ありえない日付は、`0`や切り詰めた文字列、ゼロの日付として保存されずに、例外になります（本番では従来どおり寛容です。[データベースの設定](../../library/database/configuration.mdx)を参照）。モデルの数値と日付のカラムはバインドの型を指定します（`'image_id' => 'INTEGER'`）。そうすると、フォームが送らない項目は`0` / `NULL`として保存されます。`insert()` / `update()`に渡した`null`は`NULL`として保存されます（以前は`''`でした）。
+- **条件の`OR`は**括弧でくくられます。`where('category = ?', 1)->where('a = ? OR b = ?', ...)`は`category = 1 AND (a = ? OR b = ?)`になり、公開状態と`valid = 1`の条件は括弧の外に加わります。Fegg 4では、このような条件がすべてのカテゴリーの行に一致していました。また、`where('a = ?', 1)->where('b = ?', 2, 'OR')`は、`b`に一致する非公開の行や削除済みの行も返していました。そうした一覧は、件数が減ることがあります。
+
+## テンプレート {#templates}
+
+- **テンプレートが見つからない**とき（`include`の参照先や`transclude`の親を含む）は、ページに「Can't Read」と出力する代わりに、`Fegg\Template\TemplateException`を投げます（HTTP 500）。`./fegg-cli template:lint`で、該当するものをすべて一覧にできます。
+- **テンプレートのブロックをチェックします。** 閉じていないブロックや余分な`{{ end }}`があると、行番号付きで例外を投げます。
+- **セクション**は、クロージャーとして親のテンプレートに渡します。グローバル関数`section_<name>()`を直接呼んでいたコードは、書き直す必要があります。
+- `{{ options }}`はラベルと値を、`{{ hidden }}`は値をエスケープします。
+- **配列を修飾子に渡せます。** `{{ $tags|feggImplode:', ' }}`は、つないだタグを出力するようになりました（以前は何も出力しませんでした）。
+
+## リクエスト、セッション、セキュリティ {#requests-sessions-and-security}
+
+- **アクション**：URLから呼べるのは、コントローラー自身のpublicメソッドだけです（[コントローラー](../../basic/controller.mdx#which-methods-are-actions)を参照）。`MyApplication`やベースのコントローラーで定義したアクションは404になるので、使うコントローラーそれぞれに書きます。`Fegg\Application`のメソッドと同じ名前のアクション（`mail`、`in`、`redirect`など）も404になります。名前を変えるか、古いURLをルートで対応させます。
+- **Basic認証**は、`basic_auth_scope = 1`のとき、コントローラーの`__init()`とアクションより前にチェックします。そのため、リダイレクト、ダウンロード、直接の出力も保護されます。
+- **`exit`はもう使いません。** Feggは`Fegg\Http\Halt`を投げてレスポンスを終えます。`catch (\Throwable $e)`では`Halt`を投げ直し、独自の`exit`は`$this->halt()`に置き換えます（[レスポンスの終了](../../basic/controller.mdx#ending-a-response)を参照）。
+- **セッションとCookie**：セッションは、何かを書き込んだときに初めて開始します（[セッション](../../basic/parameters/index.mdx#session)を参照）。`setCookie()`はSameSiteを専用の引数で受け取ります（パスに`'/; SameSite=Lax'`と書きません）。`unsetCookie()`は、Cookieを本当に削除します（Fegg 4は空のCookieを7日間設定していました。[setCookie](../../basic/parameters/cookie/setcookie.mdx)を参照）。
+- **セキュリティヘッダー**をすべてのレスポンスで送ります。ほかのサイトのフレームに表示するページでは、`$this->allowFraming()`を呼びます（[セキュリティ](../../basic/security.mdx#security-headers)を参照）。
+- **HTTPS**は、より多くのサーバー変数とプロキシのヘッダーから判定します。判定に失敗しても、`redirect()`がHTTPSのページをHTTPに送ることはなくなりました（[セキュリティ](../../basic/security.mdx#https)を参照）。
+- **ルート専用のコントローラー**：`Fegg\Http\RouteOnly`を実装したコントローラー（スケルトンの`Site\Controller\Page`など）には、`site/config/route.php`を通してだけ届きます。`/page/render/...`で表示していた静的なページごとに、`$route['about/'] = 'page/render/about';`のようなルートを追加します（[URL](../../basic/url.mdx#static-pages)を参照）。
+- **`htdocs/.htaccess`**：`<IfModule mod_php5.c>`のブロックと、Apache 2.2の`Order` / `Deny from all`の行（Apache 2.4では500になります）を削除し、`core/dist/htaccess.dist`にあるドットファイルのルールと`_fegg`の例外（CMSのファイル、サイトのフォルダ、アップロードしたファイル）を追加します。nginxでは、[ディレクトリ構造](../cont.mdx#protecting-_fegg)のルールを使います。古い行があると、`fegg-cli doctor`が警告します。
+- **CaptchaのキーとデータベースのDSN**は`env.php`に移ります。スケルトンの`database_config.php`と`contact/contact_config.php`は、これらを`feggEnv()`で読みます。プロジェクトのキーはコミットするファイルではなく、`env.php`に書きます。
+
+## CMS {#cms}
+
+- **CMSのセッション**は、セッションのユーザーが`cms_user`に残っていることが前提です。ユーザーを削除すると、そのユーザーのセッションは終わります。
+- **CMSのログイン**：ログアウトはPOSTになりました。`site/template/cms/tpl/`にコピーしたCMSのフレームのテンプレートでは、ログアウトのリンクに`js-cms-logout`のクラスを付けます。ログイン試行の制限に使うテーブル`rate_limit`のために、`fegg-cli migration`を実行します。`/cms/login/create/...`はなくなりました。`fegg-cli user:create`を使います（[fegg-cli](../cli.mdx#cms-users)を参照）。
+- **CMSのファイル**は`htdocs/_fegg/assets/`にあり、`/_fegg/assets/`から読み込みます。`site/template/cms/tpl/`にコピーしたCMSのテンプレートでは、`{{ $site.cms_dir }}`の代わりに`{{ $site.cms_assets }}`で読み込みます（`css/`、`js/`、`img/`、`vendor/`）。`_fegg/`をドキュメントルートの外に置くことはできなくなりました。[CMSの画面とエディター](../../basic/cms/index.mdx)を参照してください。
+- **CMSでjQueryを使わなくなりました**（jQuery UI、Select2、datetimepickerも使いません）。プロジェクトのCMSのテンプレート（`site/template/cms/tpl/*/html_head.tpl`）にある`$(...)`は、プレーンなJavaScriptと`FeggCms`のヘルパーで書き直すか、そこで独自にjQueryを読み込みます。日付の項目は`datetime-local`の入力欄になり、ドラッグ＆ドロップの並べ替えにはSortableJSを使います（[日付](../../basic/cms/index.mdx#dates)と[ドラッグ＆ドロップでの並べ替え](../../basic/cms/index.mdx#drag-and-drop-ordering)を参照）。
+- **CKEditor 4を削除しました。** リッチテキストの項目にはFeggEditorを使います。`CKEDITOR.replace(...)`と`ckeditor/ckeditor.js`を、textareaの`data-fegg-editor="full"`と`js/editor.js`に置き換え、保存するHTMLは`Fegg\Cms\HtmlSanitizer::clean()`でサニタイズします。CKEditorで書いた文章は、FeggEditorでそのまま開けます。コピーした`cms/image/`と`cms/media/`のテンプレートでは、新しい選択用のスクリプト（`js/modal/image_picker.js`、`file_picker.js`。パラメーターは`from=wysiwyg&picker=<id>`）を使います。
+- **Font Awesome 4.3を削除しました。** アイコンはTabler Iconsです。`fa fa-…`を`ti ti-…`に置き換えます。`search` → `search`、`angle-right` → `chevron-right`、`image` / `picture-o` → `photo`、`times` → `x`、`cog` → `settings`です（`pencil`、`trash`、`plus`、`link`、`check`、`download`、`upload`は同じ名前です。それ以外はtabler.io/iconsで探します）。コアが使っていないアイコンは、`unique.scss`に1行追加する必要があります（[アイコン](../../basic/cms/index.mdx#icons)を参照）。コピーした`cms/frame/sitewire.tpl`と`popframe.tpl`では、`fonts/font-awesome.min.css`の代わりに`vendor/tabler-icons/icons.css`を読み込みます。
+
+## ライブラリ {#libraries}
+
+- **アップロード**では、ファイルの中身が拡張子と合っているかをチェックします。コピーした`site/config/file_error_message.php`に`@content`のメッセージを追加します（[アップロード](../../library/upload/configuration.mdx)を参照）。
+- **Spycを削除しました。** YAMLは`Fegg\Tool\Yaml`で読みます（[Yaml](../../library/yaml/index.mdx)を参照）。プロジェクトのコードにある`spyc_load_file()` / `Spyc::YAMLLoad()`は、`Fegg\Tool\Yaml::parseFile()`に置き換えます。テーブル定義はこれまでどおり読めます。ただし、`yes` / `no`と先頭が0の数字は文字列になり、アンカーやタグはファイルと行を示して拒否します。
+- **`getDatetime()` / `convertDatetime()`は**、プロセス全体のタイムゾーンを変えなくなりました。`convertDatetime()`は、読めない日付に対して`''`を返します（以前は`1970-01-01 ...`を返していました）。
+- **サイズ違いの画像**（`getImageUrl`）は、`site/config/upload_dir.php`の`image_max`と`image_cache_max`で上限が決まります。位置の`lb`と`rb`は、左下と右下を残すようになりました（[Trim](../../library/trim/index.mdx#images-of-the-cms-in-other-sizes)を参照）。
+- **`Fegg\Tool\Trim`は**、ファイルがないとき、JPEG、PNG、GIF以外のファイルのとき、それ以外の出力形式のときに、`\RuntimeException`を投げます（以前は`exit`していました）。
+- **`Fegg\Tool\File`のメソッド**は`true` / `false`を返します。`removeDirectory()`はシンボリックリンクを削除し、リンク先は削除しません。
+- **`Fegg\Tool\Upload::upload()`は**、フォームにない項目では`@empty`（必須でなければOK）、複数のファイル（`name="file[]"`）では`@failed`になり、PHPの警告は出ません。
+- **`Fegg\Tool\Mail`**：デバッグログは、ログのディレクトリの`mail.log`になりました（以前は`/tmp/sendmaillog`）。送信者を指定しない`send()`は、`$settings['mail']['from']` / `['from_name']`を使い、それもなければ`\InvalidArgumentException`を投げます。
+- **`Fegg\Tool\RSS`は**、取得や読み込みのできないフィードで`\RuntimeException`を投げます。また、タイトルに「PR:」を含む記事も残します。以前と同じように除くには、`array('skip_pr' => true)`を渡します。
+
+## v3のプロジェクトで追加で必要な作業 {#additional-work-for-v3-projects}
+
+- **メール**（`Fegg\Tool\Mail`）はPHPMailerを使います。`sendWithFile()`、`setInputCharset()`、`setSendCharset()`は削除しました。添付ファイルは`pushAttached()`で追加してから`send()`を呼びます。送信に失敗すると、`PHPMailer\PHPMailer\Exception`を投げます。
+- **末尾のスラッシュ**：拡張子のないURLは、末尾に`/`を付けた同じURLにリダイレクト（301）します。`route.php`のキーとテンプレートのリンクを確認してください。
+- **PHP 8**：プロジェクトのコードにある非推奨の警告を直します（たとえば、文字列の関数に`null`を渡しているところ）。

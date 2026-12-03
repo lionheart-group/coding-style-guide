@@ -1,0 +1,105 @@
+---
+sidebar_position: 1
+---
+
+import { SiblingDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# 設定
+
+> `site/config/`にあるプロジェクトの設定です。サーバーごとの値と秘密情報（`env.php`、テストサーバーの設定、開発者モード）は別のページにあります。
+
+<SiblingDocCardList ids={["environments"]} />
+
+## 基本設定 {#basic-settings}
+
+デフォルトの値は`htdocs/_fegg/core/config/settings.php`にあります。このファイルは更新で置き換わるので、編集しないでください。プロジェクトの値は、**`htdocs/_fegg/site/config/settings.php`に書きます**。
+
+コアのファイルを先に読み込み、次にサイトのファイルを読み込みます。変わるのは、サイトのファイルで設定したキーだけです。そのため、キーは1行に1つずつ書き、配列全体を代入し直さないでください（`$settings = array(...)`と書くと、デフォルトの値が消えます）。
+
+```php title="htdocs/_fegg/site/config/settings.php"
+<?php
+defined('FEGG_CORE_DIR') || exit;
+
+// Run mode  1: running, empty: under maintenance
+$settings['run_mode'] = '1';
+
+// Maintenance page URL
+$settings['maintenance_page_url'] = '';
+
+// Developer IP addresses (multiple allowed). Error details only outside production (FEGG_ENV)
+$settings['developer_ip'] = array('192.168.65.1', '203.0.113.10');
+
+// Basic authentication scope (0: none, 1: whole site, 2: partial)
+#$settings['basic_auth_scope'] = 0;
+#$settings['basic_auth_user'] = '';
+#$settings['basic_auth_password'] = '';
+
+// HSTS, once the whole site is served over HTTPS
+#$settings['hsts'] = 'max-age=31536000';
+```
+
+| キー                    | デフォルト                         | 備考 |
+| :--------------------- | :------------------------------ | :------ |
+| `cms`                  | `true`                          | CMSを使わないサイトでは`false`（[CMSを使わないサイト](#a-site-without-the-cms)を参照） |
+| `run_mode`             | `'1'`                           | `'1'`：稼働中。空：メンテナンス中。メンテナンス中は、`developer_ip`以外からのリクエストをすべて`maintenance_page_url`にリダイレクトします。`maintenance_page_url`が空なら、短いメンテナンスのメッセージを返します。 |
+| `maintenance_page_url` | `''`                            | メンテナンス中のリダイレクト先 |
+| `developer_ip`         | `array()`                       | 本番以外でエラーの詳細を見られる（[開発者モード](./environments.mdx#developer-mode)を参照）、メンテナンス中でもアクセスできるアドレス |
+| `timezone`             | `''`                            | アプリケーションのタイムゾーン。起動時に1回設定します。`''`：`FEGG_DEFAULT_TIMEZONE`（`Asia/Tokyo`） |
+| `log_level`            | `''`                            | アプリケーションログに書く最も低いレベル（`debug`、`info`、`notice`、`warning`、`error`など）。`''`：本番では`warning`、それ以外では`debug`。[ログ](../../library/log/index.mdx#settings)を参照 |
+| `log_retention_days`   | `30`                            | アプリケーションログのファイルを残す日数（`0`：すべて残す） |
+| `mail`                 | `array('transport' => 'sendmail', 'from' => '', 'from_name' => '')` | `Fegg\Tool\Mail`で送るメールの設定と、`send()`に送信者を渡さないときの送信者（[送信者](../../library/mail/index.mdx#sender)を参照）。SMTPは[メール](../../library/mail/index.mdx#smtp)を参照 |
+| `security_headers`     | `array()`                       | デフォルトのセキュリティヘッダーを変えます。`'Header-Name' => 'value'`で指定し、`''`でそのヘッダーを外します。[セキュリティ](../../basic/security.mdx#security-headers)を参照 |
+| `hsts`                 | `''`                            | HTTPSのレスポンスで送る`Strict-Transport-Security`の値。例：`'max-age=31536000'`。`''`：送らない |
+| `csp`                  | `''`                            | `Content-Security-Policy`の値。`''`：送らない |
+| `csp_report_only`      | `false`                         | `true`：ポリシーを`Content-Security-Policy-Report-Only`として送ります（報告だけで、何もブロックしません） |
+| `default_language`     | 未設定                         | 言語を判定できないときに使う言語コード。例：`'ja'`。多言語サイトだけで使います |
+| `support_language`     | 未設定                         | 対応する言語コード。例：`array('ja', 'en')`。多言語サイトだけで使います |
+| `basic_auth_scope`     | `0`                             | `0`：Basic認証なし。`1`：Feggが処理するすべてのリクエスト。コントローラーの実行前にチェックします。`2`：コントローラーで`$this->basicAuth()`を呼んだところだけ |
+| `basic_auth_user`      | `''`                            | Basic認証のユーザー |
+| `basic_auth_password`  | `''`                            | Basic認証のパスワード（`hash_equals()`で比較します） |
+| `basic_auth_message`   | 未設定                         | ブラウザのログインダイアログに表示するrealm |
+| `basic_auth_error_message` | 未設定                     | ログインに失敗したとき、401のレスポンスで送る文字列（デフォルトは`Authorization Required`） |
+| `template_dir`         | `site/template`, `core/template` | テンプレートのディレクトリ。この順に探します。URLが属するサイトの`tpl/`を先頭に加えます（[サイト](../../basic/templates/index.mdx#sites)を参照） |
+| `template_ext`         | `'tpl'`                         | テンプレートファイルの拡張子 |
+| `template_cache_dir`   | `site/data/cache/template`      | コンパイルしたテンプレートのキャッシュ |
+| `global_config_dir`    | `''`                            | 省略可。`loadConfig()`が`site/config/`より先に探すディレクトリ。最後に`/`を付けます |
+
+コントローラーから設定を読むには、[`$this->getSetting()`](../../basic/others/config/getsetting.mdx)を使います。
+
+### CMSを使わないサイト {#a-site-without-the-cms}
+
+```php title="htdocs/_fegg/site/config/settings.php"
+$settings['cms'] = false;
+```
+
+CMSを無効にすると（`Fegg\Cms\Setting`）、次のようになります。
+
+- `/cms/...`（コアとプロジェクトのCMSの画面）と、アップロードしたファイルのコントローラー（`/_fegg/site/up_dir/`の下の画像のサイズ違いと`/file/<id>/`）は404を返します。
+- [`fegg-cli migration`](../cli.mdx#migration)は、`cms_user`、`cms_file`、`cms_image`の作成も削除もせず（行は残ります）、最初のCMSユーザーも作りません。`fegg-cli db:schema`の一覧からも外れます。
+- `fegg-cli user:*`は実行できません。
+
+プロジェクトが持っているCMS用のものは削除します。`site/config/database/cms_news.yaml`とほかの投稿タイプのYAML（マイグレーションでそのテーブルが削除されます）、`site/src/Controller/Cms/`、`site/template/cms/`、CMSの投稿を表示しているならニュースのページ、`site/config/cms_menu.php`です。
+
+## データベース {#database}
+
+接続は、**`htdocs/_fegg/site/config/database_config.php`で設定します**。このファイルは`FEGG_DB_DSN`、`FEGG_DB_USER`、`FEGG_DB_PASSWORD`、`FEGG_DB_SLAVE_DSN`、`FEGG_DB_PATH`を`feggEnv()`で読むので、どのサーバーでも同じファイルを使えます。何も設定しなければ、SQLiteのファイル`htdocs/_fegg/site/data/db/db.db`を使います。サーバーで可能なら、`FEGG_DB_PATH`で**ドキュメントルートの外**に移してください。MySQL / MariaDBとマスター / スレーブの構成は、[データベースの設定](../../library/database/configuration.mdx)を参照してください。
+
+テーブルはYAMLファイル（CMSのテーブルは`core/config/database/`、プロジェクトのテーブルは`site/config/database/`）で定義し、`./fegg-cli migration`で作成・変更します（[fegg-cli](../cli.mdx#migration)を参照）。どのテーブルにも`valid`、`created`、`modified`のカラムが必要です。YAMLファイルは[Fegg\Tool\Yaml](../../library/yaml/index.mdx)で読みます。読める書き方はそのページにあります。
+
+## `site/config/`のほかのファイル {#other-files-in-siteconfig}
+
+| ファイル                  | 備考 |
+| :-------------------- | :------ |
+| `route.php`           | URLのルーティング（[URL](../../basic/url.mdx#routing)を参照） |
+| `sites.php`           | プロジェクトのサイト。1行に1つ（[サイト](../../basic/templates/index.mdx#sites)を参照） |
+| `site_info.php`       | サイトのタイトル、説明、OGP画像、`picture`のブレークポイントなど。ベースのコントローラーが読み込み、テンプレートでは`$site`として使えます。`sites.php`でサイトに`'info'`を書くと、そのサイトではそちらが優先されます |
+| `category_info.php`   | カテゴリーとCMSの公開状態のラベル。ベースのコントローラーが`$this->config['category_info']`に読み込みます |
+| `cms_menu.php`        | CMSのサイドメニュー。投稿タイプごとにブロックを1つ追加します |
+| `env.php`             | サーバーごとの設定と秘密情報。`feggEnv()`で読みます。コミットせず、`env.php.dist`をコピーして作ります（[環境と秘密情報](./environments.mdx)を参照） |
+| `database_config.php` | データベースの接続。`feggEnv()`で値を読みます（[データベース](#database)を参照） |
+| `upload_dir.php`      | CMSのアップロード先のパスとURL（`htdocs/_fegg/site/up_dir`、`/_fegg/site/up_dir`）と、サイズ違いの画像の上限（`image_max`、`image_cache_max`。[Trim](../../library/trim/index.mdx#images-of-the-cms-in-other-sizes)を参照） |
+| `database/*.yaml`     | `fegg-cli migration`のテーブル定義 |
+| `define.php`          | 省略可。プロジェクトの定数。コアの起動直後に読み込みます（WebとCLIの両方） |
+| `fegg_update.php`     | 省略可。`fegg-cli core:update`が使うリポジトリ（[コアの更新](../update.mdx)を参照） |
+
+`site/config/`にあるほかのファイルは、[`$this->loadConfig()`](../../basic/others/config/loadconfig.mdx)で読み込めます。`core/config/`と同じ名前のファイル（たとえば`validation_error_message.php`）を置くと、コアのファイルの代わりにそちらを使います。

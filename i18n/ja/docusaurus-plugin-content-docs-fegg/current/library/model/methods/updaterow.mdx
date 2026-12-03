@@ -1,0 +1,39 @@
+---
+sidebar_position: 43
+---
+
+# Model::updateRow
+
+> 連想配列で1行を更新します
+
+## 説明 {#description}
+
+```php
+public int Model::updateRow( array $row, mixed $id )
+```
+
+主キーが`$id`の行を更新し、更新した行数を返します（該当する行がなければ0）。渡したカラムだけを書き込み、`null`はNULLとして保存します。`modified`は自動で入り、[バインド](./addbindparam.mdx)の型変換も行います。
+
+[insertRow](./insertrow.mdx)と同じ場合に`InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考                          |
+| ---- | -------- | ---------- | ----------------------------- |
+| $row | array    |            | 値（`column => value`）       |
+| $id  | mixed    |            | 更新する行の主キーの値        |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+// Only title (and modified) are written; the other columns keep their value
+// Update "cms_news" Set "title"= 'New title', modified = '2026-11-09 17:40:25' Where news_id = 1
+$updated = $model->updateRow(array('title' => 'New title'), 1);
+// -> 1
+```

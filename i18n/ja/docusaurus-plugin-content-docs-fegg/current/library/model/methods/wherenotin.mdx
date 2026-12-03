@@ -1,0 +1,37 @@
+---
+sidebar_position: 16
+---
+
+# Model::whereNotIn
+
+> 値のリストに一致する行を除きます
+
+## 説明 {#description}
+
+```php
+public self Model::whereNotIn( string $column, array $values, [ string $andOr = 'AND' ] )
+```
+
+`column NOT IN (?, ?, ...)`を追加します。空の配列は何も除きません（`1 = 1`）。`$column`が単純な名前でない場合は`InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考                                                 |
+| ------- | -------- | ---------- | ---------------------------------------------------- |
+| $column | string   |            | カラム名（`news_id`や`cms_news.news_id`）            |
+| $values | array    |            | 除く値                                               |
+| $andOr  | string   | 'AND'      | 前の条件とのつなぎ方（`AND`または`OR`）              |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+// Other news than the current one
+// ... Where news_id NOT IN (5) AND ...
+$records = $model->whereNotIn('news_id', array(5))->order('post_date', 'desc')->limit(3)->all();
+```

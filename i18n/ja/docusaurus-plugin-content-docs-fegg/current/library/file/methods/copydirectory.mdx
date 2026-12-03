@@ -1,0 +1,39 @@
+---
+sidebar_position: 2
+---
+
+# File::copyDirectory
+
+> ディレクトリの中身を別のディレクトリにコピーします
+
+## 説明 {#description}
+
+```php
+public bool File::copyDirectory( string $fromDirectory, string $toDirectory, [ boolean $recursiveCallFlag = false ] )
+```
+
+`$fromDirectory`の下にあるファイルを`$toDirectory`にコピーします。コピー先のディレクトリは、あらかじめ作っておく必要があります。`$recursiveCallFlag`が`true`の場合は、コピー先にサブディレクトリも作り、その中身もコピーします。シンボリックリンクは飛ばします。
+
+どちらかのディレクトリがない場合や、コピーできなかったものがある場合は`false`を返します。
+
+## 引数 {#arguments}
+
+| 名前               | データ型 | デフォルト | 備考                                          |
+| ------------------ | -------- | ---------- | --------------------------------------------- |
+| $fromDirectory     | string   |            | コピー元のディレクトリ                        |
+| $toDirectory       | string   |            | コピー先のディレクトリ（存在している必要があります） |
+| $recursiveCallFlag | boolean  | false      | `true`にすると、サブディレクトリも再帰的にコピーします |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\File;
+
+$file = new File();
+
+// Only the files directly under path/to/foo
+$file->copyDirectory('path/to/foo', 'path/to/bar');
+
+// Including subdirectories
+$file->copyDirectory('path/to/foo', 'path/to/bar', true);
+```

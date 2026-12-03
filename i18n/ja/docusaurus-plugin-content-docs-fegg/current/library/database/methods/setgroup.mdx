@@ -1,0 +1,30 @@
+---
+sidebar_position: 15
+---
+
+# Pdo::setGroup
+
+> GROUP BYを設定します
+
+## 説明 {#description}
+
+```php
+public self Pdo::setGroup( string $query )
+```
+
+GROUP BYを設定します。文字列はそのままSQLに書き込まれるので、ユーザーの入力は絶対に入れないでください。もう一度呼ぶと、文字列をカンマなしでそのまま後ろにつなげます。カラムはすべて1回の呼び出しで指定してください。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考                   |
+| ------ | -------- | ---------- | ---------------------- |
+| $query | string   |            | カラム（カンマ区切り） |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Select category, count(*) AS n From "cms_news" Where "cms_news".valid = 1 Group By category
+$rows = $db->setItem('category, count(*) AS n')->setGroup('category')->select('cms_news')->execute()->all();
+```

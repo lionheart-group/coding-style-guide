@@ -1,0 +1,55 @@
+---
+sidebar_position: 9
+---
+
+# Mail::send
+
+> メールを送信します
+
+## 説明 {#description}
+
+```php
+public boolean Mail::send( mixed $to, [ string $from_name = null, string $from_ad = null ] )
+```
+
+メールを添付ファイルと一緒に送り、成功すると`true`を返します。送信に失敗すると（アドレスが正しくない場合も）`PHPMailer\PHPMailer\Exception`を投げます。
+
+送信者アドレスがない場合（`$from_ad`が`null`または`''`）は、`$settings['mail']`の送信者を使います（[送信者](../index.mdx#sender)を参照）。そこにもなければ`\InvalidArgumentException`を投げます。
+
+[Mail::setDebugFlag](./setdebugflag.mdx)でデバッグフラグを有効にすると、メールは送りません。代わりに、[Mail::log](./log.mdx)でメッセージ全体をログファイルに書き込みます。
+
+:::note
+
+呼び出すたびに、そのとき渡したアドレスにだけ送ります。そのため、1つの`Mail`オブジェクトで、同じメッセージを複数の人に1通ずつ送れます。1通のメールを複数の宛先に送るときは、アドレスを配列で渡してください。
+
+:::
+
+## 引数 {#arguments}
+
+| 名前       | データ型 | デフォルト | 備考                                            |
+| ---------- | -------- | ---------- | ----------------------------------------------- |
+| $to        | mixed    |            | 送信先アドレス、またはアドレスの配列            |
+| $from_name | string   | null       | 送信者名（省略し、`$from_ad`も渡さない場合は`$settings['mail']['from_name']`） |
+| $from_ad   | string   | null       | 送信者アドレス。エンベロープの送信者にも使います（省略すると`$settings['mail']['from']`） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Mail;
+use PHPMailer\PHPMailer\Exception;
+
+try {
+    $mail = new Mail('Mail subject', 'Mail body');
+    $mail->send('mail@example.com', 'John Doe', 'from@example.com');
+
+    // Several recipients
+    $mail = new Mail('Mail subject', 'Mail body');
+    $mail->send(array('foo@example.com', 'bar@example.com'), 'John Doe', 'from@example.com');
+
+    // The sender of $settings['mail']
+    $mail = new Mail('Mail subject', 'Mail body');
+    $mail->send('mail@example.com');
+} catch (Exception $e) {
+    // Failed to send: $e->getMessage()
+}
+```

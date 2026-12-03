@@ -1,0 +1,35 @@
+---
+sidebar_position: 2
+---
+
+# Pdo::select
+
+> SELECTのクエリを組み立てます
+
+## 説明 {#description}
+
+```php
+public self Pdo::select( string $table )
+```
+
+[setItem](./setitem.mdx)（カラム。デフォルトは`*`）、[setJoin](./setjoin.mdx) / [setOn](./seton.mdx)、[setWhere](./setwhere.mdx)、[setGroup](./setgroup.mdx)、[setHaving](./sethaving.mdx)、[setOrder](./setorder.mdx)、[setLimit](./setlimit.mdx)で設定した内容から、`$table`のSELECTを組み立てます。`CURRENT_TABLE.valid = 1`が自動で付きます（[設定](../configuration.mdx)を参照）。[execute](./execute.mdx)で実行します。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考           |
+| ------ | -------- | ---------- | -------------- |
+| $table | string   |            | 対象テーブル名 |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Select * From "cms_news" Where category = ? And "cms_news".valid = 1 Order By post_date DESC Limit 0, 10
+$rows = $db->setWhere('category = ?', 2)
+    ->setOrder('post_date DESC')
+    ->setLimit(10)
+    ->select('cms_news')
+    ->execute()
+    ->all();
+```

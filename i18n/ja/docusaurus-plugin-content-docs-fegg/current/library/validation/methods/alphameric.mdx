@@ -1,0 +1,37 @@
+---
+sidebar_position: 3
+---
+
+# Validation::alphameric
+
+> 値が半角英数字だけかをチェックします
+
+## 説明 {#description}
+
+```php
+public boolean Validation::alphameric( string $name, mixed $value, [ mixed $code = '' ] )
+```
+
+値が`0-9`、`a-z`、`A-Z`だけでできている場合に有効です。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --- | --- | --- | --- |
+| $name | string | | 項目名（エラーメッセージのキー） |
+| $value | mixed | | チェックする値 |
+| $code | mixed | '' | エラーコード、エラーコードとパラメーターの配列、またはエラーメッセージ（[設定](../configuration.mdx)を参照） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Validation;
+
+$validation = new Validation();
+
+$validation->alphameric('success', 'abc123', array('@alphameric', 'Code')); // -> true
+$validation->alphameric('failed', 'abc-123', array('@alphameric', 'Code')); // -> false
+
+var_dump($validation->getErrorMessage());
+// -> array('failed' => '<strong>Code</strong> は半角英数で入力してください')
+```

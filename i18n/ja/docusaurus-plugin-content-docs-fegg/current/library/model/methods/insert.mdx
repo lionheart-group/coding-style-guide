@@ -1,0 +1,44 @@
+---
+sidebar_position: 46
+---
+
+# Model::insert
+
+> 列挙したカラムで1行を挿入します
+
+## 説明 {#description}
+
+```php
+public string Model::insert( string $item, array $data )
+```
+
+1行を挿入し、新しいIDを文字列で返します。新しく書くコードでは[insertRow](./insertrow.mdx)を使ってください。`insert()`は、`$item`に指定したカラムのうち`$data`にないものに`''`を書き込み、NULLを保存できません。
+
+`$data`は、連想配列（`$item`のカラムと名前で対応させます）か、リスト（`$item`の順に値を並べます）です。`created`、`modified`、`valid`は自動で入り、[バインド](./addbindparam.mdx)の型変換も行います。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考                         |
+| ----- | -------- | ---------- | ---------------------------- |
+| $item | string   |            | カラム（カンマ区切り）       |
+| $data | array    |            | 値                           |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+$item = 'title, content';
+$data = array(
+    'title'   => 'Sample title',
+    'content' => 'Sample content',
+);
+
+// Returns the new ID
+$insertedId = $model->insert($item, $data);
+// -> '24'
+```

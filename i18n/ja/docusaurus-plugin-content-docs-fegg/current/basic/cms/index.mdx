@@ -1,0 +1,97 @@
+---
+sidebar_position: 1
+---
+
+import { SiblingDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# CMSの画面とエディター
+
+> CMSのファイル、スクリプト、アイコンについて説明します。CMS画面のコントローラー、リッチテキストの項目、ダミーデータ、一括削除は、それぞれのページで説明しています。
+
+<SiblingDocCardList ids={["controllers", "editor", "dummy", "bulk-delete"]} />
+
+## CMSのファイル {#the-cmss-files}
+
+コアのCMSのファイル（CSS、JavaScript、画像、アイコン、ライブラリ、エディター）は`htdocs/_fegg/assets/`にあります。Webサーバーは、サイトのフォルダと同じく、ここのCSS、JS、画像、フォントだけを配信します（[ディレクトリ構造](../../first/cont.mdx#protecting-_fegg)を参照）。テンプレートでは`{{ $site.cms_assets }}`（`/_fegg/assets`）から読み込みます。
+
+```html title="site/template/cms/tpl/event/html_head.tpl"
+<script type="text/javascript" src="{{ $site.cms_assets }}/js/modal.js"></script>
+```
+
+`{{ $site.cms_dir }}`（`/cms`）はCMS画面のURLで、リンクやフォームのactionに使います。
+
+- `_fegg/assets/`は編集しないでください。コアの一部なので、`fegg-cli core:update`で置き換わります。ファイルはビルド済みの状態で入っているので、プロジェクトでビルドすることはありません。
+- プロジェクト独自のCMSのスタイルは、`htdocs/_fegg/site/template/cms/scss/unique.scss`に書きます。`npm run build:scss`で、サイトのCSSと一緒に`site/template/cms/css/unique.css`にビルドされます。CMSは、このファイルをコアのCSSの後に読み込みます。
+- プロジェクトのCMSのテンプレート（投稿タイプのテンプレートと、コピーしたコアのテンプレート）は`site/template/cms/tpl/`に置きます（[テンプレートの場所](../templates/index.mdx#where-templates-live)を参照）。
+
+## スクリプト {#scripts}
+
+CMSはjQueryを読み込みません。コアのスクリプトはプレーンなJavaScriptで、すべてのCMSのフレームが読み込む`_fegg/assets/js/base.js`に、いくつかのヘルパーがあります。プロジェクトのCMSのテンプレートのスクリプトは、これらのヘルパーとDOMのAPIで書きます。
+
+| ヘルパー | 動作 |
+| :----- | :----------- |
+| `FeggCms.ready(fn)` | DOMの準備ができたら`fn`を実行します |
+| `FeggCms.on(event, selector, handler)` | `document`に委譲したリスナーを登録します。`this`は`selector`に一致した要素です |
+| `FeggCms.show(el)` / `FeggCms.hide(el)` | `display: block` / `none`にします |
+| `FeggCms.csrfToken()` | セッションのCSRFトークンを返します。`fetch()`でPOSTするときに使います |
+
+```html title="site/template/cms/tpl/event/html_head.tpl"
+<script>
+FeggCms.ready(function () {
+    FeggCms.on("change", ".js-event-type", function () {
+        var place = document.querySelector(".js-event-place");
+        this.value === "online" ? FeggCms.hide(place) : FeggCms.show(place);
+    });
+});
+</script>
+```
+
+どうしてもjQueryが必要なプロジェクトは、自分の`html_head.tpl`で独自に読み込みます。
+
+### 日付 {#dates}
+
+日付の項目は`<input type="datetime-local">`で、ブラウザ自身の日付選択が表示されます。値は項目が求める形式で出力し、[`datetime()`](../../library/validation/methods/datetime.mdx)でチェックして、保存する前に`toDatetime()`で変換します。
+
+```html title="site/template/cms/tpl/news/form.tpl"
+{{ assign $format = "Y-m-d\TH:i" }}
+<input type="datetime-local" name="post_date" value="{{ $page.data.post_date|feggDate:$format }}" required>
+```
+
+```php title="site/src/Controller/Cms/News.php"
+$validation->datetime('post_date', $this->in('post_date'), array('@date', '投稿日'));
+// ...
+// "2026-11-10T10:00" -> "2026-11-10 10:00:00"
+$data['post_date'] = Validation::toDatetime($data['post_date']);
+```
+
+### ドラッグ＆ドロップでの並べ替え {#drag-and-drop-ordering}
+
+一覧に`data-sortable`を付け、SortableJSと`js/sortable.js`を読み込みます（`site/template/cms/tpl/lab/`を参照）。
+
+```html
+<script type="text/javascript" src="{{ $site.cms_assets }}/vendor/sortablejs/Sortable.min.js"></script>
+<script type="text/javascript" src="{{ $site.cms_assets }}/js/sortable.js"></script>
+
+<div class="c-uploader-list" data-sortable> ... </div>
+```
+
+CMSが使う外部のライブラリは`_fegg/assets/vendor/`にあります。
+
+## アイコン {#icons}
+
+CMSのアイコンは[Tabler Icons](https://tabler.io/icons)（MIT、outline）です。
+
+```html
+<i class="ti ti-search"></i>
+```
+
+コアの`_fegg/assets/vendor/tabler-icons/icons.css`には、コアが使うアイコンだけが入っています。コアをビルドするときに、使われているアイコンを名前から集めているためです。そのため、次の点に注意してください。
+
+- 名前は省略せずに書きます（スクリプトで`'ti-h-' + n`とせず、`ti-h-2`と書きます）。
+- コアが使っていないアイコンは何も表示されません。プロジェクトの`unique.scss`に、tabler.ioのSVGをデータURLにして追加します（線は黒、`#`は`%23`と書きます）。
+
+```scss title="htdocs/_fegg/site/template/cms/scss/unique.scss"
+.ti-star { --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z'/%3E%3C/svg%3E"); }
+```
+
+SCSSでは、アイコンの変数をマスクにして描きます（`background-color: currentcolor; mask: var(--ti-link) center / contain no-repeat;`）。

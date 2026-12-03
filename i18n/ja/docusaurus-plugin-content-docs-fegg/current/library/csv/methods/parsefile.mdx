@@ -1,0 +1,38 @@
+---
+sidebar_position: 4
+---
+
+# Csv::parseFile
+
+> CSVファイルを読み込みます
+
+## 説明 {#description}
+
+```php
+public static array Csv::parseFile( string $path [, array $options = array() ] )
+```
+
+ファイルを読み込み、[parse()](./parse.mdx)と同じ形で行を返します。エラーメッセージはパスで始まります。
+
+ファイルを読み込めない場合や、壊れた行がある場合は`\RuntimeException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| -------- | --------- | --------- | ------- |
+| $path    | string    |           | ファイルのパス |
+| $options | array     | `array()` | `header`、`columns`、`encoding`（[parse()](./parse.mdx#options)を参照） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Csv;
+
+$shops = Csv::parseFile(FEGG_SITE_DIR . '/config/shops.csv', array('header' => true));
+
+foreach ($shops as $line => $shop) {
+    // $shop['店名'], $shop['住所'] ...
+}
+```
+
+フォームから送信されたファイルには、[parseUpload()](./parseupload.mdx)を使います。

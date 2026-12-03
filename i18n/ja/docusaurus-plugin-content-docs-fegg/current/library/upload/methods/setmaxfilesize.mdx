@@ -1,0 +1,30 @@
+---
+sidebar_position: 4
+---
+
+# Upload::setMaxFileSize
+
+> 最大ファイルサイズ（MB）を設定します
+
+## 説明 {#description}
+
+```php
+public boolean Upload::setMaxFileSize( numeric $size )
+```
+
+`$size`が数値でなければ`false`を返します。デフォルトは`2`（MB）です。php.iniの上限（`upload_max_filesize`、`post_max_size`）も、そのまま適用されます。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考                   |
+| ----- | -------- | ---------- | ---------------------- |
+| $size | numeric  |            | 最大ファイルサイズ（MB） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Upload;
+
+$upload = new Upload();
+$upload->setMaxFileSize(32);
+```

@@ -1,0 +1,76 @@
+---
+sidebar_position: 6
+---
+
+# セキュリティ
+
+> 出力する場所に応じたエスケープと、コードとしてのテンプレート
+
+## 場所に応じたエスケープ {#escaping-by-context}
+
+`{{ $x }}`は、値を`htmlspecialchars`（`ENT_QUOTES`）でエスケープします。HTMLのテキストと、**引用符で囲んだ**属性値にはこれで十分ですが、URLやJavaScriptの中では足りません。出力する場所に合った修飾子を使います。
+
+| 値を出力する場所 | 書き方 |
+| --- | --- |
+| HTMLのテキスト、引用符で囲んだ属性値 | `{{ $x }}` |
+| `<textarea>` | `{{ $x }}`（ブラウザーには元のテキストが表示されます） |
+| データから得たURLを入れる`href`/`src`/`action`/`formaction` | `href="{{ $x\|feggUrl }}"` |
+| `<script>`の中 | `var x = {{ $x\|feggJs\|noescape }};`（引用符で囲みません） |
+| イベント属性（`onclick`など） | `onclick="go({{ $x\|feggJs }})"`（引用符で囲まず、エスケープは残します） |
+| 信頼できるHTML（`HtmlSanitizer::clean()`を通して保存したCMSのリッチテキスト、自分の設定ファイルにあるメッセージ） | `{{ $x\|noescape }}` |
+| CMSの項目に入ったYouTubeのURLやGoogleマップ | `{{ $x\|feggYoutube\|noescape }}`、`{{ $x\|feggMap\|noescape }}`（修飾子がURLをチェックしてエスケープします） |
+
+属性値は必ず引用符で囲みます（`class={{ $x }}`ではなく`class="{{ $x }}"`）。
+
+`./fegg-cli template:lint`は、`<script>`、イベント属性、URLの中にある出力のうち、適切な修飾子がないものを報告します（[Lintとエラー](./lint.mdx#what-it-checks)を参照）。
+
+### URLには`feggUrl` {#urls-feggurl}
+
+HTMLエスケープでは、`javascript:`のURLを防げません。`feggUrl`は、スキームが`http`、`https`、`mailto`、`tel`以外のURLに対して`#`を返します（スペースや制御文字でスキームを偽装した場合も同じです）。相対URLはそのまま残します。
+
+```html title="Template"
+<a href="{{ $page.data.link|feggUrl }}">{{ $page.data.link_label }}</a>
+```
+
+CMSの修飾子（`getImageUrl`、`getImageUrlFromDB`、`getFileUrl`、`getFileRawUrl`）が作るURLと、`$site`の値（自分の設定）には必要ありません。
+
+### JavaScriptには`feggJs` {#javascript-feggjs}
+
+`feggJs`は、どんな値（文字列、数値、配列、オブジェクト、null）もJavaScriptのリテラルに変換し、`<`、`>`、`&`、`'`、`"`をエンコードします。そのため、値が文字列を終わらせたり、`<script>`要素を閉じたりすることはありません。引用符は`feggJs`が付けるので、自分では付けないでください。
+
+```html title="Inside a script element: add noescape"
+<script>
+    var title = {{ $page.title|feggJs|noescape }};
+</script>
+```
+
+```html title="In an event attribute: keep the escaping"
+<button type="button" onclick="showItem({{ $item.id|feggJs }})">Show</button>
+```
+
+属性の中では、ブラウザーがHTMLのエスケープを元に戻してからJavaScriptを実行します。そのため、通常の`{{ }}`のエスケープを残す必要があります。属性の中では`noescape`を付けないでください。
+
+:::tip
+
+配列やオブジェクトにも使えるので、データ一式を1行でスクリプトに渡せます。
+
+```html title="Template"
+<script>
+    var items = {{ $page.items|feggJs|noescape }};   // [{"id":1,"title":"..."}, ...]
+</script>
+```
+
+:::
+
+
+### `noescape` {#noescape}
+
+`noescape`は値をそのまま出力します。信頼できるHTMLだけに使います。具体的には、管理者がCMSで書き、保存時に`Fegg\Cms\HtmlSanitizer::clean()`で整えたリッチテキスト（[CMSの画面とエディター](../cms/editor.mdx)を参照）、自分の設定ファイルにあるバリデーションのメッセージ、`<script>`の中での`feggJs`の結果、`feggYoutube`/`feggMap`の結果です。`$in`（リクエストパラメーター）や、訪問者が入力できる値には使わないでください。
+
+## テンプレートはコード {#templates-are-code}
+
+`{{ code }}`、条件、`{{ assign }}`、修飾子は、任意のPHPを実行します。テンプレートはPHPファイルと同じように扱ってください。
+
+- テンプレートを編集できるのは開発者だけにします。サイトの利用者に`.tpl`ファイルをアップロードさせたり、編集させたりしないでください。
+- テンプレート名、`include`のパス、修飾子名を、ユーザーの入力から組み立てないでください。
+- URLの引数からテンプレートを選ぶコントローラーは`Fegg\Http\RouteOnly`を実装し、`site/config/route.php`を通したときだけ呼ばれるようにします（[ルート専用のコントローラー](../url.mdx#route-only-controllers)を参照）。

@@ -1,0 +1,32 @@
+---
+sidebar_position: 56
+---
+
+# Model::dropIndex
+
+> インデックスを削除します
+
+## 説明 {#description}
+
+```php
+public void Model::dropIndex( string $index )
+```
+
+インデックスを削除します。クエリに失敗すると`Fegg\Database\QueryException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考           |
+| ------ | -------- | ---------- | -------------- |
+| $index | string   |            | インデックス名 |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table' => 'sample',
+));
+
+// Drop Index "sample_title"
+$model->dropIndex('sample_title');
+```

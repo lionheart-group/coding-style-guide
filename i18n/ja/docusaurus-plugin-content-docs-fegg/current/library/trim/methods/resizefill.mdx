@@ -1,0 +1,34 @@
+---
+sidebar_position: 4
+---
+
+# Trim::resizeFill
+
+> 比率を保ったまま画像をリサイズし、余白を塗りつぶします（`object-fit: contain`と同様）
+
+## 説明 {#description}
+
+```php
+public void Trim::resizeFill( int $w, int $h )
+```
+
+出力はちょうど`$w` x `$h`になります。画像は縦横比を保ったままその中に収まるように縮小し、中央に配置します。余白は、PNGで出力する場合（およびPNGかGIFの画像をGIFで出力する場合）は透明に、それ以外は白にします。指定したサイズより小さい画像は拡大しません。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考                                    |
+| ---- | -------- | ---------- | --------------------------------------- |
+| $w   | int      |            | 出力の幅。`0`は元の幅                   |
+| $h   | int      |            | 出力の高さ。`0`は元の高さ               |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Trim;
+
+$trim = new Trim();
+$trim->setImage('path/to/image.png', 'path/to/converted.png');
+
+$trim->resizeFill(300, 300);
+$trim->create();
+```

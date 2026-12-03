@@ -1,0 +1,53 @@
+---
+sidebar_position: 9
+---
+
+# Upload::upload
+
+> アップロードされたファイルをチェックし、アップロードディレクトリに移動します
+
+## 説明 {#description}
+
+```php
+public boolean Upload::upload( string $name, string $up_name, [ string $label = 'ファイル', boolean $required = true ] )
+```
+
+`$_FILES[$name]`として送られたファイルをチェックし、`{アップロードディレクトリ}/{$up_name}.{拡張子}`にモード`0644`で移動します。拡張子は、元のファイル名の拡張子を小文字にしたものです。
+
+移動の前に、サイズ、拡張子、内容をチェックします（[チェックする内容](../index.mdx#what-is-checked)を参照）。
+
+成功すると`true`を返します。失敗すると`false`を返し、エラーメッセージは[Upload::getErrorMessage](./geterrormessage.mdx)で取得できます。
+
+- ファイルが選択されていない場合や、フォームにその項目がない場合（`$_FILES[$name]`がない）は`@empty`になります。`$required`が`false`なら、何も保存せずに`true`を返します。
+- 1つの項目で送った複数のファイル（`name="file[]"`）は、このメソッドでは扱えず、`@failed`になります。ファイルごとに項目を分けてください。
+
+どちらの場合も、PHPの警告は出ません。
+
+このメソッドを呼ぶ前に、[Upload::setUploadDir](./setuploaddir.mdx)でアップロードディレクトリを設定してください。
+
+## 引数 {#arguments}
+
+| 名前      | データ型 | デフォルト | 備考                                                      |
+| --------- | -------- | ---------- | --------------------------------------------------------- |
+| $name     | string   |            | `input[type="file"]`の`name`属性                          |
+| $up_name  | string   |            | 保存するファイル名（拡張子なし）                          |
+| $label    | string   | 'ファイル' | エラーメッセージに使う項目名                              |
+| $required | boolean  | true       | `false`にすると、ファイルが選択されていなくてもエラーにしない |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Upload;
+
+$upload = new Upload();
+$upload->setUploadDir($this->config['upload_dir']['path']);
+
+if ($upload->upload('image', uniqid('i_'), 'Image')) {
+    $data = $upload->getUploadedData('image');
+} else {
+    $errors = $upload->getErrorMessage('image');
+}
+
+// Optional file
+$upload->upload('attachment', uniqid('a_'), 'Attachment', false);
+```

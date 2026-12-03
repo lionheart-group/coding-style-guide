@@ -1,0 +1,33 @@
+---
+sidebar_position: 2
+---
+
+# Model::setTableName
+
+> テーブル名を設定します
+
+## 説明 {#description}
+
+```php
+public self Model::setTableName( string $table )
+```
+
+`$table`が単純な名前（英数字と`_`）でない場合は`InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考              |
+| ------ | -------- | ---------- | ----------------- |
+| $table | string   |            | 対象のテーブル名  |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model();
+$model->setTableName('cms_news');
+
+// Same as the following
+$model = new Model(false, array(
+    'table' => 'cms_news',
+));
+```

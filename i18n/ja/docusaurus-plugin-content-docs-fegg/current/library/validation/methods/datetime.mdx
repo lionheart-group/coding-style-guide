@@ -1,0 +1,54 @@
+---
+sidebar_position: 5.5
+---
+
+# Validation::datetime
+
+> `<input type="datetime-local">`の値などの日時をチェックします
+
+## 説明 {#description}
+
+```php
+public boolean Validation::datetime( string $name, mixed $value, [ mixed $code = '' ] )
+```
+
+値が実在する日時で、次のどれかの形のときに有効です。
+
+- `2026-11-10T10:00`（`<input type="datetime-local">`が送る形）または`2026-11-10 10:00`
+- 秒付き：`2026-11-10 10:00:30`
+- 日付だけ：`2026-11-10`（0時0分として扱います）
+
+`-`の代わりに`/`も使えます（`2026/11/10 10:00`）。存在しない日付（`2026-02-30`）や`25:00`のような時刻は無効です。空の値は有効なので、必須の項目には[required](./required.mdx)を使ってください。
+
+データベースに保存するときは、`Validation::toDatetime()`で保存用の形に変換します。
+
+```php
+public static string|null Validation::toDatetime( mixed $value )
+```
+
+日時を`Y-m-d H:i:s`の形（`2026-11-10 10:00:00`）で返します。`datetime()`が無効とする値では`null`を返します。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考                                                                                         |
+| ------ | -------- | ---------- | -------------------------------------------------------------------------------------------- |
+| $name  | string   |            | 項目名（エラーメッセージのキー）                                                             |
+| $value | mixed    |            | チェックする値                                                                               |
+| $code  | mixed    | ''         | エラーコード、エラーコードとパラメーターの配列、またはエラーメッセージ（[設定](../configuration.mdx)を参照） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Validation;
+
+$validation = new Validation();
+
+$validation->datetime('success', '2026-11-10T10:00', array('@date', 'Date')); // -> true
+$validation->datetime('failed', '2026-02-30 10:00', array('@date', 'Date')); // -> false
+
+var_dump($validation->getErrorMessage());
+// -> array('failed' => '<strong>Date</strong> の日付では登録できません')
+
+Validation::toDatetime('2026-11-10T10:00'); // -> '2026-11-10 10:00:00'
+Validation::toDatetime('2026-02-30');       // -> null
+```

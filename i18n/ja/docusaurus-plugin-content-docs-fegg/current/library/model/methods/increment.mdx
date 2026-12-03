@@ -1,0 +1,44 @@
+---
+sidebar_position: 45
+---
+
+# Model::increment
+
+> 数値のカラムに加算します
+
+## 説明 {#description}
+
+```php
+public int Model::increment( string $column, mixed $id, [ int|float $by = 1 ] )
+```
+
+主キーが`$id`の行の`$column`に、UPDATE文の中で`$by`を加算し（`"column" = "column" + ?`）、更新した行数を返します。値を読んで足してから書き戻す方法と違い、同時にリクエストが来てもカウントが失われません。
+
+ほかの更新と同じく、`modified`も更新します。閲覧数のカウンターのように`modified`を変えたくない場合は、先に[unsetRegularUseQuery](./unsetregularusequery.mdx)を呼びます。
+
+`$column`が単純な名前でない場合や、`$by`が数値でない場合は`InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前    | データ型  | デフォルト | 備考                               |
+| ------- | --------- | ---------- | ---------------------------------- |
+| $column | string    |            | 数値のカラム                       |
+| $id     | mixed     |            | 更新する行の主キーの値             |
+| $by     | int/float | 1          | 加算する値。負の値で減算します     |
+
+## 例 {#example}
+
+```php title="Controller"
+// The table has a view_count INTEGER column
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+// Update "cms_news" Set "view_count" = "view_count" + 1 Where news_id = 24
+$model->unsetRegularUseQuery()->increment('view_count', 24);
+
+// Subtract 2 (modified is updated)
+$model->increment('view_count', 24, -2);
+```

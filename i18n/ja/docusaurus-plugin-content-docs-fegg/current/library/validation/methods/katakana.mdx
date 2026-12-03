@@ -1,0 +1,41 @@
+---
+sidebar_position: 18
+---
+
+# Validation::katakana
+
+> 値がカタカナだけかをチェックします
+
+## 説明 {#description}
+
+```php
+public boolean Validation::katakana( string $name, mixed $value, [ mixed $code = '', boolean $zenkakuFlag = false ] )
+```
+
+デフォルトでは、値が**半角**カタカナと半角記号（`｡`〜`ﾟ`）、スペース、`(`、`)`、`.`だけでできている場合に有効です。`$zenkakuFlag`を指定すると、**全角**カタカナ（`ァ`〜`ヶ`）、`ー`、全角スペースだけでできている場合に有効になります。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --- | --- | --- | --- |
+| $name | string | | 項目名（エラーメッセージのキー） |
+| $value | mixed | | チェックする値 |
+| $code | mixed | '' | エラーコード、エラーコードとパラメーターの配列、またはエラーメッセージ（[設定](../configuration.mdx)を参照） |
+| $zenkakuFlag | boolean | false | `true`：全角カタカナのみ、`false`：半角カタカナのみ |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Validation;
+
+$validation = new Validation();
+
+$validation->katakana('success', 'ﾃｽﾄ', array('@katakana', 'Kana')); // -> true
+$validation->katakana('failed', 'テスト', array('@katakana', 'Kana')); // -> false
+
+var_dump($validation->getErrorMessage());
+// -> array('failed' => '<strong>Kana</strong> はカタカナで入力してください')
+
+// Full-width Katakana
+$validation->katakana('furi', 'テスト', array('@katakana', 'Furigana'), true); // -> true
+```

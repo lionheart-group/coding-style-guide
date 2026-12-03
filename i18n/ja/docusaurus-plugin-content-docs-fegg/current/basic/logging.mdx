@@ -1,0 +1,35 @@
+---
+sidebar_position: 7
+---
+
+# ログとエラー
+
+> アプリケーションログ、エラーページ、ほかのサービスへのリクエスト
+
+## アプリケーションログ {#application-log}
+
+`Fegg\Log`は、`htdocs/_fegg/site/data/log/fegg-YYYY-MM-DD.log`に1件を1行で書き込みます。コントローラーや`site/src/`の自作クラスなど、どこからでも呼び出せます。
+
+```php title="Controller"
+use Fegg\Log;
+
+Log::error('Import failed for {file}', array('file' => $name, 'exception' => $e));
+```
+
+行の形式、レベル、設定（`log_level`、`log_retention_days`、`FEGG_LOG_DIR`）と関数は、[Log](../library/log/index.mdx)を参照してください。
+
+## 捕捉されないエラー {#uncaught-errors}
+
+どのコードも捕捉しない例外やエラー（`Fegg\Database\QueryException`、テンプレートが見つからない、PHPのエラーなど）は、リクエストを**HTTP 500**で終了します。
+
+- PHPのエラーログとアプリケーションログに、スタックトレース付きで書き込まれます。テンプレートで起きたエラーには、`.tpl`のファイルと行（`Template: news/detail.tpl:12`）も付きます。
+- [開発者モード](../first/config/environments.mdx#developer-mode)では、詳細をブラウザに表示します。
+- それ以外の人には、エラーページ`core/template/error/500.html`を表示します。途中まで出力していたページの内容は捨てます。
+
+独自のデザインにするには、`htdocs/_fegg/site/template/error/500.html`にファイルを置きます。これはテンプレートではなく、ただのHTMLです（`{{ }}`のタグもインクルードも使えません）。そのため、テンプレートやデータベースが原因のエラーでも表示できます。CSSはインラインで書くか、サイトのフォルダのファイル（`/_fegg/site/template/main/css/...`）を読み込みます。
+
+例外を捕捉するのは、ページでその例外を使って何かできるときだけにします。そうでなければ、500ページとログまで届くようにします。`\Throwable`を捕捉するときは、`Fegg\Http\Halt`を投げ直してください（[レスポンスの終了](./controller.mdx#ending-a-response)を参照）。
+
+## ほかのサービスへのリクエスト {#requests-to-other-services}
+
+ほかのサービス（APIやWebhook）は、タイムアウトのある`Fegg\Http\Client`で呼び出します。`Fegg\Http\ClientException`を捕捉してログに書き、その部分を除いてページを表示します。[HTTPクライアント](../library/http-client/index.mdx#errors)を参照してください。

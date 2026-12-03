@@ -1,0 +1,39 @@
+---
+sidebar_position: 34
+---
+
+# Model::one
+
+> 条件に合う最初の行を取得します
+
+## 説明 {#description}
+
+```php
+public array|null Model::one( [ array $options = [] ] )
+```
+
+条件に合う最初の行を連想配列で返します。合う行がなければ`null`を返します。どの行が最初になるかは[order](./order.mdx)で決まります。[limit](./limit.mdx)のオフセットも使います。
+
+## 引数 {#arguments}
+
+| 名前     | データ型 | デフォルト | 備考                                          |
+| -------- | -------- | ---------- | --------------------------------------------- |
+| $options | array    | []         | `array('select' => ...)`で[select](./select.mdx)を上書きします |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+// The newest news, or null
+$latest = $model->order('post_date', 'desc')->one();
+
+$record = $model->where('title = ?', $title)->one();
+if ($record === null) {
+    // not found
+}
+```

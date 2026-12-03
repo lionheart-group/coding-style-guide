@@ -1,0 +1,28 @@
+---
+sidebar_position: 3
+title: Turnstile::__construct
+---
+
+# Turnstile::\_\_construct
+
+> Turnstileのシークレットキーを設定します
+
+## 説明 {#description}
+
+```php
+public Turnstile::__construct( string $secret )
+```
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考                 |
+| ------- | -------- | ---------- | -------------------- |
+| $secret | string   |            | Turnstileのシークレットキー。`site/config/env.php`から`feggEnv('FEGG_TURNSTILE_SECRET')`で読みます |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Captcha\Turnstile;
+
+$turnstile = new Turnstile(feggEnv('FEGG_TURNSTILE_SECRET', ''));
+```

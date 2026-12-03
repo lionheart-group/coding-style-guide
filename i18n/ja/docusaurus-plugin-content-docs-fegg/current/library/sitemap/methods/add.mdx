@@ -1,0 +1,37 @@
+---
+sidebar_position: 2
+---
+
+# Sitemap::add
+
+> ページを追加します
+
+## 説明 {#description}
+
+```php
+public Sitemap Sitemap::add( string $loc [, string|int|\DateTimeInterface|null $lastmod = null ] )
+```
+
+ページを追加し、サイトマップ自身を返すので、呼び出しをつなげて書けます。パスは絶対URLにします（[絶対URL](../index.mdx#absolute-urls)を参照）。同じURLを2回追加すると1件にまとめ、最後に呼んだときの日付を使います。
+
+`$lastmod`はタイムゾーン付きのW3C形式の日付（`2026-11-15T10:00:00+09:00`）で書き出します。`null`、`''`、`'0000-00-00 00:00:00'`なら日付を書き出しません。
+
+`http`でも`https`でもないURLや、読み取れない日付には`\InvalidArgumentException`を、50,000件を超えるURLには`\LengthException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前     | データ型 | デフォルト | 備考 |
+| -------- | -------- | ---------- | ---- |
+| $loc     | string   |            | ベースパスを含まないサイト内のパス（`'/news/'`）、または`http(s)`のURL |
+| $lastmod | string\|int\|DateTimeInterface\|null | `null` | ページを最後に更新した日時。データベースの`'Y-m-d H:i:s'`、Unix時間、または日付オブジェクト |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Sitemap;
+
+$sitemap = new Sitemap();
+$sitemap->add('/')
+        ->add('/about/')
+        ->add('/news/post_12.html', '2026-11-15 10:00:00');
+```

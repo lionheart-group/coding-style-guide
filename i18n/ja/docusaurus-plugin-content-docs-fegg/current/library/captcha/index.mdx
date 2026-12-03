@@ -1,0 +1,94 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# 概要
+
+> Google reCAPTCHA / Cloudflare Turnstileの応答を検証します
+
+CAPTCHAのウィジェットが送信したトークンを、サービスのAPIで検証するクラスが2つあります。
+
+- `Fegg\Tool\Captcha\ReCAPTCHA`：[Google reCAPTCHA v3](https://developers.google.com/recaptcha/docs/v3)（スコア方式）
+- `Fegg\Tool\Captcha\Turnstile`：[Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/)
+
+どちらも[Fegg\Http\Client](../http-client/index.mdx)でトークンを送信します（タイムアウトは5秒）。
+
+## 使用方法 {#how-to-use}
+
+クラスをインポートし、シークレットキーを渡して`new`で作成します。次に、送信されたトークンを`auth()`に渡します。
+
+```php title="Controller"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Tool\Captcha\ReCAPTCHA;
+use Fegg\Tool\Captcha\Turnstile;
+use Fegg\Tool\Validation;
+
+class Entry extends Controller
+{
+    public function confirm()
+    {
+        $validation = new Validation();
+
+        // reCAPTCHA (the secret comes from site/config/env.php)
+        $recaptcha = new ReCAPTCHA(feggEnv('FEGG_RECAPTCHA_SECRET', ''), 0.5);
+        $result = $recaptcha->auth($this->in('g-recaptcha-response'));
+        if (!$result['success']) {
+            $validation->setError('g-recaptcha-response', implode(',', $result['errors']));
+        }
+
+        // Cloudflare Turnstile
+        $turnstile = new Turnstile(feggEnv('FEGG_TURNSTILE_SECRET', ''));
+        $result = $turnstile->auth($this->in('cf-turnstile-response'));
+        if (!$result['success']) {
+            $validation->setError('cf-turnstile-response', implode(',', $result['errors']));
+        }
+    }
+}
+```
+
+## サービスに接続できないとき {#when-the-service-cannot-be-reached}
+
+タイムアウト、サービスの障害、HTTP 200のJSON以外の応答のときは、`auth()`は失敗します。`success`は`false`になり、`errors`には時間をおいて再度試すよう訪問者に求めるメッセージ（`確認サービスに接続できませんでした。…`）が入ります。[アプリケーションログ](../../basic/logging.mdx)には警告を書き込みます。CAPTCHAで保護したフォームを、検証なしで受け付けることはありません。
+
+## キー {#keys}
+
+キーはサーバーごとに異なり、シークレットキーはコミットしてはいけません。`site/config/env.php`（または環境変数）に書き、`feggEnv()`で読みます。
+
+```php title="htdocs/_fegg/site/config/env.php"
+'FEGG_RECAPTCHA_SITE_KEY' => '...',
+'FEGG_RECAPTCHA_SECRET'   => '...',
+'FEGG_TURNSTILE_SITE_KEY' => '...',
+'FEGG_TURNSTILE_SECRET'   => '...',
+```
+
+開発と本番では、別のキー（またはサービスが用意したテスト用のキー）を使います。テストサーバーでは、コミットする`site/config/env/staging.php`にキーを書いてもかまいません（[git pullでデプロイするテストサーバー](../../first/config/environments.mdx#test-servers-deployed-with-git-pull)を参照）。
+
+| | サイトキー | シークレットキー |
+| :--- | :--- | :--- |
+| Turnstile、常に成功 | `1x00000000000000000000AA` | `1x0000000000000000000000000000000AA` |
+| Turnstile、常に失敗 | `2x00000000000000000000AB` | `2x0000000000000000000000000000000AA` |
+
+テスト用のシークレットキーは、テスト用のサイトキーが出すダミーのトークンしか受け付けません（[Cloudflare](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)）。本番では絶対に使わないでください。reCAPTCHA v3にはテスト用のキーがありません。テストサーバーのドメインを登録してください。拒否されたときの動きを確認するには、`FEGG_RECAPTCHA_SCORE_THRESHOLD`を`1.0`にします。CAPTCHAを有効にしてキーが空のときは、すべてのフォームを拒否し、エラーをログに書きます。
+
+## お問い合わせフォーム {#contact-form}
+
+スケルトンのお問い合わせフォームは、どちらにも対応しています。`htdocs/_fegg/site/config/contact/contact_config.php`の`$_enable_recaptcha`または`$_enable_turnstile`で、どちらかを有効にします。キーは、このファイルが`feggEnv()`で読みます。
+
+```php title="htdocs/_fegg/site/config/contact/contact_config.php"
+$_enable_recaptcha = true;
+$_recaptcha_key    = feggEnv('FEGG_RECAPTCHA_SITE_KEY', '');
+$_recaptcha_secret = feggEnv('FEGG_RECAPTCHA_SECRET', '');
+$_recaptcha_score_threshold = 0.5;
+```
+
+ウィジェットは`site/template/main/tpl/template/antispam.tpl`が出力し、`site/src/Controller/Contact.php`が検証します。
+
+## 関数 {#methods}
+
+<CategoryDocCardList label="関数" />

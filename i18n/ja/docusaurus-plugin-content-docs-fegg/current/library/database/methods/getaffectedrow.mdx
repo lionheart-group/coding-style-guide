@@ -1,0 +1,25 @@
+---
+sidebar_position: 38
+---
+
+# Pdo::getAffectedRow
+
+> 最後のクエリで追加・更新・削除した行数を取得します
+
+## 説明 {#description}
+
+```php
+public int Pdo::getAffectedRow()
+```
+
+最後のクエリで追加、更新、削除した行数を返します。SELECTの後の値はドライバーによって異なります（SQLiteでは0）。SELECTの行数は、[all](./all.mdx)の結果を数えてください。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$db->setValues(array('visible' => 0))->setWhere('category = ?', 3)->update('cms_news')->execute();
+$updated = $db->getAffectedRow();
+// -> 4
+```

@@ -1,0 +1,145 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# はじめに
+
+> Excel向けのCSVの書き出しと読み込み
+
+`Fegg\Tool\Csv`は、Excelで開いても文字化けしないCSVを書き出し（CMSからのダウンロード）、CSVを読み込みます（インポート）。ExcelがShift_JISで保存したファイルも読み込めます。
+
+## 使用方法 {#how-to-use}
+
+関数はstaticなので、`Fegg\Tool\Csv`をインポートしてそのまま呼び出します。一覧をダウンロードするCMSのアクションの例です。
+
+```php title="htdocs/_fegg/site/src/Controller/Cms/Entry.php"
+<?php
+namespace Site\Controller\Cms;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Model;
+use Fegg\Tool\Csv;
+
+class Entry extends Controller
+{
+    protected $_cmsSection = 'entry';
+
+    public function __init()
+    {
+        parent::__init();
+        $this->_model = new Model(true, array('table' => 'cms_entry', 'id' => 'entry_id'));
+    }
+
+    public function export()
+    {
+        // Rows are written one at a time
+        $rows = function () {
+            foreach ($this->_model->order('created', 'desc')->all() as $row) {
+                yield array($row['name'], $row['mail'], $row['created']);
+            }
+        };
+        Csv::download('entries.csv', $rows(), array('header' => array('名前', 'メール', '日時')));
+    }
+}
+```
+
+[download()](./methods/download.mdx)は、`displayPage()`と同じくファイルを送信してレスポンスを終了します。[toString()](./methods/tostring.mdx)は、同じ内容をテキストとして返します。
+
+## 書き出し {#writing}
+
+行末はCRLFです。`,`、`"`、改行を含む項目は引用符で囲みます。
+
+| `'encoding'` | 書き出す形式 |
+| :----------- | :--------- |
+| `'utf-8-bom'`（デフォルト） | BOM付きのUTF-8。Excelで開いても文字化けしません |
+| `'utf-8'` | BOMなしのUTF-8。ほかのプログラム向けです |
+| `'sjis'` | Shift_JIS（Windowsの文字を含む）。古いツール向けです |
+
+値はテキストとして書き出します。`null`は空、`true` / `false`は`1` / `0`、日付（`\DateTimeInterface`）は`Y-m-d H:i:s`になります。項目が配列の場合は`\InvalidArgumentException`を投げます。行は値だけを順に書き出し、キーは無視します。
+
+### 数式 {#formulas}
+
+`=`、`+`、`-`、`@`、タブ、CRで始まるテキストには、先頭に`'`を付けます。こうすると、訪問者が入力した内容を表計算ソフトが数式として実行せず、そのまま表示します（「CSVインジェクション」対策）。数値は変えません。`-5`（intの値や、データベースから読んだ文字列`"-5"`）は`-5`のまま書き出します。
+
+```text title="Written"
+'=1+2
+-5
+"'=HYPERLINK(""http://example.com"",""Click"")"
+```
+
+`'escape_formulas' => false`を指定すると、テキストをそのまま書き出します。訪問者が入力できないデータにだけ使ってください。
+
+## 読み込み {#reading}
+
+[parse()](./methods/parse.mdx)はCSVのテキストを、[parseFile()](./methods/parsefile.mdx)はファイルを、[parseUpload()](./methods/parseupload.mdx)はフォームで送信されたファイルを読み込みます。
+
+- UTF-8（BOMの有無は問いません）とShift_JISを自動で判別します。正しいUTF-8のテキストならUTF-8、そうでなければShift_JISとして読みます。`'encoding' => 'utf-8'`または`'sjis'`で指定することもできます。
+- 値は文字列で、前後の空白は取り除きません。引用符で囲んだ項目は、複数行にまたがってもかまいません。
+- 空行は読み飛ばします。
+
+**行のキーは、表計算ソフトに表示されるとおりの行番号です**。見出しが1行目で、複数行にまたがる項目も1行と数えます。そのため、エラーメッセージでユーザーが見ている行を示せます。空行を読み飛ばすので、キーは飛ぶことがあります。連番の配列にするには`array_values($rows)`を使います。
+
+### 見出しとカラム {#header-and-columns}
+
+| オプション | 行 |
+| :----- | :--- |
+| なし | 項目の配列（`array(2 => array('Hello', 'news'), ...)`） |
+| `'header' => true` | 1行目の見出しをキーにした配列（`array(2 => array('タイトル' => 'Hello', 'カテゴリー' => 'news'), ...)`） |
+| `'header' => true, 'columns' => array('タイトル' => 'title', ...)` | 指定した名前をキーにした配列（`array(2 => array('title' => 'Hello'), ...)`）。ほかのカラムは含めず、カラムの順番は問いません。見出しが見つからない場合はエラーです |
+
+`'header' => true`のとき、項目数が見出しと異なる行があると、その行を示して`\RuntimeException`を投げます（`entries.csv: row 5 has 3 fields, the header has 4`）。
+
+## ファイルのインポート {#importing-a-file}
+
+ファイルはCMSのフォームで送信します（`<form method="post" enctype="multipart/form-data">`に`<input type="file" name="csv">`とCSRFトークンを入れます）。先にすべての行をチェックし、すべての行が正しいときだけ保存します。
+
+```php title="htdocs/_fegg/site/src/Controller/Cms/News.php"
+use Fegg\Tool\Csv;
+use Fegg\Tool\Validation;
+
+public function import()
+{
+    $this->requirePost();
+
+    // The titles the export writes, and the columns they go to
+    $columns = array('タイトル' => 'title', 'カテゴリー' => 'category', '投稿日' => 'post_date');
+    try {
+        $rows = Csv::parseUpload('csv', array('header' => true, 'columns' => $columns));
+    } catch (\RuntimeException $e) {
+        $this->page['error'] = array($e->getMessage());   // no file, too large, a missing column ...
+        $this->displayPage($this->page['prefix'] . '/import');
+    }
+
+    $errors = Csv::rowErrors($rows, function (array $row) {
+        $validation = new Validation();
+        $validation->required('title', $row['title'], array('@required', 'タイトル'));
+        $validation->datetime('post_date', $row['post_date'], array('@date', '投稿日'));
+        return $validation->getErrorMessage();
+    });
+    if ($errors) {
+        // "3行目: ...": nothing is saved until every row is right
+        $this->page['error'] = array();
+        foreach ($errors as $line => $messages) {
+            $this->page['error'][] = $line . '行目: ' . implode(' ', $messages);
+        }
+        $this->displayPage($this->page['prefix'] . '/import');
+    }
+
+    $this->_model->insertRows(array_values($rows));   // one transaction: all rows or none
+    $this->redirect($this->page['prefix'] . '/index/IMPORTED');
+}
+```
+
+書き出したファイルには、数式の前に付けた`'`が残っています。`'`で始まることのないカラムでは、`ltrim($value, "'")`で取り除いてください。リッチテキストのカラムは、編集フォームと同じく`HtmlSanitizer::clean()`を通します。
+
+## エラー {#errors}
+
+- 読み込めないファイル、壊れた行、見つからないカラムのほか、アップロードがない・失敗した・大きすぎる・`.csv` / `.txt`でない場合は、`\RuntimeException`を投げます。メッセージにはファイル名と、行の問題であれば行番号が入るので、CMSのユーザーにそのまま表示できます。
+- 不明なエンコーディング、`'header' => true`のない`'columns'`、配列の項目の場合は、`\InvalidArgumentException`を投げます（コードの誤り）。
+
+## 関数 {#methods}
+
+<CategoryDocCardList label="関数" />

@@ -1,0 +1,27 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# その他の関数について
+
+コントローラーで`$this->...`として呼び出せる、そのほかの`Fegg\Application`の関数です。
+
+## 設定 {#config}
+
+`site/config/`の設定ファイルを読み込み、設定を読みます。
+
+<CategoryDocCardList label="設定" />
+
+## チケット {#ticket}
+
+使い捨てのチケットで、フォームが2回処理されるのを防ぎます（`setTicket()` / `useTicket()`）。
+
+<CategoryDocCardList label="チケット" />
+
+## リダイレクト {#redirect}
+
+`redirect()`は、`displayPage()`と同じようにレスポンスを終了します（[レスポンスの終了](../controller.mdx#ending-a-response)を参照）。
+
+<CategoryDocCardList label="リダイレクト" />

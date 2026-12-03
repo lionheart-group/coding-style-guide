@@ -1,0 +1,54 @@
+---
+sidebar_position: 31
+---
+
+# Model::find
+
+> 1ページ分の行を取得します
+
+## 説明 {#description}
+
+```php
+public array Model::find( [ array $options = [] ] )
+```
+
+条件に合う行のうち1ページ分を返します（連想配列の配列。合う行がなければ空の配列）。1ページの件数は[listMax](./listmax.mdx)（デフォルトは10）で、ページは[current](./current.mdx)で指定します。`find()`は先に条件に合う行数を数えるので、そのあと[getPager](./getpager.mdx)でページャーの情報を取得できます。
+
+ページングせずにすべての行を取るときは[all](./all.mdx)を使います。[limit](./limit.mdx)を設定していると、`find()`は`LogicException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前     | データ型 | デフォルト | 備考                                             |
+| -------- | -------- | ---------- | ------------------------------------------------ |
+| $options | array    | []         | `select`、`list_max`、`current`を上書きします    |
+
+### オプション {#options}
+
+| キー       | 備考                             |
+| ---------- | -------------------------------- |
+| `select`   | [select](./select.mdx)と同じ     |
+| `list_max` | [listMax](./listmax.mdx)と同じ   |
+| `current`  | [current](./current.mdx)と同じ   |
+
+ほかのキーを渡すと`Exception`を投げます。
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+$this->page['data'] = $model
+    ->where('category = ?', 2)
+    ->order('post_date', 'desc')
+    ->listMax(20)
+    ->current($this->in('p'))
+    ->find();
+$this->page['pager'] = $model->getPager();
+
+// Same as listMax(20)->current($this->in('p'))
+$records = $model->find(array('list_max' => 20, 'current' => $this->in('p')));
+```

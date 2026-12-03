@@ -1,0 +1,36 @@
+---
+sidebar_position: 35
+---
+
+# Model::id
+
+> 主キーを指定して1行を取得します
+
+## 説明 {#description}
+
+```php
+public array|null Model::id( mixed $id )
+```
+
+主キー（[setPrimary](./setprimary.mdx)を参照）が`$id`の行を返します。該当する行がなければ`null`を返します。公開用のモデル（`$is_admin = false`）では、非公開の行も`null`になります。削除済みの行（`valid = 0`）は返しません。前に[where](./where.mdx)でつないだ条件も効きます。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考                   |
+| ---- | -------- | ---------- | ---------------------- |
+| $id  | mixed    |            | 取得する行の主キーの値 |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+$record = $model->id($this->in('id'));
+if ($record === null) {
+    // 404
+}
+```

@@ -1,0 +1,41 @@
+---
+sidebar_position: 6
+---
+
+# Embed::youtube
+
+> エディターと同じ形でYouTube動画のHTMLを取得します
+
+## 説明 {#description}
+
+```php
+public static string Embed::youtube( string $url, [ array $options = array() ] )
+```
+
+エディターが動画に書き出すのと同じブロックを返します。`$url`が[YouTubeのURL](../index.mdx#youtube-urls)でない場合は`''`を返します。テンプレート修飾子`feggYoutube`は、この関数を呼び出します。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| -------- | --------- | ------- | ------------------------------------------------------------- |
+| $url     | string    |         | YouTube動画ページのURL |
+| $options | array     | array() | `ratio`（`'16-9'`、`'9-16'`）、`align`、`width`（[オプション](../index.mdx#options)を参照） |
+
+ショート（`/shorts/`）は、`ratio`を指定しない限り`'9-16'`になります。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Embed;
+
+echo Embed::youtube('https://youtu.be/dQw4w9WgXcQ');
+// <div data-youtube-video class="fegg-video"><iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" width="640" height="360" allowfullscreen></iframe></div>
+
+echo Embed::youtube('https://www.youtube.com/shorts/dQw4w9WgXcQ', array('align' => 'center', 'width' => 50));
+// <div data-youtube-video class="fegg-video is-9-16 aligncenter" style="width: 50%"><iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" width="640" height="360" allowfullscreen></iframe></div>
+```
+
+```html title="Template"
+{{ $page.data.youtube_url|feggYoutube|noescape }}
+{{ $page.data.youtube_url|feggYoutube:'9-16':'center':50|noescape }}
+```

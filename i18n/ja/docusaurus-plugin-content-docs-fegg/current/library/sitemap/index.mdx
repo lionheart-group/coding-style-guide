@@ -1,0 +1,120 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# はじめに
+
+> sitemap.xmlを書き出します
+
+`Fegg\Tool\Sitemap`は[サイトマップ](https://www.sitemaps.org/protocol.html)を書き出します。サイトマップは、検索エンジンに知らせたいページの一覧です。パスは絶対URLにし、日付はサイトマップの形式で書き出します。
+
+## 使用方法 {#how-to-use}
+
+スケルトンでは、`Site\Controller\Sitemap`が`/sitemap.xml`を配信しています。`site/config/sitemap.php`に並べたページの後に、公開中のニュース投稿をすべて載せます。
+
+```php title="htdocs/_fegg/site/src/Controller/Sitemap.php"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Model;
+use Fegg\Tool\Sitemap as SitemapXml;
+
+class Sitemap extends Controller implements \Fegg\Http\RouteOnly
+{
+    public function index()
+    {
+        $sitemap = new SitemapXml();
+        foreach ($this->loadConfig('sitemap') as $path) {
+            $sitemap->add($path);
+        }
+
+        // Published posts only: new Model(false, ...) leaves out the hidden ones
+        $news = new Model(false, array(
+            'table'   => 'cms_news',
+            'id'      => 'news_id',
+            'visible' => 'visible',
+        ));
+        foreach ($news->select('news_id, modified')->order('post_date', 'desc')->all() as $row) {
+            $sitemap->add('/news/post_' . $row['news_id'] . '.html', $row['modified']);
+        }
+
+        $sitemap->display();
+    }
+}
+```
+
+```php title="htdocs/_fegg/site/config/sitemap.php"
+$sitemap = array(
+    '/',
+    '/news/',
+    '/contact/',
+);
+```
+
+```php title="htdocs/_fegg/site/config/route.php"
+$route['sitemap.xml'] = 'sitemap/index';
+```
+
+このコントローラーは[ルート専用](../../basic/url.mdx#route-only-controllers)で、`/sitemap.xml`にだけ応答します。
+
+新しいプロジェクトでは、次のようにします。
+
+- プロジェクトのページを`site/config/sitemap.php`に追加します。ほかのCMSセクションの投稿は、ニュースと同じようにコントローラーで追加します。
+- 検索結果に出す必要のないページ（フォームの途中の画面、サンクスページ、CMS）は載せません。
+- `sitemap.php`のページには日付を付けません。デプロイのたびにファイルの日付が変わるためです。投稿には`modified`の日付を付けます。
+
+サイトマップの場所は、`htdocs/robots.txt`に1行（絶対URLで）書いて検索エンジンに知らせます。
+
+```text title="htdocs/robots.txt"
+Sitemap: https://www.example.com/sitemap.xml
+```
+
+```xml title="Output"
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.example.com/</loc>
+  </url>
+  <url>
+    <loc>https://www.example.com/news/post_12.html</loc>
+    <lastmod>2026-11-15T10:00:00+09:00</lastmod>
+  </url>
+</urlset>
+```
+
+書き出すのは`<loc>`と`<lastmod>`だけです。`<changefreq>`と`<priority>`は検索エンジンが無視します。1つのサイトマップに載せられるURLは50,000件までです。
+
+## 絶対URL {#absolute-urls}
+
+パスは`feggAbsoluteUrl()`で絶対URLにします。この関数は自分で呼ぶこともできます（[JSON-LD](../json-ld/index.mdx)と[フィード](../feed/index.mdx)も使っています）。
+
+```php
+feggAbsoluteUrl('/news/');                       // https://www.example.com/news/
+feggAbsoluteUrl('https://other.example.com/');   // returned as it is
+feggAbsoluteUrl('/x/', 'https://example.org');   // https://example.org/x/
+```
+
+```php
+string feggAbsoluteUrl( string $path [, string $baseUrl = '' ] )
+```
+
+- `$path`は**ベースパスを含まない**サイト内のパスです。その前に`FEGG_CURRENT_URL`（`{{ base_url }}`と同じく、スキーム、ホスト、ベースパス）を付けます。サイトを`/sub/`に設置している場合、`'/news/'`は`https://example.com/sub/news/`になります。
+- `http://`と`https://`のURLはそのまま返します。`//host/...`にはリクエストのスキームを付けます。
+- `$baseUrl`を渡すと、`FEGG_CURRENT_URL`の代わりに使います。リクエストがないコマンドの中などで使います。
+
+URLにはリクエストのホストを使います。そのため、テストサーバーではサイトマップにテストサーバーのURLが並びます。
+
+`getImageUrl()`の結果のように、すでにベースパスを含むURLには、ドメインだけを付けます（`FEGG_CURRENT_DOMAIN . getImageUrl($id)`）。
+
+## エラー {#errors}
+
+- `http`でも`https`でもないURLや、空白・制御文字を含むURLは、`\InvalidArgumentException`を投げます。読み取れない日付も同じです。
+- 50,001件目のURLは`\LengthException`を投げます。
+
+## 関数 {#methods}
+
+<CategoryDocCardList label="関数" />

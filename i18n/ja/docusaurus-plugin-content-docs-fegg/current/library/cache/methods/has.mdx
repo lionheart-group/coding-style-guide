@@ -1,0 +1,31 @@
+---
+sidebar_position: 3
+---
+
+# Cache::has
+
+> 保存した値があるか確認します
+
+## 説明 {#description}
+
+```php
+public static bool Cache::has( string $key )
+```
+
+`$key`に期限切れでない値があれば`true`を返します。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| ---- | -------- | ---------- | ---- |
+| $key | string   |            | 値の名前 |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Cache;
+
+if (!Cache::has('ranking')) {
+    Cache::set('ranking', $this->_buildRanking(), 3600);
+}
+```
