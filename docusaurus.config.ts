@@ -156,17 +156,17 @@ const config: Config = {
         sidebarPath: require.resolve("./sidebarsFegg.js"),
         editUrl:
           "https://github.com/lionheart-group/coding-style-guide/edit/master/",
-        // Fegg 4.x is the released version (/docs/fegg/). Fegg 5.x is in development
-        // (/docs/fegg/next/) until the skeleton releases it: see README "Fegg docs and versions"
-        lastVersion: "4.x",
+        // Fegg 5.x is the released version (/docs/fegg/); Fegg 4.x is kept at /docs/fegg/4.x/
+        // for projects still on it: see README "Fegg docs and versions"
+        lastVersion: "current",
         versions: {
           current: {
-            label: "Fegg 5.x (next)",
-            path: "next",
-            banner: "unreleased"
+            label: "Fegg 5.x"
           },
           "4.x": {
-            label: "Fegg 4.x"
+            label: "Fegg 4.x",
+            path: "4.x",
+            banner: "unmaintained"
           }
         }
       }
