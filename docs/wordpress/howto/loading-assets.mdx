@@ -1,45 +1,66 @@
 ---
-sidebar_position: 3
+sidebar_position: 4
 ---
 
-# Loading assets in a theme
+# Loading Assets
 
-LH WordPress template provides a way to load assets such as CSS, JavaScript, and Images files in a theme.
-
-## CSS
-
-[`loadStyle` function](../functions#loadstyle) is used to load CSS files in a theme. This function must call before `getHeader` function.
+The template has functions to load the CSS, JavaScript and images in the theme. Each adds `?ver=` (or `?v=`) with the version number from `config.php`, so raise that number when you release changes to the assets.
 
 ```php
-<?php
-// load style.css
-loadStyle('style', 'data/css/style.css');
-
-getHeader();
+// config.php
+function get_file_version() {
+    return '1.0.0';
+}
 ```
 
-## JavaScript
+## Common CSS / JavaScript
 
-[`loadScript` function](../functions#loadscript) is used to load JavaScript files in a theme. This function must call before `getHeader` function.
+`data/css/style.css` and `data/js/script.js` are loaded on every page by `include/template.php`. Add other files used on every page there too.
+
+```php
+// include/template.php
+add_action('wp_enqueue_scripts', function () {
+    loadStyle('common-style', 'data/css/style.css');
+    loadScript('common-script', 'data/js/script.js', array('jquery'), null, array('strategy' => 'defer'));
+});
+```
+
+## CSS for one page
+
+Call [`loadStyle()`](../functions.mdx#loadstyle) in the page template, before `get_header()`.
 
 ```php
 <?php
-// load script.js after jQuery loaded
-loadScript('script', 'data/js/script.js', array('jquery'));
+loadStyle('company', 'data/css/company.css');
 
-getHeader();
+get_header();
+```
+
+## JavaScript for one page
+
+Call [`loadScript()`](../functions.mdx#loadscript) in the page template, before `get_header()`. The fifth argument is the `$args` of [`wp_enqueue_script()`](https://developer.wordpress.org/reference/functions/wp_enqueue_script/).
+
+```php
+<?php
+// Load slider.js after jQuery, with defer
+loadScript('slider', 'data/js/slider.js', array('jquery'), null, array('strategy' => 'defer'));
+
+get_header();
 ```
 
 ## Images
 
-[`get_asset_url` function](../functions#get_asset_url) or [`the_asset_url` function](../functions#the_asset_url) are used to get the URL of the asset files in a theme.
+Get the URL of an image in the theme with [`get_asset_url()`](../functions.mdx#get_asset_url), or print it with [`the_asset_url()`](../functions.mdx#the_asset_url).
 
 ```php
-<?php
-// get the URL of the image file
-$image_url = get_asset_url('data/images/image.jpg');
-?>
+<img src="<?php the_asset_url('data/img/company/photo.jpg'); ?>" alt="">
+```
 
-<!-- display the URL of the image file -->
-<img src="<?php the_asset_url('data/images/image.jpg'); ?>" alt="">
+Write the `.jpg` / `.png` path. The WebP version created on commit is served automatically to browsers that support it.
+
+In the content entered on the admin screens, `"data/img/...` is replaced with the theme's URL and `%home%` with the site URL.
+
+```html
+<img src="data/img/company/photo.jpg" alt="">
+<a href="%home%company/">会社案内</a>
 ```

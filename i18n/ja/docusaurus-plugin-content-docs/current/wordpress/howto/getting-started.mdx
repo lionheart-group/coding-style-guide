@@ -1,0 +1,69 @@
+---
+sidebar_position: 1
+---
+
+# 案件の始め方
+
+## 1. リポジトリを作る
+
+[LH WordPress Template](https://github.com/lionheart-group/wordpress-template)はGitHubのテンプレートリポジトリです。**Use this template**から案件のリポジトリを作ります。
+
+## 2. パッケージをインストールする
+
+`.nvmrc`/`mise.toml`に書かれたバージョンのNodeを使って、パッケージをインストールします。
+
+```bash
+mise install  # または nvm use
+npm ci
+```
+
+## 3. `wp-config.php`を設定する
+
+環境の種類を設定します。設定しないと本番環境として扱われ、テスト環境でもカスタムフィールドの管理画面が表示されず、フォームのメールの件名にも「【TEST】」が付きません。
+
+```php
+define('WP_ENVIRONMENT_TYPE', 'local'); // テスト環境は 'staging'、本番環境は 'production'
+```
+
+フォームでreCAPTCHAを使う場合は、キーもここに書きます。テーマには書きません。
+
+```php
+define('TOFU_RECAPTCHA_SITE_KEY', '...');
+define('TOFU_RECAPTCHA_SECRET_KEY', '...');
+```
+
+## 4. 設定ファイルを編集する
+
+案件に合わせて`settings/`のファイルを編集します。`sample`のページ、事例紹介の投稿タイプとそのテンプレートなど、要らないサンプルは削除してください。
+
+- [固定ページの作成](./page.mdx)
+- [ニュース（標準の投稿）](./basic-post.mdx)
+- [カスタム投稿タイプ](./custom-post.mdx)
+- [カスタムフィールド](./custom-field.mdx)
+- [SEO](./seo.mdx)と[リダイレクト](./redirect.mdx)
+- [お問い合わせフォーム](./contact-form.mdx)
+
+## 5. 管理画面を開く
+
+管理者で管理画面にログインします。まだ無い固定ページが作られ、ニュースのURLの形が**設定 → パーマリンク**に書き込まれます。
+
+続けて**設定 → パーマリンク**を一度開き、リライトルールを作り直します。画面を開くだけでよく、保存は不要です。テスト環境や本番環境でも、ファイルをアップロードしたあとに同じ操作をします。
+
+## 開発用のコマンド
+
+```bash
+npm run watch          # SCSSを監視してビルド
+npm run build          # SCSSをビルド
+npm run lint           # ESLint / Stylelint
+npm run convert:webp   # 画像をWebPに変換
+```
+
+- SCSSは`data/scss/`に置き、`data/css/`にビルドします（`data/css/`はGitで管理しません）。[CSS設計](/docs/html/methodologies)に従ってください。
+- コミットのたびに、Gitフックが`data/img/`のJPGとPNGをWebPに変換し、一緒にコミットします。
+
+## 作業を終える前に
+
+- 変更したPHPファイルは、すべて`php -l`で確認します。
+- 変更に関係するページを、ローカルのサイトで開いて確認します。
+- フォームを変更したら、入力 → 確認 → 完了まで進め、届いたメールを確認します。ローカルとテスト環境のメールはMailpitが受け取るため、実際には送信されません。
+- 投稿タイプやパーマリンクを変更したら、URLを確認する前に**設定 → パーマリンク**を開きます。

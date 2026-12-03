@@ -1,48 +1,77 @@
 ---
-sidebar_position: 1
+sidebar_position: 2
 ---
 
-# 静的ページの作成
+# 固定ページの作成
 
-静的ページを作成する際は、WordPressの管理画面から`page`を作成し、`page-{slug}.php`というテンプレートファイルを用意してください。
+固定ページは管理画面で作りません。`settings/pages.php`に定義し、ページごとにテンプレートを用意します。
 
-## 子ページのテンプレート
+## ページの定義
 
-LH WordPress Templateは、以下のような階層化されたページ用のテンプレートを作成することが可能です。
+```php
+// settings/pages.php
+return [
+    'company' => [
+        'title' => '会社案内',
+        'seo'   => ['description' => '会社概要とアクセス'],
+    ],
+    'company/access' => ['title' => 'アクセス'],
+    'contact/result' => [
+        'title' => '送信完了',
+        'seo'   => ['noindex' => true],
+    ],
+    'old-page' => ['status' => 'trash'],
+];
+```
+
+- キーはページのパスです。子ページは`parent/child`と書きます。
+- `title`、`menu_order`、`template`は、ページを作るときだけ使われます。
+- `status => 'trash'`を書くと、そのページをゴミ箱に移します。完全には削除しません。
+- `seo`には、そのページのSEO設定（`title`/`description`/`ogImage`/`noindex`/`nofollow`/`canonical`）を書きます。[SEO](./seo.mdx)を参照してください。
+
+次に管理者が管理画面を開いたとき、**まだ無いページだけ**が作られます。
+
+- すでにあるページのタイトルと本文は変更しないので、編集者が自由に更新できます。
+- 定義から消したページは削除されません。代わりに固定ページの一覧に通知が表示されます。一覧には「再同期」のボタンもあります。
+
+## ページのテンプレート
+
+テンプレートには、ページのパスに合わせて`page-{slug}.php`と名前を付けます。子ページは、親と子のスラッグを`__`でつなぎます。
 
 ```
-http://example.com/parent/child/
- -> page-parent__child.php
-```
+http://example.com/company/
+ -> page-company.php
 
-そのため、子ページを作成する場合は、上記のテンプレートファイル名に従ってください。
+http://example.com/company/access/
+ -> page-company__access.php
+```
 
 :::warning
 
-上記のURLの場合、`page-child.php`も有効ですが、親のスラッグ名を含むファイル名（例：`page-parent__child.php`）を使用してください。これにより、URL構造からページテンプレートを見つけやすくなり、同じスラッグ名を異なる親に使用する場合でも、テンプレートファイルを分離できます。
+`/company/access/`には`page-access.php`も使えますが、必ず親のスラッグを含めてください（`page-company__access.php`）。URLからテンプレートを見つけやすく、親が違う同じスラッグのページにも別々のテンプレートを用意できます。
 
 :::
 
-## CSS構造
+専用のテンプレートが無いページには`page.php`が使われ、管理画面で入力した本文が表示されます。
 
-WordPressのテンプレートであっても、[CSS Methodologies](/docs/html/methodologies)に従ってください。したがって、ページテンプレートとSCSSファイルの関係は以下のようになります。
+## CSS
 
-```
-http://example.com/foo/
- -> page-foo.php
- -> data/scss/object/project/_foo.scss
- -> `.p-foo` class
-```
+WordPressのテンプレートでも[CSS設計](/docs/html/methodologies)に従います。Projectのファイル名とクラス名は、ページのパスに合わせます。
 
 ```
-http://example.com/parent/child/
- -> page-parent__child.php
- -> data/scss/object/project/_parent-child.scss
- -> `.p-parent-child` class
+http://example.com/company/
+ -> page-company.php
+ -> data/scss/object/project/company/_index.scss
+ -> .p-company
+
+http://example.com/company/access/
+ -> page-company__access.php
+ -> data/scss/object/project/company/_access.scss
+ -> .p-company-access
 ```
 
 :::info
 
-CSS構造の[プロジェクトの命名規則](/docs/html/methodologies/object/project#file-naming-rules)についても確認してください。
+[Projectの命名規則](/docs/html/methodologies/object/project#ファイル命名規則)も確認してください。[`get_page_slug()`](../functions.mdx#get_page_slug)は、ページのパスを`-`でつないだ文字列（`company-access`）を返します。
 
 :::

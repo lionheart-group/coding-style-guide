@@ -4,32 +4,78 @@ sidebar_position: 2
 
 # Template Structure
 
+## Repository
+
 ```bash
-- Template/  # Template directory root
-  ├ data/  # Assets files, Please check HTML coding rule
-  ├ include/
-  │   ├ acf.php  # Advanced Custom Fields plugin extension
-  │   ├ admin.php  # Admin page extension
-  │   ├ cf7.php  # Contact Form 7 plugin extension
-  │   ├ functions.php  # Additional template method
-  │   ├ init.php  # Template initialize
-  │   ├ mw-wp-form.php  # MW WP Form plugin extension
-  │   ├ pagenavi.php  # WP-PageNavi plugin extension
-  │   ├ query.php  # pre_get_posts hook
-  │   ├ rewrite.php  # Arrange WordPress permalink setting
-  │   ├ scf.php  # Smart Custom Fields plugin extension
-  │   └ template.php  # WordPress template extension
-  ├ templates/  # Re-usable template files
-  ├ 404.php  # Not found page template
-  ├ archive.php  # Basic post type archive page template
-  ├ config.php  # Configuration file of the template
-  ├ footer.php  # Footer template
-  ├ functions.php  # Will include /include/ directory files
-  ├ header.php  # Header template
-  ├ home.php  # Top page template
-  ├ page-sample.php  # Sample file for static page
-  ├ page-sample__child.php  # Sample file for static page
-  ├ page.php  # Sample file for static page (by updating Admin page)
-  ├ single.php  # Basic post type detail page template
-  └ style.css  # No need to update
+- wordpress-template/
+  ├ htdocs/  # WordPress (core, plugins and the theme)
+  ├ .husky/  # Git hooks (converts images to WebP on commit)
+  ├ .nvmrc / mise.toml  # Node version
+  ├ CLAUDE.md  # Rules for coding agents
+  ├ README.md  # How to write the settings files
+  └ package.json  # SCSS build, image conversion and lint
 ```
+
+## Theme
+
+All paths in this guide are relative to the theme, `htdocs/wp-content/themes/Template/`.
+
+```bash
+- Template/
+  ├ data/  # Assets (SCSS, CSS, JavaScript and images). See the HTML coding rules
+  ├ form/  # Form parts (mail bodies and error messages)
+  ├ include/  # Mechanism. Not changed per project
+  │   ├ acf.php  # Custom field helpers (_get_field() and others)
+  │   ├ admin.php  # Admin screen adjustments (menus hidden from editors)
+  │   ├ comments.php  # Disables comments site-wide
+  │   ├ fields.php  # Registers settings/fields/
+  │   ├ forms.php  # Registers settings/forms/ (TOFU)
+  │   ├ functions.php  # Template functions (loadScript() and others)
+  │   ├ init.php  # Theme supports and image sizes
+  │   ├ pagenavi.php  # WP-PageNavi classes
+  │   ├ pages.php  # Creates the pages in settings/pages.php
+  │   ├ post-types.php  # Registers settings/post-types/ (TOBIUO)
+  │   ├ query.php  # pre_get_posts hook
+  │   ├ search.php  # Disables site search
+  │   ├ seo.php  # Passes settings/seo.php and others to TONKATSU
+  │   ├ template.php  # Common CSS / JS and the page-parent__child.php templates
+  │   └ webp.php  # Writes the WebP rules into .htaccess
+  ├ settings/  # Definitions. Edited per project
+  │   ├ fields/  # Custom fields (one field group per file)
+  │   ├ forms/  # Forms (one form per file, _common.php for shared values)
+  │   ├ post-types/  # Post types and taxonomies (one post type per file)
+  │   ├ pages.php  # Pages
+  │   ├ redirects.php  # Redirects
+  │   └ seo.php  # Site-wide SEO settings
+  ├ templates/  # Reusable template parts
+  ├ 404.php  # Not found page
+  ├ archive.php  # News archive
+  ├ archive-case.php  # Case study archive (sample custom post type)
+  ├ config.php  # Version number for the asset URLs
+  ├ footer.php / header.php
+  ├ functions.php  # Loads the files in include/
+  ├ home.php  # Front page
+  ├ page.php  # Pages without a template of their own
+  ├ page-contact.php  # Contact form (input, confirm and result)
+  ├ page-contact__confirm.php
+  ├ page-contact__result.php
+  ├ page-sample.php  # Sample page and its child page
+  ├ page-sample__child.php
+  ├ single.php  # News post
+  ├ single-case.php  # Case study post
+  ├ style.css  # Theme header only. No need to edit
+  └ taxonomy-case_category.php  # Case study category archive
+```
+
+Files in `settings/` whose names start with `_` (e.g. `settings/forms/_common.php`) are skipped when a directory is loaded. Use them for shared values and parts.
+
+## Other features
+
+These work without any settings.
+
+| File | What it does |
+|---|---|
+| `include/webp.php` | Writes the rules that serve the `.webp` images into `.htaccess`. Writes happen in the admin only |
+| `include/search.php` | Redirects site search (`?s=`) to the front page with a 301 |
+| `include/comments.php` | Disables comments site-wide |
+| `include/admin.php` | Hides menus such as Pages, Tools and Settings from editors |

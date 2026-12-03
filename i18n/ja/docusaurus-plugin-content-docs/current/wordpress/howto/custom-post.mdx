@@ -1,47 +1,107 @@
 ---
-sidebar_position: 5
+sidebar_position: 6
 ---
 
 # カスタム投稿タイプとタクソノミー
 
-多くの場合、私たちのウェブサイトプロジェクトはニュース/ブログ機能だけではありません。そのため、カスタム投稿タイプやカスタムタクソノミーを追加して、別の管理ページを準備する必要があります。
-
-主に、カスタム投稿タイプを管理するためにプラグインを使用していますので、以下のプラグインページを確認してください。
-
-- [Custom Post Type UI](/docs/wordpress/plugins/custom-post/custom-post-type-ui)
-- [Custom Post Type Permalinks](/docs/wordpress/plugins/custom-post/custom-post-type-permalinks)
-
-## テンプレートファイル構造
-
-WordPressは、カスタム投稿タイプとカスタムタクソノミーのためのテンプレート命名規則を提供しています。基本的に、以下のテンプレート命名規則を使用しています。
-
-- Custom Post Type
-  - `archive-{slug}.php` : アーカイブページ
-  - `single-{slug}.php` : 詳細ページ
-- Custom Taxonomy
-  - `taxonomy-{taxonomy}.php` : タクソノミー選択時のアーカイブページ
-
-:::info
-
-もし、カスタム投稿タイプのアーカイブとカスタムタクソノミーのアーカイブに同じレイアウトを実装する必要がある場合は、レイアウト表示用のテンプレートを準備し、上記のテンプレートファイルからインポートしてください。
-
-例）`foo`投稿タイプと`bar`タクソノミーを準備し、これらのページに同じレイアウトを適用する場合
+ニュース以外にも記事の種類が必要なときは、カスタム投稿タイプを追加します。`settings/post-types/`に1ファイル1投稿タイプで定義すると、[TOBIUO](../plugins.mdx)が登録します。事例紹介（`settings/post-types/case.php`）がサンプルです。
 
 ```php
-// archive-foo.php and taxonomy-bar.php
+// settings/post-types/case.php
+return [
+    'post_type' => 'case',
+    'args' => [
+        'label'       => '事例紹介',
+        'public'      => true,
+        'has_archive' => true,
+        'rewrite'     => ['slug' => 'case', 'with_front' => false],
+        'supports'    => ['title', 'editor', 'thumbnail', 'excerpt', 'revisions'],
+        'show_in_rest' => true,
+    ],
+    'taxonomies' => [
+        'case_category' => [
+            'label'        => '事例カテゴリー',
+            'hierarchical' => true,
+            'rewrite'      => ['slug' => 'case/category', 'with_front' => false],
+            'seo'          => ['description' => '事例紹介のカテゴリー別の一覧です。'],
+        ],
+    ],
+    'permalink' => ['structure' => '/%postname%/'],
+    'seo' => ['title' => '事例紹介', 'description' => '事例紹介の一覧です。'],
+];
+```
+
+- `args`は[`register_post_type()`](https://developer.wordpress.org/reference/functions/register_post_type/)に渡されます。
+- `taxonomies`には、タクソノミー名ごとに[`register_taxonomy()`](https://developer.wordpress.org/reference/functions/register_taxonomy/)の引数を書きます。
+  - その中の`seo`は、そのタクソノミーの全カテゴリーに使われます。`register_taxonomy()`には渡されません。カテゴリー名がタイトルになるので、`title`は書きません。
+- `permalink`は記事のURLの形です。書かなければ、WordPress標準のURL（`/case/test-case-1/`）のままです。
+- `seo`には一覧のSEO設定を書きます。[SEO](./seo.mdx)を参照してください。
+- `rewrite`には必ず`'with_front' => false`を書きます。書かないと、URLの前に`/news/`が付きます。
+
+定義を追加・変更したら、**設定 → パーマリンク**を一度開いてリライトルールを作り直します。ルールが足りないあいだは、**ツール → Content Structure (TOBIUO)**に警告が表示されます。
+
+## パーマリンク
+
+```php
+// /case/test-case-1/
+'permalink' => ['structure' => '/%postname%/'],
+
+// /case/sample/test-case-1/（カテゴリーを含める）
+'permalink' => ['structure' => '/%case_category%/%postname%/'],
+
+// /case/2026/10/test-case-1/（日付を含め、/case/2026/10/ に日付の一覧も作る）
+'permalink' => ['structure' => '/%year%/%monthnum%/%postname%/', 'dateArchive' => true],
+```
+
+- `structure`には`%postname%`か`%post_id%`が必要です。ほかに日付のタグ、`%author%`、同じ投稿タイプのタクソノミー（`%case_category%`）が使えます。
+- `dateArchive`と`authorArchive`を有効にすると、`/case/2026/10/`と`/case/author/name/`の一覧ができます。リンクは`tobiuo_get_year_link()`、`tobiuo_get_month_link()`、`tobiuo_get_day_link()`、`tobiuo_get_author_link()`で取得します。
+- カテゴリーが違うURL（`/case/other/test-case-1/`）は、正しいURLへ301でリダイレクトされます。
+
+詳しくは[TOBIUOのドキュメント](https://github.com/lionheart-group/wp-template-oriented-plugins/tree/master/plugins/tobiuo-content-structure/docs)を参照してください。
+
+## カテゴリーのURL
+
+通常は、タクソノミーのスラッグの前に投稿タイプのスラッグを付けます。
+
+```php
+// /case/category/sample/
+'rewrite' => ['slug' => 'case/category', 'with_front' => false],
+
+// /case-category/sample/（投稿タイプのスラッグを含めない）
+'rewrite' => ['slug' => 'case-category', 'with_front' => false],
+```
+
+:::warning
+
+タクソノミーのスラッグの最後の部分（この例では`category`）と同じスラッグの記事やカテゴリーは作らないでください。URLが重なります。
+
+:::
+
+## テンプレート
+
+| ページ | テンプレート |
+|---|---|
+| 一覧 | `archive-{投稿タイプ}.php` |
+| 記事 | `single-{投稿タイプ}.php` |
+| タクソノミーの一覧 | `taxonomy-{タクソノミー}.php` |
+
+投稿タイプの一覧とタクソノミーの一覧が同じレイアウトなら、片方からもう片方を読み込みます。
+
+```php
+// taxonomy-case_category.php
 <?php
-get_template_file('templates/foo/archive');
+get_template_part('archive', 'case');
 ```
 
 ```php
-// templates/foo/archive.php
+// archive-case.php
 <?php
 get_header();
 
-while(have_posts()): the_post();
-  // ここには `foo`投稿タイプの一覧、もしくは、
-  // `bar`タクソノミーで絞り込まれた一覧が表示されます
+// 表示中のカテゴリー。投稿タイプの一覧では null
+$current_term = is_tax('case_category') ? get_queried_object() : null;
+
+while (have_posts()) : the_post();
+    // すべての事例、または $current_term の事例だけが表示される
 endwhile;
 ```
-
-:::
