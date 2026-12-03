@@ -4,32 +4,78 @@ sidebar_position: 2
 
 # テンプレート内のファイル構造
 
+## リポジトリ
+
 ```bash
-- Template/  # テンプレートのルートディレクトリ
-  ├ data/  # CSS/JSファイルなど、HTMLコーディングルールに従って配置
-  ├ include/
-  │   ├ acf.php  # Advanced Custom Fieldsプラグイン拡張
-  │   ├ admin.php  # 管理画面拡張
-  │   ├ cf7.php  # Contact Form 7プラグイン拡張
-  │   ├ functions.php  # テンプレートの追加メソッド
-  │   ├ init.php  # テンプレート初期化
-  │   ├ mw-wp-form.php  # MW WP Formプラグイン拡張
-  │   ├ pagenavi.php  # WP-PageNaviプラグイン拡張
-  │   ├ query.php  # pre_get_postsフック
-  │   ├ rewrite.php  # WordPressパーマリンク設定
-  │   ├ scf.php  # Smart Custom Fieldsプラグイン拡張
-  │   └ template.php  # WordPressテンプレート拡張
-  ├ templates/  # 再利用可能なテンプレートファイルを配置
-  ├ 404.php  # 404ページテンプレート
-  ├ archive.php  # 基本投稿タイプアーカイブページテンプレート
-  ├ config.php  # テンプレートの設定ファイル
-  ├ footer.php  # フッターテンプレート
-  ├ functions.php  # /include/ ディレクトリ内のファイルを読み込む
-  ├ header.php  # ヘッダーテンプレート
-  ├ home.php  # トップページテンプレート
-  ├ page-sample.php  # 静的ページのサンプルファイル
-  ├ page-sample__child.php  # 静的ページのサンプルファイル
-  ├ page.php  # 静的ページのサンプルファイル (管理画面を更新することで)
-  ├ single.php  # 基本投稿タイプ詳細ページテンプレート
-  └ style.css  # 更新の必要なし
+- wordpress-template/
+  ├ htdocs/  # WordPress（本体・プラグイン・テーマ）
+  ├ .husky/  # Gitフック（コミット時に画像をWebPに変換）
+  ├ .nvmrc / mise.toml  # Nodeのバージョン
+  ├ CLAUDE.md  # AIエージェント向けのルール
+  ├ README.md  # 設定ファイルの書き方
+  └ package.json  # SCSSのビルド、画像の変換、lint
 ```
+
+## テーマ
+
+このガイドのパスは、テーマ（`htdocs/wp-content/themes/Template/`）からの相対パスです。
+
+```bash
+- Template/
+  ├ data/  # アセット（SCSS・CSS・JavaScript・画像）。HTMLコーディングルールに従う
+  ├ form/  # フォームの部品（メール本文、エラーメッセージ）
+  ├ include/  # 仕組み。案件ごとには変えない
+  │   ├ acf.php  # カスタムフィールド用の関数（_get_field()など）
+  │   ├ admin.php  # 管理画面の調整（編集者にはメニューの一部を隠す）
+  │   ├ comments.php  # サイト全体でコメントを無効にする
+  │   ├ fields.php  # settings/fields/ を登録する
+  │   ├ forms.php  # settings/forms/ を登録する（TOFU）
+  │   ├ functions.php  # テンプレート用の関数（loadScript()など）
+  │   ├ init.php  # テーマの機能の有効化、画像サイズ
+  │   ├ pagenavi.php  # WP-PageNaviのクラス名
+  │   ├ pages.php  # settings/pages.php のページを作成する
+  │   ├ post-types.php  # settings/post-types/ を登録する（TOBIUO）
+  │   ├ query.php  # pre_get_postsフック
+  │   ├ search.php  # サイト内検索を無効にする
+  │   ├ seo.php  # settings/seo.php などをTONKATSUに渡す
+  │   ├ template.php  # 共通のCSS/JS、page-parent__child.php のテンプレート
+  │   └ webp.php  # WebP配信のルールを .htaccess に書き込む
+  ├ settings/  # 定義。案件ごとに編集する
+  │   ├ fields/  # カスタムフィールド（1ファイル1フィールドグループ）
+  │   ├ forms/  # フォーム（1ファイル1フォーム。共通の値は _common.php）
+  │   ├ post-types/  # 投稿タイプ・タクソノミー（1ファイル1投稿タイプ）
+  │   ├ pages.php  # 固定ページ
+  │   ├ redirects.php  # リダイレクト
+  │   └ seo.php  # サイト全体のSEO設定
+  ├ templates/  # 使い回すテンプレートの部品
+  ├ 404.php  # ページが見つからないとき
+  ├ archive.php  # ニュースの一覧
+  ├ archive-case.php  # 事例紹介の一覧（カスタム投稿タイプのサンプル）
+  ├ config.php  # アセットのURLに付けるバージョン番号
+  ├ footer.php / header.php
+  ├ functions.php  # include/ のファイルを読み込む
+  ├ home.php  # トップページ
+  ├ page.php  # 専用のテンプレートが無い固定ページ
+  ├ page-contact.php  # お問い合わせフォーム（入力・確認・完了）
+  ├ page-contact__confirm.php
+  ├ page-contact__result.php
+  ├ page-sample.php  # サンプルのページとその子ページ
+  ├ page-sample__child.php
+  ├ single.php  # ニュースの記事
+  ├ single-case.php  # 事例紹介の記事
+  ├ style.css  # テーマ情報だけ。編集不要
+  └ taxonomy-case_category.php  # 事例カテゴリーの一覧
+```
+
+`settings/`の中で名前が`_`で始まるファイル（例：`settings/forms/_common.php`）は、ディレクトリをまとめて読み込むときに読み飛ばされます。共通の値や部品に使います。
+
+## その他の機能
+
+次の機能は、設定しなくても動きます。
+
+| ファイル | 内容 |
+|---|---|
+| `include/webp.php` | `.webp`の画像を返すためのルールを`.htaccess`に書き込みます。書き込むのは管理画面を開いたときだけです |
+| `include/search.php` | サイト内検索（`?s=`）をトップページへ301でリダイレクトします |
+| `include/comments.php` | サイト全体でコメントを無効にします |
+| `include/admin.php` | 編集者には、固定ページ・ツール・設定などのメニューを表示しません |

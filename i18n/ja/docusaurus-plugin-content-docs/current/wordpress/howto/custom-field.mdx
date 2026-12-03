@@ -4,9 +4,42 @@ sidebar_position: 7
 
 # カスタムフィールド
 
-WordPressは、1つのWYSIWYGフィールドのみを用意していますが、多くのWordPressプロジェクトでは、WordPressを使用してウェブサイトを更新しやすくするために他の入力フィールドを準備する必要があります。そのため、カスタムフィールドを追加して、追加の入力フィールドを作成します。
+WordPressの入力欄は本文の1つだけです。編集者が入力する項目を増やすときは、[Secure Custom Fields](https://wordpress.org/plugins/secure-custom-fields/)（SCF。Advanced Custom Fieldsと互換）でカスタムフィールドを追加します。
 
-ほとんどの場合、カスタムフィールドの管理にはプラグインを使用していますので、以下のプラグインページを確認してください。
+フィールドグループは管理画面で作りません。`settings/fields/`に1ファイル1フィールドグループで定義します。各ファイルは[`acf_add_local_field_group()`](https://www.advancedcustomfields.com/resources/register-fields-via-php/)に渡す配列を返し、データベースには何も保存されません。
 
-- [Smart Custom Fields](/docs/wordpress/plugins/custom-field/smart-custom-fields)
-- [Advanced Custom Fields](/docs/wordpress/plugins/custom-field/advanced-custom-fields)
+```php
+// settings/fields/company.php
+return [
+    'key'    => 'group_company',
+    'title'  => '会社情報',
+    'fields' => [
+        [
+            'key'   => 'field_company_tel',
+            'label' => '電話番号',
+            'name'  => 'company_tel',
+            'type'  => 'text',
+        ],
+    ],
+    'location' => [
+        [['param' => 'post_type', 'operator' => '==', 'value' => 'page']],
+    ],
+];
+```
+
+- `key`はサイト全体で重複しないようにします。グループのキーは`group_`、フィールドのキーは`field_`で始めます。
+- `settings/fields/seo.php`（SEO設定の項目）と`settings/fields/case.php`（テキスト・セレクト・日付・URL・リピーター・ギャラリーの例）がサンプルです。
+- 本番環境（`WP_ENVIRONMENT_TYPE`が`production`）では、フィールドグループの管理画面が表示されません。
+
+## テンプレートでの使い方
+
+値は`_get_field()`で取得し、`_the_field()`で出力します。`get_field()`/`the_field()`と同じように使えて、プラグインが無効でもエラーにならず、何も返しません。
+
+```php
+<?php $tel = _get_field('company_tel'); ?>
+<?php if ($tel): ?>
+<p>TEL <?php echo esc_html($tel); ?></p>
+<?php endif; ?>
+```
+
+出力するときは必ずエスケープしてください。ほかの関数は[拡張関数](../functions.mdx#custom-fields)を参照してください。

@@ -1,29 +1,30 @@
 ---
-sidebar_position: 8
+sidebar_position: 12
 ---
 
-# Custom Block
+# Custom Blocks
 
-Sometimes we need to implement Custom layout into WYSIWYG part, and we can implement these requirements by using Custom Block function of WordPress.
+Sometimes editors need a custom layout inside the content. Custom blocks for the block editor cover this.
 
-Basically, we're using the following plugin to implement Custom Block, so please check plugin page.
+:::note
 
-- [Lazy Blocks](/docs/wordpress/plugins/custom-block/lazy-blocks)
+The template doesn't include a custom block plugin. When a project needs custom blocks, we use [Lazy Blocks](https://wordpress.org/plugins/lazy-blocks/).
 
-## Template structure
+:::
 
-If you use Lazy Blocks plugin, please match block slug and HTML classes, and SCSS files.
+## Naming
 
-- Block Template file
-  - blocks/lazyblock-`{slug}`/block.php
-- Block Template HTML classes
-  - .c-block-`{slug}`
-- Block Template scss file
-  - data/scss/object/component/\_block-`{slug}`.scss
+Match the block slug with the template file, the HTML class and the SCSS file.
+
+| | Name |
+|---|---|
+| Block template | `blocks/lazyblock-{slug}/block.php` |
+| HTML class | `.c-block-{slug}` |
+| SCSS file | `data/scss/object/component/_block-{slug}.scss` |
 
 ### Example
 
-If you prepare `foo` custom block by using LazyBlocks.
+A `foo` block:
 
 ```php
 // blocks/lazyblock-foo/block.php

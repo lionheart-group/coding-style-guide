@@ -1,29 +1,30 @@
 ---
-sidebar_position: 8
+sidebar_position: 12
 ---
 
 # カスタムブロック
 
-WYSIWYG部分にカスタムレイアウトを実装する必要がある場合がありますが、WordPressのカスタムブロック機能を使用して、これらの要件を実装できます。
+本文の中に独自のレイアウトが必要になることがあります。その場合は、ブロックエディター用のカスタムブロックを作ります。
 
-基本的には、以下のプラグインを使用してカスタムブロックを実装していますので、プラグインページを確認してください。
+:::note
 
-- [Lazy Blocks](/docs/wordpress/plugins/custom-block/lazy-blocks)
+テンプレートには、カスタムブロック用のプラグインは入っていません。カスタムブロックが必要な案件では、[Lazy Blocks](https://wordpress.org/plugins/lazy-blocks/)を使います。
 
-## テンプレート構造
+:::
 
-Lazy Blocksプラグインを使用する場合は、ブロックのスラッグとHTMLクラス、SCSSファイルを一致させてください。
+## 名前の付け方
 
-- ブロックテンプレートのPHPファイル
-  - blocks/lazyblock-`{slug}`/block.php
-- ブロックテンプレートのHTMLクラス
-  - .c-block-`{slug}`
-- ブロックテンプレートのSCSSファイル
-  - data/scss/object/component/\_block-`{slug}`.scss
+ブロックのスラッグと、テンプレートファイル、HTMLのクラス、SCSSファイルの名前をそろえます。
+
+| | 名前 |
+|---|---|
+| ブロックのテンプレート | `blocks/lazyblock-{slug}/block.php` |
+| HTMLのクラス | `.c-block-{slug}` |
+| SCSSファイル | `data/scss/object/component/_block-{slug}.scss` |
 
 ### 例
 
-LazyBlocksを使用して`foo`カスタムブロックを準備する場合。
+`foo`ブロックの場合：
 
 ```php
 // blocks/lazyblock-foo/block.php

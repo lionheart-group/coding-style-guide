@@ -4,14 +4,44 @@ sidebar_position: 1
 
 # WordPress コーディングガイドライン
 
-通常、WordPressまたは[Fegg Framework](/docs/fegg)を使用してWebサイトを開発しています。このドキュメントでは、WordPressコーディングルールについて説明します。
+Webサイトは、WordPressか[Fegg Framework](/docs/fegg)で制作しています。このガイドでは、WordPressで制作するときのルールを説明します。
 
-## ベーステンプレート
+## LH WordPress Template
 
-このテンプレートには、コーディングルールのためのカスタム関数がいくつか含まれています。
+WordPressのサイトは、すべてLH WordPress Templateから作り始めます。テーマ（`htdocs/wp-content/themes/Template/`）には、このガイドで説明する関数、サンプルのページ、プラグインの設定がそろっています。
 
 :::info
 
 [LH WordPress Template](https://github.com/lionheart-group/wordpress-template)
 
 :::
+
+各設定ファイルの書き方はテンプレートの`README.md`に、同じルールをClaude CodeなどのAIエージェント向けにまとめたものは`CLAUDE.md`にあります。
+
+## 設計の方針
+
+### サイトの構造はテーマのファイルに書く
+
+テスト環境と本番環境で内容がずれないように、**サイトの構造はすべてテーマのファイルに書きます**。ファイルをアップロードするだけで、どの環境も同じ状態になります。
+
+- データベースに入れるのは、本文や編集者が入力した値などの**コンテンツ**だけです。
+- どのページがあるか、カスタムフィールド、投稿タイプ、SEOの設定、リダイレクト、フォームといった**構造**は、ファイルに書きます。
+- 管理画面で設定してデータベースに保存する方法は避けます。プラグインを選ぶときも、この点に注意してください。
+
+| 内容 | 書く場所（テーマ内） | 説明のページ |
+|---|---|---|
+| 固定ページ | `settings/pages.php` | [固定ページの作成](./howto/page.mdx) |
+| 投稿タイプ・タクソノミー | `settings/post-types/*.php` | [カスタム投稿タイプ](./howto/custom-post.mdx) |
+| カスタムフィールド | `settings/fields/*.php` | [カスタムフィールド](./howto/custom-field.mdx) |
+| SEO | `settings/seo.php`など | [SEO](./howto/seo.mdx) |
+| リダイレクト | `settings/redirects.php` | [リダイレクト](./howto/redirect.mdx) |
+| フォーム | `settings/forms/*.php` | [お問い合わせフォーム](./howto/contact-form.mdx) |
+
+### 仕組みと定義を分ける
+
+- `include/`には仕組みを置きます。案件ごとには変えません。
+- `settings/`には定義を置きます。案件ごとに編集するのはこちらです。
+
+### 秘密の値は`wp-config.php`に書く
+
+APIキーなどの秘密の値は、テーマに書いてはいけません。`wp-config.php`に定数として定義します（例：`TOFU_RECAPTCHA_SITE_KEY`）。

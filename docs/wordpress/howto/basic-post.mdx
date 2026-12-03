@@ -1,31 +1,45 @@
 ---
-sidebar_position: 4
+sidebar_position: 5
 ---
 
-# Basic post type
+# News (Built-in Posts)
 
-When you use WordPress Basic Post type, please update `archive.php` and `single.php` template file.
-
-## How to change archive page url
-
-LH WordPress template is able to change basic post type archive url. When you need to change basic post type archive url, please check `config.php`.
-
-After changin the following function's value,
+WordPress's built-in posts are used for the news. They are set up in `settings/post-types/post.php`.
 
 ```php
-<?php
-
-/**
- * 投稿アーカイブのスラッグ
- * Slug of post archive URL
- */
-function get_post_slug() {
-    return 'news';
-}
+// settings/post-types/post.php
+return [
+    'post_type' => 'post',                          // Keep it as 'post'
+    'archive'   => 'news',                          // /news/ (with /news/page/2/ and /news/feed/)
+    'permalink' => ['structure' => '/%postname%/'], // /news/sample-post/
+    'seo'       => ['title' => 'ニュース'],
+];
 ```
 
-you need to display `settings` -> `permalinks` page of WordPress admin page. (When you show this page, WordPress apply permalink setting from template also)
+- `archive` is the slug of the archive. [TOBIUO](../plugins.mdx) creates the archive at `/news/`.
+- `permalink` is the post URL structure under the archive. To include the date, write `'/%year%/%monthnum%/%postname%/'` (`/news/2026/10/sample-post/`).
+- `seo` holds the archive's SEO settings (`title` / `description` / `noindex`). See [SEO](./seo.mdx).
 
-## How to change detail page url
+## Permalinks
 
-You can change basic post type detail page url by `settings` -> `permalinks` page of WordPress admin page.
+The post URL structure (`/news/%postname%/`, the archive followed by `permalink`) is written to **Settings → Permalinks** when an administrator opens the admin screens.
+
+- Don't change the structure on the **Settings → Permalinks** screen. A different structure is put back the next time the admin screens are opened, and the screen says so.
+- After changing `archive` or `permalink`, open **Settings → Permalinks** once to regenerate the rewrite rules.
+- **Tools → Content Structure (TOBIUO)** shows whether the stored structure matches the theme.
+
+## Templates
+
+| Page | URL | Template |
+|---|---|---|
+| Archive | `/news/` | `archive.php` |
+| Category / tag / date archive | `/news/category/info/`, `/news/2026/` | `archive.php` |
+| Post | `/news/sample-post/` | `single.php` |
+
+Link to the archive with `get_post_type_archive_link('post')`.
+
+:::warning
+
+The category, tag and date archives are placed under `/news/`. Keep `'with_front' => false` in the `rewrite` of other post types and taxonomies; otherwise `/news/` is put in front of their URLs too.
+
+:::

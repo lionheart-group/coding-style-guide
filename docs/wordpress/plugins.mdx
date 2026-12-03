@@ -1,0 +1,45 @@
+---
+sidebar_position: 4
+---
+
+# Plugins
+
+## In-house plugins
+
+TOFU, TONKATSU and TOBIUO are our own plugins, built on the same idea as the template: settings are registered from theme PHP, and nothing is configured on an admin screen.
+
+| Plugin | Purpose | Used in the theme by | Documentation |
+|---|---|---|---|
+| [TOFU](https://wordpress.org/plugins/template-oriented-form-utilities/) | Forms | `settings/forms/`, `page-contact*.php`, `form/` | [Docs](https://github.com/lionheart-group/wp-template-oriented-plugins/tree/master/plugins/template-oriented-form-utilities/docs) |
+| [TONKATSU](https://wordpress.org/plugins/tonkatsu-seo/) | SEO (meta, OGP, JSON-LD, sitemap, redirects) | `settings/seo.php`, `settings/redirects.php` | [Docs](https://github.com/lionheart-group/wp-template-oriented-plugins/tree/master/plugins/tonkatsu-seo/docs) |
+| [TOBIUO](https://wordpress.org/plugins/tobiuo-content-structure/) | Post types, taxonomies, permalinks and archives | `settings/post-types/` | [Docs](https://github.com/lionheart-group/wp-template-oriented-plugins/tree/master/plugins/tobiuo-content-structure/docs) |
+
+- Check the documentation for the settings, hooks and template functions instead of guessing.
+- Don't edit these plugins in a project. Fix them in [their repository](https://github.com/lionheart-group/wp-template-oriented-plugins) and update them in the project.
+- The theme keeps working when one of them is inactive. Check with `class_exists()` or `function_exists()` before calling them, as the template does.
+
+## Bundled plugins
+
+| Plugin | Purpose |
+|---|---|
+| [Secure Custom Fields](https://wordpress.org/plugins/secure-custom-fields/) | Custom fields, registered from `settings/fields/` |
+| [All-In-One Security](https://wordpress.org/plugins/all-in-one-wp-security-and-firewall/) | Security |
+| [EWWW Image Optimizer](https://wordpress.org/plugins/ewww-image-optimizer/) / [Imsanity](https://wordpress.org/plugins/imsanity/) | Compressing and resizing uploaded images |
+| [Post Types Order](https://wordpress.org/plugins/post-types-order/) / [Category Order and Taxonomy Terms Order](https://wordpress.org/plugins/taxonomy-terms-order/) | Ordering posts and terms by drag and drop |
+| [WP-PageNavi](https://wordpress.org/plugins/wp-pagenavi/) | Pagination |
+| [Duplicate Page](https://wordpress.org/plugins/duplicate-page/) | Copying posts and pages |
+| [Duplicator](https://wordpress.org/plugins/duplicator/) | Moving and backing up the site |
+| [WP Multibyte Patch](https://wordpress.org/plugins/wp-multibyte-patch/) | Japanese text handling |
+
+## Plugins we no longer use
+
+| Plugin | Use instead |
+|---|---|
+| MW WP Form, Contact Form 7 | TOFU |
+| Rank Math SEO | TONKATSU |
+| Custom Post Type UI, Custom Post Type Permalinks | TOBIUO |
+| Smart Custom Fields, field groups made on the Advanced Custom Fields admin screens | Secure Custom Fields with `settings/fields/` |
+
+## Choosing a new plugin
+
+Before adding a plugin, check whether its settings can be written in code. A plugin whose settings live only in the database makes the environments drift apart. When a plugin reads a setting from the database but also accepts it from code, set it in code.

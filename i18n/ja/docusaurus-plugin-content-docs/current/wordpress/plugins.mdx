@@ -1,0 +1,45 @@
+---
+sidebar_position: 4
+---
+
+# プラグイン
+
+## 自社製のプラグイン
+
+TOFU、TONKATSU、TOBIUOは自社製のプラグインです。テンプレートと同じ考え方で作られていて、設定はテーマのPHPから登録し、管理画面では設定しません。
+
+| プラグイン | 用途 | テーマで使っている場所 | ドキュメント |
+|---|---|---|---|
+| [TOFU](https://wordpress.org/plugins/template-oriented-form-utilities/) | フォーム | `settings/forms/`、`page-contact*.php`、`form/` | [Docs](https://github.com/lionheart-group/wp-template-oriented-plugins/tree/master/plugins/template-oriented-form-utilities/docs) |
+| [TONKATSU](https://wordpress.org/plugins/tonkatsu-seo/) | SEO（メタ情報、OGP、JSON-LD、サイトマップ、リダイレクト） | `settings/seo.php`、`settings/redirects.php` | [Docs](https://github.com/lionheart-group/wp-template-oriented-plugins/tree/master/plugins/tonkatsu-seo/docs) |
+| [TOBIUO](https://wordpress.org/plugins/tobiuo-content-structure/) | 投稿タイプ、タクソノミー、パーマリンク、一覧 | `settings/post-types/` | [Docs](https://github.com/lionheart-group/wp-template-oriented-plugins/tree/master/plugins/tobiuo-content-structure/docs) |
+
+- 設定の書き方、フック、テンプレート用の関数は、推測せずにドキュメントで確認してください。
+- 案件のリポジトリでこれらのプラグインを編集しないでください。[プラグインのリポジトリ](https://github.com/lionheart-group/wp-template-oriented-plugins)で修正し、案件側ではプラグインを更新します。
+- これらのプラグインが無効でも、テーマは動くようにしています。テンプレートと同じように、呼び出す前に`class_exists()`や`function_exists()`で確認してください。
+
+## 同梱しているプラグイン
+
+| プラグイン | 用途 |
+|---|---|
+| [Secure Custom Fields](https://wordpress.org/plugins/secure-custom-fields/) | カスタムフィールド。`settings/fields/`から登録する |
+| [All-In-One Security](https://wordpress.org/plugins/all-in-one-wp-security-and-firewall/) | セキュリティ |
+| [EWWW Image Optimizer](https://wordpress.org/plugins/ewww-image-optimizer/) / [Imsanity](https://wordpress.org/plugins/imsanity/) | アップロード画像の圧縮とリサイズ |
+| [Post Types Order](https://wordpress.org/plugins/post-types-order/) / [Category Order and Taxonomy Terms Order](https://wordpress.org/plugins/taxonomy-terms-order/) | 記事やカテゴリーの並べ替え（ドラッグ&ドロップ） |
+| [WP-PageNavi](https://wordpress.org/plugins/wp-pagenavi/) | ページ送り |
+| [Duplicate Page](https://wordpress.org/plugins/duplicate-page/) | 記事やページの複製 |
+| [Duplicator](https://wordpress.org/plugins/duplicator/) | サイトの移行とバックアップ |
+| [WP Multibyte Patch](https://wordpress.org/plugins/wp-multibyte-patch/) | 日本語の処理 |
+
+## 使わなくなったプラグイン
+
+| プラグイン | 代わりに使うもの |
+|---|---|
+| MW WP Form、Contact Form 7 | TOFU |
+| Rank Math SEO | TONKATSU |
+| Custom Post Type UI、Custom Post Type Permalinks | TOBIUO |
+| Smart Custom Fields、Advanced Custom Fieldsの管理画面で作るフィールドグループ | Secure Custom Fieldsと`settings/fields/` |
+
+## 新しいプラグインを選ぶとき
+
+プラグインを追加する前に、その設定をコードで書けるか確認してください。設定がデータベースにしか保存できないプラグインを使うと、環境ごとに内容がずれていきます。データベースの設定を読むプラグインでも、コードから設定を渡せる場合は、コードで設定します。

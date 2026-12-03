@@ -2,63 +2,133 @@
 sidebar_position: 5
 ---
 
-# Additional functions
+# Additional Functions
 
-## is_new
+Functions the template adds, in `include/functions.php` and `include/acf.php`.
 
-```php
-is_new(number|WP_Post $post = null, number $gap = 2): boolean
-```
+## Assets {#assets}
 
-Checking the specified post is published within `$gap` days. If `$post` is null, the specified post is assigned current post in the loop.
-
-## get_page_slug
+### loadScript
 
 ```php
-get_page_slug(number|WP_Post $page_id = null): string
+loadScript(string $name, string $path, array $dependencies = [], ?string $version = null, array|bool $args = []): void
 ```
 
-Returning the specified post slug and parent post slug separated by hyphen `-`. e.g. if the page has `child` slug, and it has the parent page that has `parent` slug, this function returns `parent-child`.
+A wrapper of [`wp_enqueue_script()`](https://developer.wordpress.org/reference/functions/wp_enqueue_script/). A relative `$path` is resolved from the theme directory. When `$version` is empty, the version from `config.php` is used.
 
-## remove_line_break
+`$args` is the `$args` of `wp_enqueue_script()` (e.g. `['strategy' => 'defer']`); `true` / `false` is treated as the in-footer flag. Call it before `get_header()`. See [Loading assets](./howto/loading-assets.mdx).
+
+### loadStyle
+
+```php
+loadStyle(string $name, string $path, array $dependencies = [], ?string $version = null): void
+```
+
+A wrapper of [`wp_enqueue_style()`](https://developer.wordpress.org/reference/functions/wp_enqueue_style/). `$path` and `$version` work the same way as in `loadScript()`.
+
+### get_asset_url
+
+```php
+get_asset_url(string $path, ?string $version = null): string
+```
+
+Returns the escaped URL of a file in the theme with `?v={version}` added. When `$version` is empty, the version from `config.php` is used.
+
+### the_asset_url
+
+```php
+the_asset_url(string $path, ?string $version = null): void
+```
+
+Prints the result of `get_asset_url()`.
+
+### get_file_version
+
+```php
+get_file_version(): string
+```
+
+Returns the version number added to the asset URLs. Defined in `config.php`; raise it when you release changes to the assets.
+
+## Custom fields {#custom-fields}
+
+These work the same way when the custom field plugin is inactive: they return nothing instead of failing.
+
+### _get_field / _the_field
+
+```php
+_get_field(string $selector, mixed $post_id = false, bool $format_value = true): mixed
+_the_field(string $selector, mixed $post_id = false, bool $format_value = true): void
+```
+
+Safe versions of `get_field()` and `the_field()`.
+
+### the_simple_field
+
+```php
+the_simple_field(string $key, mixed $post = null, string $default = ''): void
+```
+
+Prints a field's value escaped, with line breaks converted to `<br>`. Prints `$default` when the value is empty.
+
+### YouTube
+
+```php
+get_youtube_url(string $key, mixed $post = null): ?string
+get_youtube_id(string $key, mixed $post = null): ?string
+get_youtube_loop(string $key, mixed $post = null): ?string
+```
+
+Read an oEmbed field holding a YouTube video and return its embed URL, its video ID, or its embed URL with the loop parameters added. `the_youtube_url()` and `the_youtube_loop()` print the result.
+
+## Others {#others}
+
+### get_page_slug
+
+```php
+get_page_slug(int|WP_Post|null $page_id = null): string
+```
+
+Returns the page's slug joined with its parents' slugs by `-`. For `/company/access/` it returns `company-access`, and on the front page `index`. Use it to name the [Project](/docs/html/methodologies/object/project) class of the page.
+
+### is_new
+
+```php
+is_new(int|WP_Post|null $post = null, int $gap = 2): bool
+```
+
+Returns whether the post was published within `$gap` days. Without `$post`, the current post in the loop is checked.
+
+### is_mobile
+
+```php
+is_mobile(): bool
+```
+
+Returns whether the user agent is a smartphone (iPad is not included). Use media queries for layout; use this only when the output itself must differ.
+
+### remove_line_break
 
 ```php
 remove_line_break(string $text): string
 ```
 
-Removing line breaks and spacing each rows.
+Removes the line breaks, and the spaces at the start and end of each line.
 
-## loadScript
-
-```php
-loadScript(string $name, string $path, string[] $dependencies = [], string $version = null, boolean $isFoot = false): void
-```
-
-This function is wrapper of [wp_enqueue_script](https://developer.wordpress.org/reference/functions/wp_enqueue_script/) that is WordPress standard function. `loadScript` will be prefixed template path to `$path` if it's not absolute path, and appended `$version` to `$path`.
-If `$version` is empty, it's assigned from the value specified on `config.php`.
-
-## loadStyle
+### get_setting_files
 
 ```php
-loadStyle(string $name, string $path, string[] $dependencies = [], string $version = null): void
+get_setting_files(string $dir): string[]
 ```
 
-This function is wrapper of [wp_enqueue_style](https://developer.wordpress.org/reference/functions/wp_enqueue_style/) that is WordPress standard function. `loadStyle` will be prefixed template path to `$path` if it's not absolute path, and appended `$version` to `$path`.
-If `$version` is empty, it's assigned from the value specified on `config.php`.
+Returns the PHP files in `settings/{$dir}/`, skipping those whose names start with `_`. Used to load a directory of definitions in `include/`.
 
-## get_asset_url
+## Shortcode {#shortcode}
 
-```php
-get_asset_url(string $path, string $version = null): string
+### include_template
+
+```
+[include_template slug="templates/contact-banner"]
 ```
 
-Returns url that is prefixed template path and appended `$version` to `$path`.
-If `$version` is empty, it's assigned from the value specified on `config.php`.
-
-## the_asset_url
-
-```php
-the_asset_url(string $path, string $version = null): string
-```
-
-Displaying the result of `get_asset_url`.
+Shows a template part inside the content, using `get_template_part()`. See [Components](./howto/component.mdx).
