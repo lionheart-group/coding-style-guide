@@ -14,22 +14,43 @@ You must use `.p-` prefix for Project.
 
 ## File naming rules
 
-Project is created for each page, so you must prepare the files naming related with URL. You should name **replaced "Slash(/)" to "Hyphen(-)" of URL** except for top page.
+Project is created for each page, so name the files after the URL.
 
-About top page file name is "\_index.scss".
+- **Files**: the slashes (/) of the URL become folders. A page with child pages uses `_index.scss` in its folder, and a page without child pages sits directly under `object/project/`.
+- **Classes**: the slashes (/) of the URL are **replaced with hyphens (-)**.
+
+The top page is "\_index.scss".
 
 - http://example.com/
-  - \_index.scss
+  - object/project/\_index.scss
   - `.p-index`
-- http://example.com/about/
-  - \_about.scss
+- http://example.com/about/ (no child pages)
+  - object/project/\_about.scss
   - `.p-about`
-- http://example.com/product/
-  - \_product.scss
+- http://example.com/product/ (has child pages)
+  - object/project/product/\_index.scss
   - `.p-product`
 - http://example.com/product/foo/
-  - \_product-foo.scss
+  - object/project/product/\_foo.scss
   - `.p-product-foo`
+
+Posts that share one template, such as news posts (http://example.com/news/xxx/), use `_detail.scss` in the folder of their archive.
+
+- http://example.com/news/
+  - object/project/news/\_index.scss
+  - `.p-news`
+- http://example.com/news/xxx/
+  - object/project/news/\_detail.scss
+  - `.p-news-detail`
+
+Add each new file to `style.scss`.
+
+```scss
+@import "object/project/index";
+@import "object/project/about";
+@import "object/project/product/index";
+@import "object/project/product/foo";
+```
 
 ## Example
 

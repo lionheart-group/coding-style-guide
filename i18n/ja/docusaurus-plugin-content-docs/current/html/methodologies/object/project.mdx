@@ -14,22 +14,43 @@ sidebar_position: 2
 
 ## ファイル命名規則
 
-ページごとに生成されるため、ProjectのファイルはURLに連動した名前で用意し、トップページ以外は原則**「スラッシュ（/）」を「ハイフン（-）」に置き換えた名前**を指定します。
+Projectはページごとに作るので、ファイルはURLに合わせた名前にします。
+
+- **ファイル**：URLの「スラッシュ（/）」をフォルダにします。子ページがあるページはそのフォルダの`_index.scss`に、子ページが無いページは`object/project/`の直下に置きます。
+- **クラス名**：URLの**「スラッシュ（/）」を「ハイフン（-）」に置き換えた名前**にします。
 
 トップページは「\_index.scss」とします。
 
 - http://example.com/
-  - \_index.scss
+  - object/project/\_index.scss
   - `.p-index`
-- http://example.com/about/
-  - \_about.scss
+- http://example.com/about/（子ページなし）
+  - object/project/\_about.scss
   - `.p-about`
-- http://example.com/product/
-  - \_product.scss
+- http://example.com/product/（子ページあり）
+  - object/project/product/\_index.scss
   - `.p-product`
 - http://example.com/product/foo/
-  - \_product-foo.scss
+  - object/project/product/\_foo.scss
   - `.p-product-foo`
+
+ニュースの記事（http://example.com/news/xxx/）のように1つのテンプレートで表示する記事は、一覧のフォルダの`_detail.scss`にします。
+
+- http://example.com/news/
+  - object/project/news/\_index.scss
+  - `.p-news`
+- http://example.com/news/xxx/
+  - object/project/news/\_detail.scss
+  - `.p-news-detail`
+
+追加したファイルは`style.scss`に読み込みます。
+
+```scss
+@import "object/project/index";
+@import "object/project/about";
+@import "object/project/product/index";
+@import "object/project/product/foo";
+```
 
 ## 例
 
