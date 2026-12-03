@@ -1,14 +1,101 @@
 ---
-sidebar_position: 9
+sidebar_position: 10
 ---
 
 # お問い合わせフォーム
 
-WordPressでお問い合わせフォームを実装する必要がある場合、主に以下の2つのプラグインのいずれかを使用しています。詳細情報はそれぞれのプラグインページを確認してください。
+フォームは[TOFU](../plugins.mdx)で作ります。フォームの内容は設定ファイルに書き、入力・確認・完了の画面は通常の固定ページのテンプレートとして作るので、HTMLはほかのページと同じように書けます。お問い合わせフォーム（`/contact/`）がサンプルです。
 
-- [MW WP Form](/docs/wordpress/plugins/contact-form/mw-wp-form) : 基本的には、このお問い合わせフォームプラグインを使用してください
-- [Contact Form 7](/docs/wordpress/plugins/contact-form/contact-form-7)
+フォームは4つの手順で追加します。以下は、採用応募のフォームを`/recruit/entry/`に追加する例です。
 
-## 開発中
+## 1. ページを追加する
 
-- [Template Oriented Form Utilities](https://github.com/lionheart-group/template-oriented-form-utilities) : これは、WordPressテンプレートでお問い合わせフォームを作成するためのライブラリです。まだ実装されていませんが、将来的に実装される予定です。
+入力・確認・完了のページを`settings/pages.php`に追加します。確認と完了のページは、検索エンジンに表示しないようにします。
+
+```php
+// settings/pages.php
+'recruit/entry' => ['title' => '採用応募'],
+'recruit/entry/confirm' => ['title' => '入力内容の確認', 'seo' => ['noindex' => true]],
+'recruit/entry/result' => ['title' => '送信完了', 'seo' => ['noindex' => true]],
+```
+
+## 2. フォームを定義する
+
+`settings/forms/`に1フォーム1ファイルで追加し、`FormConfig`を返します。全フォームで共通の値（送信元、管理者のアドレス、件名の接頭辞）は`settings/forms/_common.php`にあり、`$common`として使えます。
+
+```php
+// settings/forms/recruit.php
+return new FormConfig(
+    key: 'recruit',
+    name: '採用応募',
+    template: new TemplateConfig(
+        inputPath: '/recruit/entry/',
+        confirmPath: '/recruit/entry/confirm/',
+        resultPath: '/recruit/entry/result/',
+    ),
+    mail: new MailConfig(
+        fromEmail: $common['fromEmail'],
+        fromName: $common['fromName'],
+        recipients: new MailRecipientsCollection([
+            new MailRecipientsConfig(
+                recipientEmail: $common['adminEmail'],
+                subject: $common['subjectPrefix'] . '採用応募がありました',
+                mailBodyPath: 'form/recruit/admin-body',
+            ),
+        ]),
+    ),
+    validation: new ValidationConfig(
+        allows: ['name', 'email'],
+        rules: ['name' => 'required', 'email' => 'required|email'],
+    ),
+    recaptchaEnabled: defined('TOFU_RECAPTCHA_SITE_KEY'),
+    confirmStep: true,
+);
+```
+
+- 受け付けるのは`allows`に書いた項目だけです。
+- 送信先は最初から本番のアドレスを書きます。ローカルとテスト環境のメールはMailpitが受け取って実際には送信されず、件名には「【TEST】」が付きます。
+- reCAPTCHAのキーはテーマではなく`wp-config.php`に書きます。
+
+## 3. テンプレートを作る
+
+`page-contact.php`、`page-contact__confirm.php`、`page-contact__result.php`をコピーし、新しいページに合わせた名前（`page-recruit__entry.php`など）にして、`$form_key`を書き換えます。
+
+```php
+// page-recruit__entry.php
+<?php
+use TofuPlugin\Helpers\Form;
+
+// TOFU が無効な場合は通常の固定ページとして表示する
+if (!class_exists(Form::class)) {
+    require get_theme_file_path('page.php');
+    return;
+}
+
+$form_key = 'recruit';
+$form_action = 'input';
+
+// reCAPTCHA などのスクリプトを get_header() より前に読み込む
+Form::embedScript($form_key);
+
+get_header();
+?>
+<?php echo Form::formOpen($form_key, $form_action, ['class' => 'c-form']); ?>
+    <input type="text" name="name" value="<?php echo Form::value($form_key, 'name'); ?>" required>
+    <?php get_template_part('form/error', null, ['key' => $form_key, 'field' => 'name']); ?>
+
+    <button type="submit" class="c-button">確認画面へ</button>
+<?php echo Form::formClose($form_key, $form_action); ?>
+<?php get_footer(); ?>
+```
+
+- 確認ページでは`Form::verifySession()`、完了ページでは`Form::verifySubmit()`で確認し、手順を飛ばしてアクセスした人を入力ページに戻します。
+- `form/error.php`は、項目ごとのエラーメッセージを出力します。
+
+## 4. メール本文を書く
+
+メール本文は`form/{フォームのキー}/`に置きます。`form/contact/admin-body.php`と`form/contact/auto-reply-body.php`を参考にしてください。メールはプレーンテキストなので、値は`Form::value($form_key, 'name', true)`（エスケープしない）で出力します。
+
+## 動作確認
+
+ローカルのサイトで入力 → 確認 → 完了まで進め、Mailpitでメールを確認します。バリデーションのルールやほかの設定は、[TOFUのドキュメント](https://github.com/lionheart-group/wp-template-oriented-plugins/tree/master/plugins/template-oriented-form-utilities/docs)を参照してください。

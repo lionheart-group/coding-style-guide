@@ -1,0 +1,31 @@
+---
+sidebar_position: 9
+---
+
+# リダイレクト
+
+リダイレクトは`settings/redirects.php`に、1件1配列で書きます。[TONKATSU](../plugins.mdx)が処理し、データベースには何も保存されません。リダイレクト用のプラグインや`.htaccess`には書かないでください。
+
+```php
+// settings/redirects.php
+return [
+    ['from' => '/old-page/', 'to' => '/new-page/'],                          // 完全一致、301
+    ['from' => '/old-dir/', 'to' => '/new-dir/', 'type' => 'prefix'],        // /old-dir/a/ → /new-dir/a/
+    ['from' => '^blog/(\d+)$', 'to' => '/news/$1/', 'type' => 'regex'],      // 正規表現
+    ['from' => '/campaign/', 'to' => 'https://example.com/', 'status' => 302],
+    ['from' => '/closed/', 'status' => 410],                                 // 削除済み。404のテンプレートで表示する
+];
+```
+
+- `status`は301（既定）、302、307、308、410のどれかです。
+- 完全一致 → 前方一致（長いものから）→ 正規表現（書いた順）の順に照合します。クエリ文字列は引き継がれます。
+- 正規表現は、パスの先頭と末尾のスラッシュを除いた文字列と照合します。既存のページまで一致しないか確認してください。たとえば`^news/(\d+)$`は、スラッグが数字の記事にも一致します。
+- Rank MathなどほかのSEOプラグインが有効なあいだは、リダイレクトは動きません。
+
+## リダイレクトの確認
+
+**ツール → SEO (TONKATSU)**の**Redirects**に一覧が表示されます。`settings/pages.php`のページを隠してしまうリダイレクトや、リダイレクトが連続している場合は警告が出ます。
+
+リダイレクトの実行を記録するには、`settings/seo.php`で`logRedirects: true`を設定します（既定は無効）。同じ画面に実行回数と履歴が表示されます。1件ごとの履歴は`redirectLogDays`日（既定は90日）保存されます。IPアドレスやユーザーエージェントは保存しません。
+
+詳しくは[RedirectConfigのドキュメント](https://github.com/lionheart-group/wp-template-oriented-plugins/blob/master/plugins/tonkatsu-seo/docs/settings/redirectconfig.md)を参照してください。

@@ -1,17 +1,41 @@
 ---
-sidebar_position: 2
+sidebar_position: 3
 ---
 
-# Component
+# Components
 
-If there is the same contents element, you can create component template file `templates/c-{component name}.php`.
+Put a part used on several pages in `templates/` and load it with [`get_template_part()`](https://developer.wordpress.org/reference/functions/get_template_part/).
 
-When you create component template file, please put the same file name with the component class name.
+Name the file after the component class, without the `c-` prefix.
+
+```
+templates/contact-banner.php
+ -> .c-contact-banner
+ -> data/scss/object/component/_contact-banner.scss
+```
 
 ```php
-// templates/c-component.php
-<?php
-<div class="c-component">
-    // Something
-</div>
+// templates/contact-banner.php
+<section class="c-contact-banner">
+    <!-- ... -->
+</section>
+```
+
+```php
+// page-company.php
+<?php get_template_part('templates/contact-banner'); ?>
+```
+
+Values can be passed with the third argument and read from `$args` in the part.
+
+```php
+<?php get_template_part('templates/contact-banner', null, ['title' => 'お問い合わせ']); ?>
+```
+
+## In the content
+
+To show a part inside the content entered on the admin screens, use the `[include_template]` shortcode. `slug` and `name` are passed to `get_template_part()`.
+
+```
+[include_template slug="templates/contact-banner"]
 ```

@@ -1,31 +1,45 @@
 ---
-sidebar_position: 4
+sidebar_position: 5
 ---
 
-# 基本投稿タイプの利用
+# ニュース（標準の投稿）
 
-WordPressの基本投稿タイプを使用する場合は、`archive.php`と`single.php`のテンプレートファイルを更新してください。
-
-## アーカイブページのURLを変更する方法
-
-LH WordPressテンプレートは、基本投稿タイプのアーカイブURLを変更することができます。基本投稿タイプのアーカイブURLを変更する必要がある場合は、`config.php`を確認してください。
-
-次の関数の値を変更した後、
+ニュースには、WordPress標準の投稿を使います。設定は`settings/post-types/post.php`に書きます。
 
 ```php
-<?php
-
-/**
- * 投稿アーカイブのスラッグ
- * Slug of post archive URL
- */
-function get_post_slug() {
-    return 'news';
-}
+// settings/post-types/post.php
+return [
+    'post_type' => 'post',                          // 'post' のまま変えない
+    'archive'   => 'news',                          // /news/（/news/page/2/ と /news/feed/ も）
+    'permalink' => ['structure' => '/%postname%/'], // /news/sample-post/
+    'seo'       => ['title' => 'ニュース'],
+];
 ```
 
-`設定` -> `パーマリンク`ページを表示する必要があります。（このページを表示すると、WordPressはパーマリンク設定を更新します）
+- `archive`は一覧のスラッグです。[TOBIUO](../plugins.mdx)が`/news/`に一覧を作ります。
+- `permalink`は、一覧の下に付く記事のURLの形です。日付を含めるなら`'/%year%/%monthnum%/%postname%/'`と書きます（`/news/2026/10/sample-post/`）。
+- `seo`には、一覧のSEO設定（`title`/`description`/`noindex`）を書きます。[SEO](./seo.mdx)を参照してください。
 
-## 詳細ページのURLを変更する方法
+## パーマリンク
 
-基本投稿タイプの詳細ページのURLは、WordPressの管理画面の`設定` -> `パーマリンク`ページから変更できます。
+記事のURLの形（`archive`のあとに`permalink`を付けた`/news/%postname%/`）は、管理者が管理画面を開いたときに**設定 → パーマリンク**に書き込まれます。
+
+- **設定 → パーマリンク**の画面では、URLの形を変更しないでください。違う形で保存しても次に管理画面を開いたときに元に戻り、画面にもそう表示されます。
+- `archive`や`permalink`を変更したら、**設定 → パーマリンク**を一度開いてリライトルールを作り直します。
+- **ツール → Content Structure (TOBIUO)**で、保存されているURLの形がテーマと一致しているかを確認できます。
+
+## テンプレート
+
+| ページ | URL | テンプレート |
+|---|---|---|
+| 一覧 | `/news/` | `archive.php` |
+| カテゴリー・タグ・日付の一覧 | `/news/category/info/`、`/news/2026/` | `archive.php` |
+| 記事 | `/news/sample-post/` | `single.php` |
+
+一覧へのリンクは`get_post_type_archive_link('post')`で取得します。
+
+:::warning
+
+カテゴリー・タグ・日付の一覧は`/news/`の下に作られます。ほかの投稿タイプやタクソノミーの`rewrite`には、必ず`'with_front' => false`を書いてください。書かないと、それらのURLの前にも`/news/`が付きます。
+
+:::

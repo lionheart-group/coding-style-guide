@@ -1,45 +1,66 @@
 ---
-sidebar_position: 3
+sidebar_position: 4
 ---
 
 # アセットファイルの読み込み
 
-LH WordPressテンプレートは、テーマ内でCSS、JavaScript、画像ファイルなどのアセットを読み込む関数を用意しています。
-
-## CSS
-
-[`loadStyle`関数](../functions#loadstyle)は、テーマ内でCSSファイルを読み込むために使用されます。この関数は、`getHeader`関数の前に呼び出す必要があります。
+テンプレートには、テーマ内のCSS、JavaScript、画像を読み込むための関数があります。どの関数もURLに`config.php`のバージョン番号（`?ver=`または`?v=`）を付けるので、アセットの変更を公開するときは番号を上げてください。
 
 ```php
-<?php
-// style.css を読み込む
-loadStyle('style', 'data/css/style.css');
-
-getHeader();
+// config.php
+function get_file_version() {
+    return '1.0.0';
+}
 ```
 
-## JavaScript
+## 共通のCSS/JavaScript
 
-[`loadScript`関数](../functions#loadscript)は、テーマ内でJavaScriptファイルを読み込むために使用されます。この関数は、`getHeader`関数の前に呼び出す必要があります。
+`data/css/style.css`と`data/js/script.js`は、`include/template.php`で全ページに読み込んでいます。全ページで使うファイルを追加するときも、ここに書きます。
+
+```php
+// include/template.php
+add_action('wp_enqueue_scripts', function () {
+    loadStyle('common-style', 'data/css/style.css');
+    loadScript('common-script', 'data/js/script.js', array('jquery'), null, array('strategy' => 'defer'));
+});
+```
+
+## 1つのページだけで使うCSS
+
+ページのテンプレートで、`get_header()`より前に[`loadStyle()`](../functions.mdx#loadstyle)を呼びます。
 
 ```php
 <?php
-// jQueryが読み込まれた後にscript.jsを読み込む
-loadScript('script', 'data/js/script.js', array('jquery'));
+loadStyle('company', 'data/css/company.css');
 
-getHeader();
+get_header();
+```
+
+## 1つのページだけで使うJavaScript
+
+ページのテンプレートで、`get_header()`より前に[`loadScript()`](../functions.mdx#loadscript)を呼びます。第5引数は[`wp_enqueue_script()`](https://developer.wordpress.org/reference/functions/wp_enqueue_script/)の`$args`です。
+
+```php
+<?php
+// jQueryのあとに、deferでslider.jsを読み込む
+loadScript('slider', 'data/js/slider.js', array('jquery'), null, array('strategy' => 'defer'));
+
+get_header();
 ```
 
 ## 画像
 
-[`get_asset_url`関数](../functions#get_asset_url)または[`the_asset_url`関数](../functions#the_asset_url)は、テーマ内のアセットファイルのURLを取得するために使用されます。
+テーマ内の画像のURLは、[`get_asset_url()`](../functions.mdx#get_asset_url)で取得するか、[`the_asset_url()`](../functions.mdx#the_asset_url)で出力します。
 
 ```php
-<?php
-// get the URL of the image file
-$image_url = get_asset_url('data/images/image.jpg');
-?>
+<img src="<?php the_asset_url('data/img/company/photo.jpg'); ?>" alt="">
+```
 
-<!-- display the URL of the image file -->
-<img src="<?php the_asset_url('data/images/image.jpg'); ?>" alt="">
+パスは`.jpg`/`.png`のまま書きます。コミット時に作られるWebPの画像は、対応しているブラウザに自動で返されます。
+
+管理画面で入力した本文の中では、`"data/img/...`がテーマのURLに、`%home%`がサイトのURLに置き換わります。
+
+```html
+<img src="data/img/company/photo.jpg" alt="">
+<a href="%home%company/">会社案内</a>
 ```

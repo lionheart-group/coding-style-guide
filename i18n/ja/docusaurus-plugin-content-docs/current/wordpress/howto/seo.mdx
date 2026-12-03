@@ -1,0 +1,48 @@
+---
+sidebar_position: 8
+---
+
+# SEO
+
+タイトル、メタディスクリプション、OGP、JSON-LD、サイトマップは[TONKATSU](../plugins.mdx)が出力します。Rank MathなどほかのSEOプラグインは入れないでください。
+
+## サイト全体の設定
+
+サイト全体の設定は`settings/seo.php`に書きます。このファイルは`SiteConfig`を返します。
+
+```php
+// settings/seo.php
+return new SiteConfig(
+    separator: '|',
+    includeParentTitles: true,          // 子ページのタイトルに親ページのタイトルを含める
+    defaultDescription: 'サイトの説明文',
+    defaultOgImage: get_theme_file_uri('data/img/ogp.png'),
+    sitemap: new SitemapConfig(excludeProviders: ['users']),
+);
+```
+
+## ページごと・記事ごとの設定
+
+| 設定 | 書く場所 | 対象 |
+|---|---|---|
+| 記事ごと | 編集画面の**SEO 設定**の項目 | そのページ・記事 |
+| ページごと | `settings/pages.php`の`seo` | そのページ |
+| 一覧ごと | `settings/post-types/*.php`の`seo` | 一覧、またはタクソノミーの全カテゴリー |
+| サイト全体 | `settings/seo.php` | すべてのページ |
+
+表の上にある設定ほど優先されます。編集者は、各ページ・記事の編集画面でタイトル、ディスクリプション、OGP画像、noindexを上書きできます（`settings/fields/seo.php`）。
+
+```php
+// settings/pages.php
+'contact/result' => [
+    'title' => '送信完了',
+    'seo'   => ['noindex' => true],
+],
+```
+
+## 設定の確認
+
+- **ツール → SEO (TONKATSU)**で実際に使われている設定を確認できます。固定ページの一覧にもSEOの列があります。
+- **設定 → 表示設定 → 検索エンジンがサイトをインデックスしないようにする**が有効なあいだは、これらの画面に警告が表示されます。公開前に確認してください。
+
+詳しくは[TONKATSUのドキュメント](https://github.com/lionheart-group/wp-template-oriented-plugins/tree/master/plugins/tonkatsu-seo/docs)を参照してください。

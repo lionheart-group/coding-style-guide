@@ -1,17 +1,41 @@
 ---
-sidebar_position: 2
+sidebar_position: 3
 ---
 
 # 共通コンポーネント
 
-同じ内容の要素がある場合は、コンポーネントテンプレートファイル`templates/c-{component name}.php`を作成できます。
+複数のページで使う部品は`templates/`に置き、[`get_template_part()`](https://developer.wordpress.org/reference/functions/get_template_part/)で読み込みます。
 
-コンポーネントテンプレートファイルを作成する際は、コンポーネントクラス名と同じファイル名を付けてください。
+ファイル名は、コンポーネントのクラス名から`c-`を除いたものにします。
+
+```
+templates/contact-banner.php
+ -> .c-contact-banner
+ -> data/scss/object/component/_contact-banner.scss
+```
 
 ```php
-// templates/c-component.php
-<?php
-<div class="c-component">
-    // Something
-</div>
+// templates/contact-banner.php
+<section class="c-contact-banner">
+    <!-- ... -->
+</section>
+```
+
+```php
+// page-company.php
+<?php get_template_part('templates/contact-banner'); ?>
+```
+
+第3引数で値を渡すと、部品の中で`$args`として受け取れます。
+
+```php
+<?php get_template_part('templates/contact-banner', null, ['title' => 'お問い合わせ']); ?>
+```
+
+## 本文の中で使う
+
+管理画面で入力した本文の中に部品を表示するには、`[include_template]`ショートコードを使います。`slug`と`name`は`get_template_part()`に渡されます。
+
+```
+[include_template slug="templates/contact-banner"]
 ```
