@@ -2,11 +2,23 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://lionheart-group.github.io/coding-style-guide/updated</id>
     <title>Coding Style Guide Blog</title>
-    <updated>2026-12-03T09:00:00.000Z</updated>
+    <updated>2026-12-03T12:00:00.000Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <link rel="alternate" href="https://lionheart-group.github.io/coding-style-guide/updated"/>
     <subtitle>Coding Style Guide Blog</subtitle>
     <icon>https://lionheart-group.github.io/coding-style-guide/img/favicon.ico</icon>
+    <entry>
+        <title type="html"><![CDATA[v0.5.7]]></title>
+        <id>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/03/v0.5.7</id>
+        <link href="https://lionheart-group.github.io/coding-style-guide/updated/2026/12/03/v0.5.7"/>
+        <updated>2026-12-03T12:00:00.000Z</updated>
+        <summary type="html"><![CDATA[- The Fegg 5 docs (/docs/fegg/next) are available in Japanese]]></summary>
+        <content type="html"><![CDATA[<ul>
+<li class="">The Fegg 5 docs (<a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next">/docs/fegg/next</a>) are available in Japanese</li>
+<li class="">New page <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/validation/methods/datetime">Validation::datetime</a>: checks a date and time such as the value of <code>&lt;input type="datetime-local"&gt;</code>, and <code>Validation::toDatetime()</code> converts it for the database</li>
+<li class="">Fegg 5 method summaries carried over from Fegg 4 are rewritten in plain English, and repeated sentences are removed</li>
+</ul>]]></content>
+    </entry>
     <entry>
         <title type="html"><![CDATA[v0.5.6]]></title>
         <id>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/03/v0.5.6</id>
@@ -225,24 +237,6 @@
         <content type="html"><![CDATA[<ul>
 <li class="">Updated Docusaurus and dependency libraries</li>
 <li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/env/git#advanced">Added Git advanced command</a></li>
-</ul>]]></content>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[v0.2.0]]></title>
-        <id>https://lionheart-group.github.io/coding-style-guide/updated/2023/11/06/v0.2.0</id>
-        <link href="https://lionheart-group.github.io/coding-style-guide/updated/2023/11/06/v0.2.0"/>
-        <updated>2023-11-06T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[- Updated Docusaurus and dependency libraries]]></summary>
-        <content type="html"><![CDATA[<ul>
-<li class="">Updated Docusaurus and dependency libraries</li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/javascript/layout">Added JavaScript Layout library list</a></li>
-<li class="">Changed supporting way of WebP format image (from <code>&lt;picture&gt;</code> to use <code>.htaccess</code>)<!-- -->
-<ul>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/html/image/export#webp-webp">Updated exporting WebP format image instruction</a></li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/html/tips/picture">Updated coding tips for <code>&lt;picture&gt;</code> tag</a></li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/html/task-runner/scripts/convert-webp">Updated <code>convert:webp</code> task runner instruction</a></li>
-</ul>
-</li>
 </ul>]]></content>
     </entry>
 </feed>

@@ -4,10 +4,22 @@
         <title>Coding Style Guide Blog</title>
         <link>https://lionheart-group.github.io/coding-style-guide/ja/updated</link>
         <description>Coding Style Guide Blog</description>
-        <lastBuildDate>Thu, 03 Dec 2026 09:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Thu, 03 Dec 2026 12:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>ja</language>
+        <item>
+            <title><![CDATA[v0.5.7]]></title>
+            <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/03/v0.5.7</link>
+            <guid>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/03/v0.5.7</guid>
+            <pubDate>Thu, 03 Dec 2026 12:00:00 GMT</pubDate>
+            <description><![CDATA[- Fegg 5のドキュメント（/docs/fegg/next）を日本語でも読めるようにしました]]></description>
+            <content:encoded><![CDATA[<ul>
+<li class="">Fegg 5のドキュメント（<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next">/docs/fegg/next</a>）を日本語でも読めるようにしました</li>
+<li class="">新しいページ「<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/library/validation/methods/datetime">Validation::datetime</a>」：<code>&lt;input type="datetime-local"&gt;</code>の値などの日時をチェックします。<code>Validation::toDatetime()</code>でデータベースに保存する形に変換できます</li>
+<li class="">Fegg 4から引き継いだFegg 5の関数の要約を分かりやすい英語に書き直し、重複した文を削除しました</li>
+</ul>]]></content:encoded>
+        </item>
         <item>
             <title><![CDATA[v0.5.6]]></title>
             <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/03/v0.5.6</link>
@@ -236,24 +248,6 @@
             <content:encoded><![CDATA[<ul>
 <li class="">Docusaurusと依存ライブラリを更新しました</li>
 <li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/env/git#%E5%BF%9C%E7%94%A8%E4%BE%8B">Gitの応用例を追加しました</a></li>
-</ul>]]></content:encoded>
-        </item>
-        <item>
-            <title><![CDATA[v0.2.0]]></title>
-            <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2023/11/06/v0.2.0</link>
-            <guid>https://lionheart-group.github.io/coding-style-guide/ja/updated/2023/11/06/v0.2.0</guid>
-            <pubDate>Mon, 06 Nov 2023 00:00:00 GMT</pubDate>
-            <description><![CDATA[- Docusaurusと依存ライブラリを更新しました]]></description>
-            <content:encoded><![CDATA[<ul>
-<li class="">Docusaurusと依存ライブラリを更新しました</li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/javascript/layout">Layout JavaScriptライブラリの紹介を追加しました</a></li>
-<li class="">WebPフォーマットの対応方法を変更しました (<code>&lt;picture&gt;</code>タグから<code>.htaccess</code>を利用する方法に変更)<!-- -->
-<ul>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/html/image/export#webp-webp">WebPフォーマットの書き出しについての説明を更新しました</a></li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/html/tips/picture">コーディングTIPSの<code>&lt;picture&gt;</code>タグについての説明を更新しました</a></li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/html/task-runner/scripts/convert-webp"><code>convert:webp</code>のタスクランナーの説明を更新しました</a></li>
-</ul>
-</li>
 </ul>]]></content:encoded>
         </item>
     </channel>

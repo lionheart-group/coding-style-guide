@@ -597,6 +597,7 @@ LionHeart Group Coding Style Guide
       - [Validation::alphameric](https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/validation/methods/alphameric)
       - [Validation::numeric](https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/validation/methods/numeric)
       - [Validation::date](https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/validation/methods/date)
+      - [Validation::datetime](https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/validation/methods/datetime)
       - [Validation::email](https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/validation/methods/email)
       - [Validation::tel](https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/validation/methods/tel)
       - [Validation::time](https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/validation/methods/time)

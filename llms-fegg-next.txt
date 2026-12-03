@@ -763,7 +763,7 @@ A project that really needs jQuery loads its own copy in its `html_head.tpl`.
 
 ### Dates
 
-Date fields are `<input type="datetime-local">`: the browser shows its own picker. Print the value in the format the field expects, check it with `datetime()` and convert it before saving:
+Date fields are `<input type="datetime-local">`: the browser shows its own picker. Print the value in the format the field expects, check it with [`datetime()`](../../library/validation/methods/datetime.mdx) and convert it with `toDatetime()` before saving:
 
 ```html title="site/template/cms/tpl/news/form.tpl"
 {{ assign $format = "Y-m-d\TH:i" }}
@@ -1446,8 +1446,6 @@ echo $this->getCookie('foo'); // -> bar
 
 ### Get all cookie data
 
-If you omit the argument, `getCookie` returns all COOKIE data.
-
 ```php title="Controller - First request"
 $this->setCookie('foo', 'bar');
 $this->setCookie('baz', 'qux');
@@ -1557,7 +1555,7 @@ echo $this->in('foo', 'get');  // -> get
 echo $this->in('foo', 'post'); // -> post
 ```
 
-You can get all request data by omitting the first argument.
+Without the first argument:
 
 ```php title="Controller"
 // https://example.com/ : POST('foo' => 'bar', 'baz' => 'qux')
@@ -1646,8 +1644,6 @@ echo $this->getSession('none'); // -> '' (empty string)
 
 ### Get all session data
 
-If you omit the argument, `getSession` returns all SESSION data.
-
 ```php title="Controller - First request"
 $this->setSession('foo', 'bar');
 $this->setSession('baz', 'qux');
@@ -1667,7 +1663,7 @@ array(2) { ["foo"]=> string(3) "bar" ["baz"]=> string(3) "qux" }
 
 # Application::unsetSession
 
-> Unset SESSION data
+> Remove SESSION data
 
 ## Description
 
@@ -2505,7 +2501,7 @@ class Foo extends Controller
 
 :::note
 
-Do not include the `.tpl` extension in the name. A missing template throws `Fegg\Template\TemplateException` (see [Lint and errors](../lint.mdx)).
+A missing template throws `Fegg\Template\TemplateException` (see [Lint and errors](../lint.mdx)).
 
 :::
 
@@ -2550,7 +2546,7 @@ A message from {{ $name }}.
 
 :::note
 
-Do not include the `.tpl` extension in the name. `$page`, `$site`, `$in` … are only set by [Application::fetchPage](./fetchpage.mdx): pass what the template needs in `$assignedValue`.
+`$page`, `$site`, `$in` … are only set by [Application::fetchPage](./fetchpage.mdx): pass what the template needs in `$assignedValue`.
 
 :::
 
@@ -2572,7 +2568,7 @@ Encodes `$data` as JSON, sends it with `Content-Type: application/json; charset=
 
 Use it for actions called with `fetch()` from a page, instead of `echo json_encode(...)`.
 
-- Japanese text and `/` are written as they are; `<`, `>` and `&` are written as `<`, `>` and `&`, so the response cannot be read as HTML.
+- Japanese text and `/` are written as they are; `<`, `>` and `&` are written as `\u003C`, `\u003E` and `\u0026`, so the response cannot be read as HTML.
 - No template is used: `$this->page` is not sent, only `$data`.
 
 ## Arguments
@@ -3253,7 +3249,7 @@ See [Options](./options.mdx) to build all the `<option>` tags of a `<select>` fr
 
 # Options
 
-> Make option tags
+> Output option tags
 
 ## Description
 
@@ -4380,7 +4376,7 @@ Fegg's goal is lightweight and less typing, so the controller base class only ha
 
 ## How to use
 
-Every library is a namespaced class that is loaded by the autoloader. Import it with `use` and create it with `new`.
+Every library is a namespaced class loaded by the autoloader. Import it with `use` and create it with `new`.
 
 ```php title="Controller"
 <?php
@@ -5729,7 +5725,7 @@ These queries are why the model needs its [required columns](../model/index.mdx#
 
 # Pdo::\_\_construct
 
-> Pdo class constructor
+> Load the database configuration (connections open with the first query)
 
 ## Description
 
@@ -5760,7 +5756,7 @@ $rows = $db->setQuery('SELECT * FROM cms_news WHERE valid = 1 AND category = ?',
 
 # Pdo::select
 
-> Set select query
+> Build a SELECT query
 
 ## Description
 
@@ -5796,7 +5792,7 @@ $rows = $db->setWhere('category = ?', 2)
 
 # Pdo::count
 
-> Set select count query
+> Build a query that counts the rows of a SELECT
 
 ## Description
 
@@ -5827,7 +5823,7 @@ $count = (int) $record['number_of_records'];
 
 # Pdo::insert
 
-> Set insert query
+> Build an INSERT query
 
 ## Description
 
@@ -5860,7 +5856,7 @@ $id = $db->getLastIndexId();
 
 # Pdo::update
 
-> Set update query
+> Build an UPDATE query
 
 ## Description
 
@@ -5898,7 +5894,7 @@ $updated = $db->getAffectedRow();
 
 # Pdo::delete
 
-> Set delete query
+> Build a DELETE query
 
 ## Description
 
@@ -5932,7 +5928,7 @@ $deleted = $db->getAffectedRow();
 
 # Pdo::truncate
 
-> Set truncate query
+> Build a TRUNCATE query (MySQL)
 
 ## Description
 
@@ -5963,7 +5959,7 @@ $db->truncate('sample_log')->execute();
 
 # Pdo::createTable
 
-> Set create table query
+> Build a CREATE TABLE query
 
 ## Description
 
@@ -6011,7 +6007,7 @@ $db->createTable('sample', array(
 
 # Pdo::createIndex
 
-> Set create index query
+> Build a CREATE INDEX query
 
 ## Description
 
@@ -6051,7 +6047,7 @@ $db->createIndex('sample', array('name' => 'sample_title', 'unique' => true, 'ta
 
 # Pdo::alterAddColumn
 
-> Set create alter add column query
+> Build an ALTER TABLE … ADD COLUMN query
 
 ## Description
 
@@ -6090,7 +6086,7 @@ $db->alterAddColumn('sample', array(
 
 # Pdo::alterRenameTo
 
-> Set create alter rename to query
+> Build an ALTER TABLE … RENAME TO query
 
 ## Description
 
@@ -6122,7 +6118,7 @@ $db->alterRenameTo('sample', 'sample_old')->execute();
 
 # Pdo::dropTable
 
-> Set create drop table query
+> Build a DROP TABLE query
 
 ## Description
 
@@ -6153,7 +6149,7 @@ $db->dropTable('sample_old')->execute();
 
 # Pdo::dropIndex
 
-> Set create drop index query
+> Build a DROP INDEX query
 
 ## Description
 
@@ -6184,7 +6180,7 @@ $db->dropIndex('sample_title')->execute();
 
 # Pdo::pragma
 
-> Set pragma query
+> Build an SQLite PRAGMA query
 
 ## Description
 
@@ -6227,7 +6223,7 @@ $indexes = $db->pragma('cms_news', 'index_list')->execute()->all();
 
 # Pdo::setGroup
 
-> Set group query
+> Set GROUP BY
 
 ## Description
 
@@ -6258,7 +6254,7 @@ $rows = $db->setItem('category, count(*) AS n')->setGroup('category')->select('c
 
 # Pdo::setItem
 
-> Set query item values
+> Set the columns of a query, and their values
 
 ## Description
 
@@ -6369,7 +6365,7 @@ $db->setIncrement('view_count', 1)->setWhere('news_id = ?', 5)->update('cms_news
 
 # Pdo::setLimit
 
-> Set limit value
+> Set LIMIT and OFFSET
 
 ## Description
 
@@ -6401,7 +6397,7 @@ $rows = $db->setOrder('post_date DESC')->setLimit(10, 20)->select('cms_news')->e
 
 # Pdo::setOrder
 
-> Set order value
+> Set ORDER BY
 
 ## Description
 
@@ -6432,7 +6428,7 @@ $rows = $db->setOrder('post_date DESC, news_id DESC')->select('cms_news')->execu
 
 # Pdo::setQuery
 
-> Set query string directly
+> Set the SQL to run as it is
 
 ## Description
 
@@ -6473,7 +6469,7 @@ $updated = $db->getAffectedRow();
 
 # Pdo::setWhere
 
-> Set where condition
+> Set the WHERE condition
 
 ## Description
 
@@ -6518,7 +6514,7 @@ $rows = $db->setWhere('post_date >= ? AND news_id IN (?)', '2026-01-01', array(1
 
 # Pdo::setHaving
 
-> Set having condition
+> Set the HAVING condition
 
 ## Description
 
@@ -6555,7 +6551,7 @@ $rows = $db->setItem('category, count(*) AS n')
 
 # Pdo::setJoin
 
-> Set join table
+> Add a JOIN
 
 ## Description
 
@@ -6592,7 +6588,7 @@ $rows = $db->setItem('cms_news.title, f.org_name')
 
 # Pdo::setOn
 
-> Set on query for joined table
+> Set the ON condition of a join
 
 ## Description
 
@@ -6631,7 +6627,7 @@ $rows = $db->setJoin('cms_file', 'LEFT')
 
 # Pdo::disabledRegularUseQuery
 
-> Disable automatic append query flag
+> Skip the automatic queries for good
 
 ## Description
 
@@ -6657,7 +6653,7 @@ $rows = $db->select('cms_news')->execute()->all();
 
 # Pdo::unsetRegularUseQuery
 
-> Disable automatic append query for a current query flag
+> Skip the automatic queries for the next query
 
 ## Description
 
@@ -6685,7 +6681,7 @@ $db->select('cms_news')->execute();
 
 # Pdo::unsetRegularUseQueryForTable
 
-> Disable automatic append query of the table for a current query flag
+> Skip the automatic queries of the table for the next query
 
 ## Description
 
@@ -6743,7 +6739,7 @@ $rows = $db->select('cms_news')->execute()->all();
 
 # Pdo::setInitQueryFlag
 
-> Enable reset query flag
+> Reset the query after it runs again (the default)
 
 ## Description
 
@@ -6772,7 +6768,7 @@ $rows = $db->select('cms_news')->execute()->all();
 
 # Pdo::unsetInitQueryFlag
 
-> Disable reset query flag
+> Keep the query after it runs, to reuse it
 
 ## Description
 
@@ -6801,7 +6797,7 @@ $rows = $db->select('cms_news')->execute()->all();
 
 # Pdo::execute
 
-> Execute built query
+> Run the query
 
 ## Description
 
@@ -6830,7 +6826,7 @@ $id = $db->getLastIndexId();
 
 # Pdo::compile
 
-> Compile built query (not execute)
+> Build the query without running it
 
 ## Description
 
@@ -6859,7 +6855,7 @@ print_r($db->getParam());
 
 # Pdo::all
 
-> Get all the result of executed select query
+> Get every row of the last SELECT
 
 ## Description
 
@@ -6893,7 +6889,7 @@ $rows = $db->setItem('news_id, title')->select('cms_news')->execute()->all('news
 
 # Pdo::one
 
-> Shift the result of executed select query
+> Get the first row of the last SELECT
 
 ## Description
 
@@ -6920,7 +6916,7 @@ if ($row === null) {
 
 # Pdo::id
 
-> Get the specific column's list of executed select query
+> Get one column of every row of the last SELECT
 
 ## Description
 
@@ -6951,7 +6947,7 @@ $titles = $db->setItem('title')->select('cms_news')->execute()->id('title');
 
 # Pdo::simpleArray
 
-> Get the specific column's key and value array of executed select query
+> Get key => value pairs from two columns of the last SELECT
 
 ## Description
 
@@ -6983,7 +6979,7 @@ $titles = $db->setItem('news_id, title')->select('cms_news')->execute()->simpleA
 
 # Pdo::getAffectedRow
 
-> Get affected row number of executed update query
+> Get the number of rows the last query inserted, updated or deleted
 
 ## Description
 
@@ -7009,7 +7005,7 @@ $updated = $db->getAffectedRow();
 
 # Pdo::getLastIndexId
 
-> Get the last inserted id of executed insert query
+> Get the ID of the last inserted row
 
 ## Description
 
@@ -7035,7 +7031,7 @@ $id = (int) $db->getLastIndexId();
 
 # Pdo::getLastQuery
 
-> Get the last executed query for debugging
+> Get the last query with its values filled in, for debugging
 
 ## Description
 
@@ -7062,7 +7058,7 @@ echo $db->getLastQuery();
 
 # Pdo::getLastQueryDebug
 
-> Get the last executed query and parameter separately for debugging
+> Get the last query and its values separately, for debugging
 
 ## Description
 
@@ -7154,7 +7150,7 @@ print_r($db->getParam());
 
 # Pdo::getReturnCode
 
-> Get return code of the last executed query
+> Get the number of rows the last write affected
 
 ## Description
 
@@ -7180,7 +7176,7 @@ $code = $db->getReturnCode();
 
 # Pdo::masterServer
 
-> Connect to master server
+> Run the next query on the master server
 
 ## Description
 
@@ -7208,7 +7204,7 @@ $row = $db->masterServer()->setWhere('news_id = ?', $id)->select('cms_news')->ex
 
 # Pdo::slaveServer
 
-> Connect to slave server
+> Run the next query on a slave server
 
 ## Description
 
@@ -8350,7 +8346,7 @@ $file->removeDirectory($this->config['upload_dir']['path'] . '/image/' . $id . '
 
 # File::removeExpiredFile
 
-> Remove the files older than the specified minutes
+> Remove the files older than a number of minutes
 
 ## Description
 
@@ -9400,7 +9396,7 @@ $mail->body('Mail body');
 
 # Mail::subject
 
-> Set mail subject
+> Set the subject
 
 ## Description
 
@@ -9429,7 +9425,7 @@ $mail->subject('Mail subject');
 
 # Mail::body
 
-> Set mail body
+> Set the body
 
 ## Description
 
@@ -9461,7 +9457,7 @@ $mail->body($this->fetchPage('/contact/mail/to_admin'));
 
 # Mail::pushHeader
 
-> Add custom header
+> Add a custom header
 
 ## Description
 
@@ -9500,7 +9496,7 @@ $mail->pushHeader(array(
 
 # Mail::removeHeader
 
-> Remove custom header
+> Remove a custom header
 
 ## Description
 
@@ -9590,7 +9586,7 @@ $mail->clearReplyTo();
 
 # Mail::pushAttached
 
-> Add attachment file
+> Attach a file
 
 ## Description
 
@@ -9623,7 +9619,7 @@ $mail->send('mail@example.com', 'John Doe', 'from@example.com');
 
 # Mail::send
 
-> Send email
+> Send the mail
 
 ## Description
 
@@ -9633,7 +9629,7 @@ public boolean Mail::send( mixed $to, [ string $from_name = null, string $from_a
 
 Sends the email with its attachments and returns `true` on success. A failed send (including an invalid address) throws `PHPMailer\PHPMailer\Exception`.
 
-No sender (`$from_ad` `null` or `''`): `$settings['mail']` (see [Sender](../index.mdx#sender)); none there throws `\InvalidArgumentException`.
+Without a sender address (`$from_ad` is `null` or `''`), the sender of `$settings['mail']` is used (see [Sender](../index.mdx#sender)). When none is set there either, `send()` throws `\InvalidArgumentException`.
 
 When the debug flag is enabled with [Mail::setDebugFlag](./setdebugflag.mdx), the email is not sent: the whole message is written to the log file with [Mail::log](./log.mdx) instead.
 
@@ -9713,7 +9709,7 @@ $mail->log('Contact form posted');
 
 # Mail::setDebugFlag
 
-> Set debug flag and log file name
+> Write mails to a log file instead of sending them
 
 ## Description
 
@@ -9888,7 +9884,7 @@ $found = $model->where('title = ?', $title)->exists();             // bool
 
 ### Conditions are reset after every query
 
-`where()`, `order()`, `select()`, `limit()` and the other chain methods only apply to the next query. After every query (`find()`, `all()`, `one()`, `count()`, `insertRow()` ...), failed ones included, the model forgets them, so each query starts clean. [Model::reset](./methods/reset.mdx) does the same by hand.
+`where()`, `order()`, `select()`, `limit()` and the other chain methods only apply to the next query: the model forgets them after every query (`find()`, `all()`, `one()`, `count()`, `insertRow()` ...), failed ones included. [Model::reset](./methods/reset.mdx) does the same by hand.
 
 The write methods ([updateRowsWhere](./methods/updaterowswhere.mdx), [deleteWhere](./methods/deletewhere.mdx) ...) take their condition as arguments. Conditions chained with `where()` are not used by them (and are cleared).
 
@@ -9947,7 +9943,7 @@ For what the model cannot express, use [Fegg\Database\Pdo](../database/index.mdx
 
 # Model::\_\_construct
 
-> Model class constructor
+> Create a model for a table
 
 ## Description
 
@@ -10013,7 +10009,7 @@ $admin = new Model(true, array(
 
 # Model::setTableName
 
-> Set Table Name
+> Set the table name
 
 ## Description
 
@@ -10047,7 +10043,7 @@ $model = new Model(false, array(
 
 # Model::getTableName
 
-> Get Table name
+> Get the table name
 
 ## Description
 
@@ -10072,7 +10068,7 @@ echo $model->getTableName();
 
 # Model::setPrimary
 
-> Set Primary ID name
+> Set the primary key column
 
 ## Description
 
@@ -10106,7 +10102,7 @@ $model = new Model(false, array(
 
 # Model::getPrimary
 
-> Get Primary ID name
+> Get the primary key column
 
 ## Description
 
@@ -10131,7 +10127,7 @@ echo $model->getPrimary();
 
 # Model::setVisible
 
-> Set Visible flag name
+> Set the visible flag column
 
 ## Description
 
@@ -10165,7 +10161,7 @@ $model = new Model(false, array(
 
 # Model::getVisible
 
-> Get Visible flag name
+> Get the visible flag column
 
 ## Description
 
@@ -10190,7 +10186,7 @@ echo $model->getVisible();
 
 # Model::setBindParam
 
-> Set Bind Parameter types
+> Set the bind types
 
 ## Description
 
@@ -10232,7 +10228,7 @@ $model = new Model(false, array(
 
 # Model::addBindParam
 
-> Add Bind Parameter types
+> Add the bind type of a column
 
 ## Description
 
@@ -10287,7 +10283,7 @@ $model->setBindParam(array(
 
 # Model::getBindParam
 
-> Get Bind Parameter types
+> Get the bind types
 
 ## Description
 
@@ -10323,7 +10319,7 @@ array(2) {
 
 # Model::select
 
-> Set Select Parameter
+> Set the columns to read
 
 ## Description
 
@@ -10361,7 +10357,7 @@ $records = $model->select('category, count(*) AS n')->group('category')->all();
 
 # Model::where
 
-> Set Where Parameter
+> Add a WHERE condition
 
 ## Description
 
@@ -10436,7 +10432,7 @@ $records = $model->find();
 
 # Model::whereOpen
 
-> Add open bracket on Where query
+> Open a bracket in the WHERE condition
 
 ## Description
 
@@ -10481,7 +10477,7 @@ $records = $model->find();
 
 # Model::whereClose
 
-> Add close bracket on Where query
+> Close a bracket in the WHERE condition
 
 ## Description
 
@@ -10768,7 +10764,7 @@ $records = $model->whereBetween('post_date', '2026-01-01 00:00:00', '2026-01-31 
 
 # Model::having
 
-> Set Having Parameter
+> Add a HAVING condition
 
 ## Description
 
@@ -10831,7 +10827,7 @@ $records = $model->all();
 
 # Model::havingOpen
 
-> Add open bracket on Having query
+> Open a bracket in the HAVING condition
 
 ## Description
 
@@ -10874,7 +10870,7 @@ $records = $model->all();
 
 # Model::havingClose
 
-> Add close bracket on Having query
+> Close a bracket in the HAVING condition
 
 ## Description
 
@@ -10911,7 +10907,7 @@ $records = $model->all();
 
 # Model::order
 
-> Set Order Parameter
+> Sort by a column
 
 ## Description
 
@@ -10990,7 +10986,7 @@ $records = $model->orderRaw('CASE WHEN category = 1 THEN 0 ELSE 1 END, post_date
 
 # Model::join
 
-> Set Join Parameter
+> Add a JOIN
 
 ## Description
 
@@ -11036,7 +11032,7 @@ $records = $model
 
 # Model::group
 
-> Set Group Parameter
+> Set GROUP BY
 
 ## Description
 
@@ -11077,7 +11073,7 @@ $categories = $model->group('category')->count();
 
 # Model::listMax
 
-> Set ListMax Parameter
+> Set the number of rows per page
 
 ## Description
 
@@ -11112,7 +11108,7 @@ $records = $model->listMax(5)->find();
 
 # Model::current
 
-> Set Current Page Parameter
+> Set the current page
 
 ## Description
 
@@ -11246,7 +11242,7 @@ $records = $model->find(array('list_max' => 20, 'current' => $this->in('p')));
 
 # Model::getPager
 
-> Get variables for making pager
+> Get the page links of the last find()
 
 ## Description
 
@@ -11373,7 +11369,7 @@ if ($record === null) {
 
 # Model::id
 
-> Get one record by specified primary ID
+> Get a row by its primary key
 
 ## Description
 
@@ -11802,7 +11798,7 @@ $model->increment('view_count', 24, -2);
 
 # Model::insert
 
-> Execute Insert data
+> Insert a row with the listed columns
 
 ## Description
 
@@ -11847,7 +11843,7 @@ $insertedId = $model->insert($item, $data);
 
 # Model::update
 
-> Execute Update the record by specified primary ID
+> Update a row by its primary key, with the listed columns
 
 ## Description
 
@@ -11889,7 +11885,7 @@ $updated = $model->update($item, $data, 1);
 
 # Model::updateWhere
 
-> Execute Update the records by specified condition
+> Update the rows matching a condition, with the listed columns
 
 ## Description
 
@@ -11933,7 +11929,7 @@ $updated = $model->updateWhere($item, $data, 'category = ? AND news_id > ?', arr
 
 # Model::delete
 
-> Execute Logical Delete the record by specified primary ID
+> Delete a row by its primary key (soft delete)
 
 ## Description
 
@@ -11968,7 +11964,7 @@ $deleted = $model->delete(1);
 
 # Model::deleteWhere
 
-> Execute Logical Delete the records by specified condition
+> Delete the rows matching a condition (soft delete)
 
 ## Description
 
@@ -12008,7 +12004,7 @@ $deleted = $model->deleteWhere('1 = 1', array());
 
 # Model::erase
 
-> Execute Physical Delete the record by specified primary ID
+> Erase a row by its primary key (physical delete)
 
 ## Description
 
@@ -12043,7 +12039,7 @@ $erased = $model->erase(1);
 
 # Model::eraseWhere
 
-> Execute Physical Delete the records by specified condition
+> Erase the rows matching a condition (physical delete)
 
 ## Description
 
@@ -12123,7 +12119,7 @@ $id = $news->transaction(function (Model $news) use ($labs) {
 
 # Model::create
 
-> Execute Create Table
+> Create the table
 
 ## Description
 
@@ -12175,7 +12171,7 @@ $model->create(array(
 
 # Model::dropTable
 
-> Execute Drop table
+> Drop the table
 
 ## Description
 
@@ -12202,7 +12198,7 @@ $model->dropTable();
 
 # Model::dropIndex
 
-> Execute Drop index
+> Drop an index
 
 ## Description
 
@@ -12235,7 +12231,7 @@ $model->dropIndex('sample_title');
 
 # Model::alterAddColumn
 
-> Execute Alter Add Column
+> Add a column to the table
 
 ## Description
 
@@ -12275,7 +12271,7 @@ $model->alterAddColumn(array(
 
 # Model::alterRenameTo
 
-> Execute Alter Rename
+> Rename the table
 
 ## Description
 
@@ -12308,7 +12304,7 @@ $model->alterRenameTo('sample_old');
 
 # Model::pragma
 
-> Execute Pragma
+> Run an SQLite PRAGMA on the table
 
 ## Description
 
@@ -12363,7 +12359,7 @@ Array
 
 # Model::reset
 
-> Reset Model
+> Forget the conditions of the chain
 
 ## Description
 
@@ -12885,7 +12881,7 @@ Each entry returned by [RSS::fetch](./methods/fetch.mdx) and [RSS::fetchAll](./m
 
 # RSS::\_\_construct
 
-> Load RSS feed
+> Load a feed
 
 ## Description
 
@@ -12936,7 +12932,7 @@ $rss = new RSS(FEGG_SITE_DIR . '/data/feed.xml');
 
 # RSS::fetch
 
-> Fetch the next entry of RSS feed
+> Get the next entry of the feed
 
 ## Description
 
@@ -12964,7 +12960,7 @@ while ($post = $rss->fetch()) {
 
 # RSS::fetchAll
 
-> Fetch all entries or specified number of entries of RSS feed
+> Get the remaining entries of the feed
 
 ## Description
 
@@ -13374,7 +13370,7 @@ $upload_dir['image_cache_max'] = 50;
 
 # Trim::setImage
 
-> Set target image and output file path
+> Set the source image and the output path
 
 ## Description
 
@@ -13449,7 +13445,7 @@ $trim->create();
 
 # Trim::resize
 
-> Resize the image to fit in the specified size with keeping ratio
+> Resize the image to fit in the specified size, keeping its ratio
 
 ## Description
 
@@ -13485,7 +13481,7 @@ $trim->create();
 
 # Trim::resizeFill
 
-> Resize the image with keeping ratio and filling the empty area (Like `object-fit: contain`)
+> Resize the image keeping its ratio and fill the empty area (like `object-fit: contain`)
 
 ## Description
 
@@ -13520,7 +13516,7 @@ $trim->create();
 
 # Trim::resizeForce
 
-> Resize the image to the specified size ignoring ratio
+> Resize the image to the specified size, ignoring its ratio
 
 ## Description
 
@@ -13555,7 +13551,7 @@ $trim->create();
 
 # Trim::resizeTrim
 
-> Resize the image with keeping ratio and trimming the overflow (Like `object-fit: cover`)
+> Resize the image keeping its ratio and cut off the overflow (like `object-fit: cover`)
 
 ## Description
 
@@ -14089,7 +14085,7 @@ $upload->setUploadInfo(array(
 
 # Upload::upload
 
-> Validate uploaded file and move to upload directory
+> Check an uploaded file and move it to the upload directory
 
 ## Description
 
@@ -14469,7 +14465,7 @@ $validationEn = new Validation('en');
 
 # Validation::required
 
-> Check required
+> Check that a value is given
 
 ## Description
 
@@ -14508,7 +14504,7 @@ var_dump($validation->getErrorMessage());
 
 # Validation::alphameric
 
-> Check half-width alphanumeric characters
+> Check that a value has only half-width letters and digits
 
 ## Description
 
@@ -14546,7 +14542,7 @@ var_dump($validation->getErrorMessage());
 
 # Validation::numeric
 
-> Check numeric or not
+> Check that a value is a number
 
 ## Description
 
@@ -14592,7 +14588,7 @@ $validation->numeric('offset', '-10', array('@numeric_minus', 'Offset'), false, 
 
 # Validation::date
 
-> Check date format
+> Check the format of a date
 
 ## Description
 
@@ -14625,12 +14621,67 @@ var_dump($validation->getErrorMessage());
 ```
 
 
+--- https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/validation/methods/datetime ---
+
+
+# Validation::datetime
+
+> Check a date and time, such as the value of `<input type="datetime-local">`
+
+## Description
+
+```php
+public boolean Validation::datetime( string $name, mixed $value, [ mixed $code = '' ] )
+```
+
+Valid when the value is an existing date and time in one of these forms:
+
+- `2026-11-10T10:00` (as `<input type="datetime-local">` sends it) or `2026-11-10 10:00`
+- with seconds: `2026-11-10 10:00:30`
+- a date alone: `2026-11-10` (read as midnight)
+
+`/` can be used instead of `-` (`2026/11/10 10:00`). A date that does not exist (`2026-02-30`) or a time such as `25:00` is invalid. An empty value is valid: use [required](./required.mdx) for a required field.
+
+Save the value in the database format with `Validation::toDatetime()`:
+
+```php
+public static string|null Validation::toDatetime( mixed $value )
+```
+
+It returns the date and time as `Y-m-d H:i:s` (`2026-11-10 10:00:00`), or `null` when `datetime()` would refuse the value.
+
+## Arguments
+
+| Name   | Data type | Default | Remarks                                                                                                      |
+| ------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------ |
+| $name  | string    |         | Field name (key of the error message)                                                                        |
+| $value | mixed     |         | Value to check                                                                                               |
+| $code  | mixed     | ''      | Error code, array of error code and parameters, or error message (see [Configuration](../configuration.mdx)) |
+
+## Example
+
+```php title="Controller"
+use Fegg\Tool\Validation;
+
+$validation = new Validation();
+
+$validation->datetime('success', '2026-11-10T10:00', array('@date', 'Date')); // -> true
+$validation->datetime('failed', '2026-02-30 10:00', array('@date', 'Date')); // -> false
+
+var_dump($validation->getErrorMessage());
+// -> array('failed' => '<strong>Date</strong> の日付では登録できません')
+
+Validation::toDatetime('2026-11-10T10:00'); // -> '2026-11-10 10:00:00'
+Validation::toDatetime('2026-02-30');       // -> null
+```
+
+
 --- https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/validation/methods/email ---
 
 
 # Validation::email
 
-> Check email address format
+> Check the format of an email address
 
 ## Description
 
@@ -14668,7 +14719,7 @@ var_dump($validation->getErrorMessage());
 
 # Validation::tel
 
-> Check telephone number format
+> Check the format of a telephone number
 
 ## Description
 
@@ -14706,7 +14757,7 @@ var_dump($validation->getErrorMessage());
 
 # Validation::time
 
-> Check time format
+> Check the format of a time
 
 ## Description
 
@@ -14744,7 +14795,7 @@ var_dump($validation->getErrorMessage());
 
 # Validation::url
 
-> Check URL format
+> Check the format of a URL
 
 ## Description
 
@@ -14788,7 +14839,7 @@ The default `validation_error_message.php` has no `@url` code. Pass the error me
 
 # Validation::zipcode
 
-> Check Japanese postal code format
+> Check the format of a Japanese postal code
 
 ## Description
 
@@ -14826,7 +14877,7 @@ var_dump($validation->getErrorMessage());
 
 # Validation::userid
 
-> Check user ID format
+> Check the format of a user ID
 
 ## Description
 
@@ -14870,7 +14921,7 @@ The default `validation_error_message.php` has no `@userid` code. Pass the error
 
 # Validation::password
 
-> Check password format
+> Check the format of a password
 
 ## Description
 
@@ -14912,7 +14963,7 @@ $validation->password('password2', 'secret', array('@password_mixed_letters', 'P
 
 # Validation::maxbyte
 
-> Check maximum byte length
+> Check the maximum length in bytes
 
 ## Description
 
@@ -14957,7 +15008,7 @@ The default `validation_error_message.php` has no `@maxbyte` code. Pass the erro
 
 # Validation::length
 
-> Check exact character length
+> Check the exact number of characters
 
 ## Description
 
@@ -15002,7 +15053,7 @@ The default `validation_error_message.php` has no `@length` code. Pass the error
 
 # Validation::maxlength
 
-> Check maximum character length
+> Check the maximum number of characters
 
 ## Description
 
@@ -15041,7 +15092,7 @@ var_dump($validation->getErrorMessage());
 
 # Validation::minlength
 
-> Check minimum character length
+> Check the minimum number of characters
 
 ## Description
 
@@ -15080,7 +15131,7 @@ var_dump($validation->getErrorMessage());
 
 # Validation::hankaku
 
-> Check half-width characters
+> Check that a value has only half-width characters
 
 ## Description
 
@@ -15118,7 +15169,7 @@ var_dump($validation->getErrorMessage());
 
 # Validation::katakana
 
-> Check Katakana characters for Japanese language
+> Check that a value has only katakana
 
 ## Description
 
@@ -15312,7 +15363,7 @@ var_dump($validation->isError()); // -> true
 
 # Validation::getErrorMessage
 
-> Get error messages
+> Get the error messages
 
 ## Description
 
