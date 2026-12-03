@@ -11,6 +11,7 @@ Fegg 5 fails loudly where Fegg 4 was silent. The full list is in the 5.0.0 secti
 - **Database errors** throw `Fegg\Database\QueryException` (the message includes the SQL and its parameters) instead of printing and calling `exit`. Uncaught, it is a logged HTTP 500.
 - `updateWhere()`, `deleteWhere()` and `eraseWhere()` with an **empty condition** throw instead of affecting every row. Pass `'1 = 1'` where every row was really meant.
 - `Model::order()`, `join()` and the `table` / `id` / `visible` options accept **only plain names**. Move expressions to `orderRaw()`.
+- **MySQL is strict outside production**: on the develop server `''` or text in an `INT` column, more than 255 characters in a `CHAR` or an impossible date throw instead of being stored as `0`, a cut text or a zero date (production stays lenient; see [Configuration](../../library/database/configuration.mdx)). Bind the models' number and date columns (`'image_id' => 'INTEGER'`): a field the form leaves out is then saved as `0` / `NULL`. `null` given to `insert()` / `update()` is saved as `NULL` (it was `''`).
 - **`OR` in conditions** is bracketed: `where('category = ?', 1)->where('a = ? OR b = ?', ...)` is `category = 1 AND (a = ? OR b = ?)`, and the visible flag and `valid = 1` are added outside the brackets. In Fegg 4 such conditions matched rows of every category, and `where('a = ?', 1)->where('b = ?', 2, 'OR')` also returned unpublished and deleted rows matching `b`; such lists can get shorter.
 
 ## Templates
