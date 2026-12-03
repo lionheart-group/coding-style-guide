@@ -1,0 +1,41 @@
+---
+sidebar_position: 4
+---
+
+# Turnstile::auth
+
+> Turnstileのトークンを検証します
+
+## 説明 {#description}
+
+```php
+public array Turnstile::auth( string $response )
+```
+
+トークンを`https://challenges.cloudflare.com/turnstile/v0/siteverify`に送信し、次の配列を返します。
+
+| キー    | データ型 | 備考                                       |
+| ------- | -------- | ------------------------------------------ |
+| success | boolean  | APIが成功を返せば`true`                    |
+| errors  | array    | APIのエラーコードに対応するエラーメッセージ |
+
+サービスに接続できないときは、`success`が`false`になります（[サービスに接続できないとき](../index.mdx#when-the-service-cannot-be-reached)を参照）。
+
+## 引数 {#arguments}
+
+| 名前      | データ型 | デフォルト | 備考                                                 |
+| --------- | -------- | ---------- | ---------------------------------------------------- |
+| $response | string   |            | ウィジェットが送信したトークン（`cf-turnstile-response`） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Captcha\Turnstile;
+
+$turnstile = new Turnstile(feggEnv('FEGG_TURNSTILE_SECRET', ''));
+$result = $turnstile->auth($this->in('cf-turnstile-response'));
+
+if (!$result['success']) {
+    $errorMessage = implode(',', $result['errors']);
+}
+```

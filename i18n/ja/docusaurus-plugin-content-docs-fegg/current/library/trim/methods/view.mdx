@@ -1,0 +1,28 @@
+---
+sidebar_position: 9
+---
+
+# Trim::view
+
+> 保存した画像をブラウザに出力します
+
+## 説明 {#description}
+
+```php
+public void Trim::view()
+```
+
+`Content-Type`ヘッダーを送り、出力先のパスにあるファイルを出力します。ファイルがなければ何も出力しないので、先に[Trim::create](./create.mdx)を呼んでください。保存せずに画像を送るときは、[Trim::output](./output.mdx)を使います。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Trim;
+
+$trim = new Trim();
+$trim->setImage('path/to/image.jpg', 'path/to/converted.jpg');
+
+$trim->resizeTrim(300, 300, 'm');
+$trim->create();
+$trim->view();
+```

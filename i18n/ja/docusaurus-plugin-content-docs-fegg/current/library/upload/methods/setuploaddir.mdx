@@ -1,0 +1,32 @@
+---
+sidebar_position: 2
+---
+
+# Upload::setUploadDir
+
+> アップロードディレクトリを設定します
+
+## 説明 {#description}
+
+```php
+public boolean Upload::setUploadDir( string $dir )
+```
+
+ディレクトリがなければ作成します（再帰的に、モード`0755`）。ディレクトリに書き込めれば`true`を返します。書き込めなければ`false`を返し、ディレクトリは設定しません。
+
+ディレクトリがドキュメントルートの下にあり、`.htaccess`がない場合は、そこに`Upload::HTACCESS`を書き込みます。この`.htaccess`はアップロードできる種類のファイルだけを配信し、スクリプトを実行しません（[はじめに](../index.mdx#protecting-the-upload-directory)を参照）。既存の`.htaccess`はそのままにします。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考                     |
+| ---- | -------- | ---------- | ------------------------ |
+| $dir | string   |            | アップロードディレクトリ |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Upload;
+
+$upload = new Upload();
+$upload->setUploadDir($this->config['upload_dir']['path']);
+```

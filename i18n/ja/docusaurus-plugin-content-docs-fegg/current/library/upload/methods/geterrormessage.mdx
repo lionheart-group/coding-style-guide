@@ -1,0 +1,35 @@
+---
+sidebar_position: 12
+---
+
+# Upload::getErrorMessage
+
+> ファイルのエラーメッセージを取得します
+
+## 説明 {#description}
+
+```php
+public mixed Upload::getErrorMessage( string $name )
+```
+
+`$name`について最後に呼んだ[Upload::upload](./upload.mdx)のエラーメッセージを配列で返します。エラーがなければ`null`を返します。メッセージは`file_error_message.php`で定義しています（[設定](../configuration.mdx)を参照）。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考                                         |
+| ----- | -------- | ---------- | -------------------------------------------- |
+| $name | string   |            | `input[type="file"]`の`name`属性             |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Upload;
+
+$upload = new Upload();
+$upload->setUploadDir($this->config['upload_dir']['path']);
+
+if (!$upload->upload('image', uniqid('i_'), 'Image')) {
+    var_dump($upload->getErrorMessage('image'));
+    // -> array('<strong>Image</strong> のサイズが大きすぎます')
+}
+```

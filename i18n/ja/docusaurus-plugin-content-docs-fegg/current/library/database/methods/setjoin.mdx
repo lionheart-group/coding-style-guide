@@ -1,0 +1,36 @@
+---
+sidebar_position: 24
+---
+
+# Pdo::setJoin
+
+> JOINを追加します
+
+## 説明 {#description}
+
+```php
+public self Pdo::setJoin( string|array $table, [ string $type = null ] )
+```
+
+JOINを追加します。続けて[setOn](./seton.mdx)で条件を設定します。`$table`はテーブル名か`array('table', 'alias')`で、名前はそのまま引用符で囲みます。
+
+## 引数 {#arguments}
+
+| 名前   | データ型     | デフォルト | 備考                                                                  |
+| ------ | ------------ | ---------- | --------------------------------------------------------------------- |
+| $table | string/array |            | テーブル名、または`array('table', 'alias')`                           |
+| $type  | string       | null       | `'LEFT'`、`'INNER'`、`'RIGHT'`（それ以外は修飾なしの`JOIN`）          |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Select cms_news.title, f.org_name From "cms_news" LEFT JOIN "cms_file" AS "f" ON f.file_id = cms_news.file_id AND f.valid = ? Where "cms_news".valid = 1
+$rows = $db->setItem('cms_news.title, f.org_name')
+    ->setJoin(array('cms_file', 'f'), 'LEFT')
+    ->setOn('f.file_id = cms_news.file_id AND f.valid = ?', 1)
+    ->select('cms_news')
+    ->execute()
+    ->all();
+```

@@ -1,0 +1,44 @@
+---
+sidebar_position: 41
+---
+
+# Model::insertRow
+
+> 連想配列から1行を挿入します
+
+## 説明 {#description}
+
+```php
+public int|string Model::insertRow( array $row )
+```
+
+`column => value`の組から1行を挿入し、新しいIDを返します（整数の主キーなら`int`）。
+
+- 渡したカラムだけを書き込みます。`null`はNULLとして保存します。
+- `created`、`modified`、`valid`は自動で入ります。上書きしたいときだけ渡してください。
+- [バインド](./addbindparam.mdx)の型変換を行います。
+- 空の配列、単純な名前でないカラム名、配列やオブジェクトの値を渡すと`InvalidArgumentException`を投げます。キーの重複などで挿入に失敗すると`Fegg\Database\QueryException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考                          |
+| ---- | -------- | ---------- | ----------------------------- |
+| $row | array    |            | 値（`column => value`）       |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+$id = $model->insertRow(array(
+    'title'     => $this->in('title'),
+    'category'  => 2,
+    'post_date' => '2026-01-15 10:00:00',
+    'image_id'  => null,
+));
+// -> 24
+```

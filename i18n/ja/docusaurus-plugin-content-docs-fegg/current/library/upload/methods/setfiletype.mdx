@@ -1,0 +1,32 @@
+---
+sidebar_position: 6
+---
+
+# Upload::setFileType
+
+> 許可するファイル形式（拡張子）を設定します
+
+## 説明 {#description}
+
+```php
+public boolean Upload::setFileType( array $type )
+```
+
+許可する拡張子のリストを置き換えます。拡張子は小文字にして比較します。`$type`が配列でなければ`false`を返します。デフォルトは`array('jpg', 'jpeg', 'png', 'gif')`です。
+
+Webサーバーがコードとして実行するおそれのある拡張子（`php`、`php5`、`phtml`、`phar`、`pht`、`phps`、`cgi`、`pl`、`py`、`rb`、`sh`、`asp`、`aspx`、`jsp`、`shtml`、`htaccess`、`htpasswd`）は、ここに入れても**常に拒否します**。ファイルの内容も拡張子と一致している必要があります（[Upload::upload](./upload.mdx)を参照）。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考                                     |
+| ----- | -------- | ---------- | ---------------------------------------- |
+| $type | array    |            | 許可する拡張子（先頭のドットは付けない） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Upload;
+
+$upload = new Upload();
+$upload->setFileType(array('pdf', 'docx', 'xlsx'));
+```

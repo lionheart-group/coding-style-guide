@@ -1,0 +1,37 @@
+---
+sidebar_position: 5
+---
+
+# Validation::date
+
+> 日付の形式をチェックします
+
+## 説明 {#description}
+
+```php
+public boolean Validation::date( string $name, mixed $value, [ mixed $code = '' ] )
+```
+
+区切りの`/`と`-`を取り除いた値が、数字だけの`YYYY`（年）、`YYYYMM`（年と01〜12の月）、`YYYYMMDD`（`checkdate()`で確かめた実在の日付）のいずれかであれば有効です。そのため`2024`、`2024/04`、`2024-04-01`、`20240401`は有効で、`2024/4/1`は無効です（日まで指定するには8桁が必要です）。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --- | --- | --- | --- |
+| $name | string | | 項目名（エラーメッセージのキー） |
+| $value | mixed | | チェックする値 |
+| $code | mixed | '' | エラーコード、エラーコードとパラメーターの配列、またはエラーメッセージ（[設定](../configuration.mdx)を参照） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Validation;
+
+$validation = new Validation();
+
+$validation->date('success', '2024-04-01', array('@date', 'Date')); // -> true
+$validation->date('failed', '2024-02-30', array('@date', 'Date')); // -> false
+
+var_dump($validation->getErrorMessage());
+// -> array('failed' => '<strong>Date</strong> の日付では登録できません')
+```

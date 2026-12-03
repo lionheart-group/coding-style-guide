@@ -1,0 +1,30 @@
+---
+sidebar_position: 4
+---
+
+# RateLimit::remaining
+
+> 期間内に残っている試行の回数
+
+## 説明 {#description}
+
+```php
+public int RateLimit::remaining( string $key )
+```
+
+`$key`が現在の期間内にあと何回試行できるかを返します（制限中なら`0`）。試行は記録しません。テーブル`rate_limit`がない場合は`$max`を返します。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| ---- | -------- | ---------- | ---- |
+| $key | string   |            | 数える対象 |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\RateLimit;
+
+$limit = new RateLimit('download', 10, 86400);
+$this->page['downloads_left'] = $limit->remaining((string) $this->getSession('member_id'));
+```

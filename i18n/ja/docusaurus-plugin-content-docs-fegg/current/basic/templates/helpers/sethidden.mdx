@@ -1,0 +1,64 @@
+---
+sidebar_position: 2
+---
+
+# Application::setHidden
+
+> hiddenの入力に使う値を設定します
+
+## 説明 {#description}
+
+```php
+public void Application::setHidden( mixed $name, [ mixed $value = "" ] )
+public void Application::unsetHidden( string $name )
+```
+
+`setHidden()`は、`{{ hidden }}`タグが`<input type="hidden">`として出力する値を保存します。`unsetHidden()`は、保存した値を取り除きます。
+
+名前と値はHTMLエスケープされます（すでにエスケープ済みの値は、二重にはエスケープしません）。配列の値は要素ごとに1つの入力として出力し、名前は`tags[0]`、`tags[1]`のようになります。
+
+[Hidden](../rules/hidden.mdx)も参照してください。
+
+## 引数 {#arguments}
+
+| 名前   | データ型       | デフォルト | 備考 |
+| ------ | -------------- | ------- | ------- |
+| $name  | string / array |         | hiddenの名前。`name => value`の配列を渡すと、複数をまとめて設定します |
+| $value | string / array | ""      | hiddenの値（`$name`が配列のときは無視します） |
+
+## 例 {#example}
+
+```php title="Controller"
+$this->setHidden('internal_id', $internalId);
+```
+
+```html title="Template"
+{{ hidden }}
+```
+
+```html title="Output"
+<input type="hidden" name="internal_id" value="12">
+```
+
+### 複数の値を設定する {#assigning-multiple-values}
+
+```php title="Controller"
+$this->setHidden(array(
+    'foo'  => 'bar',
+    'tags' => array('a', 'b'),
+));
+```
+
+```html title="Template"
+{{ hidden }}
+```
+
+```html title="Output"
+<input type="hidden" name="foo" value="bar"><input type="hidden" name="tags[0]" value="a"><input type="hidden" name="tags[1]" value="b">
+```
+
+### 値を取り除く {#removing-a-value}
+
+```php title="Controller"
+$this->unsetHidden('internal_id');
+```

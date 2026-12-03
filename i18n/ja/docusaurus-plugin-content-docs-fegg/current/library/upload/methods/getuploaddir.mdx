@@ -1,0 +1,26 @@
+---
+sidebar_position: 3
+---
+
+# Upload::getUploadDir
+
+> アップロードディレクトリを取得します
+
+## 説明 {#description}
+
+```php
+public string Upload::getUploadDir()
+```
+
+[Upload::setUploadDir](./setuploaddir.mdx)で設定したディレクトリを返します。設定していなければ空文字列を返します。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Upload;
+
+$upload = new Upload();
+$upload->setUploadDir('path/to/up_dir');
+
+echo $upload->getUploadDir(); // -> "path/to/up_dir"
+```

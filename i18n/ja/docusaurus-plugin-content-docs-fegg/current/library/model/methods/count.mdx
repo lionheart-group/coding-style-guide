@@ -1,0 +1,35 @@
+---
+sidebar_position: 38
+---
+
+# Model::count
+
+> 条件に合う行の数を取得します
+
+## 説明 {#description}
+
+```php
+public int Model::count()
+```
+
+条件に合う行の数を返します。[group](./group.mdx)や[having](./having.mdx)を使っている場合は、グループの数を返します。[order](./order.mdx)と[limit](./limit.mdx)は無視します。
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+$count = $model->count();
+// -> 23
+
+$count = $model->where('category = ?', 2)->count();
+// -> 7
+
+// Number of categories
+$count = $model->group('category')->count();
+// -> 3
+```

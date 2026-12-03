@@ -1,0 +1,45 @@
+---
+sidebar_position: 2
+---
+
+# Csv::download
+
+> 行をCSVファイルとしてダウンロードさせ、レスポンスを終了します
+
+## 説明 {#description}
+
+```php
+public static void Csv::download( string $fileName, iterable $rows [, array $options = array() ] )
+```
+
+`$rows`を保存用のCSVファイルとして送信し、レスポンスを終了します（`displayPage()`と同じく`Fegg\Http\Halt`を投げます）。この後のコードは実行されません。
+
+行は1行ずつ書き出し、出力はバッファリングしません。ジェネレーターを渡せば、多くの行をすべてメモリに載せずに送信できます。レスポンスは`Content-Type: text/csv`（charsetは`UTF-8`または`Shift_JIS`）と`Cache-Control: private, no-store`で送信します。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --------- | --------- | --------- | ------- |
+| $fileName | string    |           | ブラウザの保存ダイアログに表示する名前（日本語も使えます） |
+| $rows     | iterable  |           | 行（[toString()](./tostring.mdx)と同じ） |
+| $options  | array     | `array()` | `header`、`encoding`、`escape_formulas`（[toString()](./tostring.mdx#options)を参照） |
+
+## 例 {#example}
+
+```php title="CMS controller"
+use Fegg\Tool\Csv;
+
+public function export()
+{
+    $rows = function () {
+        foreach ($this->_model->order('post_date', 'desc')->all() as $row) {
+            yield array($row['title'], $row['category'], $row['post_date']);
+        }
+    };
+    Csv::download('ニュース_' . date('Ymd') . '.csv', $rows(), array(
+        'header' => array('タイトル', 'カテゴリー', '投稿日'),
+    ));
+}
+```
+
+インポートの`'columns'`で受け付けるのと同じ見出しを書き出してください。そうすると、書き出したファイルを編集してそのまま戻せます（[ファイルのインポート](../index.mdx#importing-a-file)を参照）。

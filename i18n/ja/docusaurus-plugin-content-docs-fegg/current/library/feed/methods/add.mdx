@@ -1,0 +1,49 @@
+---
+sidebar_position: 2
+---
+
+# Feed::add
+
+> 投稿を追加します
+
+## 説明 {#description}
+
+```php
+public Feed Feed::add( array $item )
+```
+
+投稿を追加し、フィード自身を返すので、呼び出しをつなげて書けます。投稿は追加した順に書き出されるので、新しいものから追加してください。
+
+投稿にタイトルもリンクもない場合や、日付を読み取れない場合は`\InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考 |
+| ----- | -------- | ---------- | ---- |
+| $item | array    |            | 下記を参照 |
+
+### `$item`のキー {#item}
+
+| キー        | 備考 |
+| ----------- | ---- |
+| title       | 投稿のタイトル |
+| link        | 投稿のパスまたはURL |
+| date        | データベースの`'Y-m-d H:i:s'`、Unix時間、または日付オブジェクト。空や`'0000-00-00 00:00:00'`なら日付なし |
+| content     | 投稿のHTML。`<content:encoded>`に書き出します。`src="/…"`と`href="/…"`にはドメインを付けます |
+| description | プレーンテキスト。省略すると`content`から作ります（[出力の内容](../index.mdx#what-is-written)を参照） |
+| category    | 名前1つ、または名前の配列 |
+| guid        | 投稿のID。デフォルトはリンク（`isPermaLink="true"`） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Feed;
+
+$feed->add(array(
+    'title'    => $row['title'],
+    'link'     => '/news/post_' . $row['news_id'] . '.html',
+    'date'     => $row['post_date'],
+    'category' => array('お知らせ', 'イベント'),
+    'content'  => $row['content'],
+));
+```

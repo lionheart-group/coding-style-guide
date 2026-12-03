@@ -1,0 +1,45 @@
+---
+sidebar_position: 7
+---
+
+# ベースURL
+
+> base, base_url, current_url
+
+## 説明 {#description}
+
+```html
+{{ base }}
+{{ base_url }}
+{{ current_url }}
+```
+
+| タグ | 出力 | 例 |
+| --- | --- | --- |
+| `{{ base }}` | サイトのルートのURLパス。末尾のスラッシュは付きません。サイトがドキュメントルートにあるときは空です | （空）、`/sub` |
+| `{{ base_url }}` | スキーム、ホスト（とポート）に`{{ base }}`を加えたもの。サイトのルートの絶対URLです | `https://example.com`、`https://example.com/sub` |
+| `{{ current_url }}` | 現在のリクエストの絶対URL。クエリ文字列も含みます | `https://example.com/news/?p=2` |
+
+3つともHTMLエスケープされます。
+
+リンクはすべて`{{ base }}/`から書き始めます。こうしておけば、サブディレクトリに設置してもサイトが動きます。サイトのCSS、JS、画像は`{{ $site.assets }}/`で書きます。`{{ $site.assets }}`には`{{ base }}`がすでに含まれています（[サイト](../index.mdx#sites)を参照）。絶対URLが必要な場所（canonical、OGP）では、`{{ base_url }}`と`{{ current_url }}`を使います。
+
+## 例 {#example}
+
+```html title="Template"
+<link rel="stylesheet" href="{{ $site.assets }}/css/style.css">
+<a href="{{ base }}/news/">News</a>
+<img src="{{ $site.assets }}/img/common/pc/logo.png" alt="">
+
+<link rel="canonical" href="{{ current_url }}">
+<meta property="og:image" content="{{ base_url }}/_fegg/site/template/main/img/ogp.png">
+```
+
+```html title="Output (site at https://example.com/, page /news/?p=2)"
+<link rel="stylesheet" href="/_fegg/site/template/main/css/style.css">
+<a href="/news/">News</a>
+<img src="/_fegg/site/template/main/img/common/pc/logo.png" alt="">
+
+<link rel="canonical" href="https://example.com/news/?p=2">
+<meta property="og:image" content="https://example.com/_fegg/site/template/main/img/ogp.png">
+```

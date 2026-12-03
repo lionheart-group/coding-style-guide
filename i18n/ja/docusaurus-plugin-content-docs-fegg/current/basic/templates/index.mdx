@@ -1,0 +1,112 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList, SiblingDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# テンプレートについて
+
+Feggには独自のテンプレートエンジンがあり、アプリケーションのコード（PHP）と表示（HTML/CSS）を分けて書けます。テンプレート（`.tpl`）は、`{{ ... }}`タグを含むHTMLです。FeggはテンプレートをPHPにコンパイルしてキャッシュし、コントローラーがページを表示するときに実行します。
+
+```html title="htdocs/_fegg/site/template/main/tpl/news/detail.tpl"
+{{ transclude '/template/siteframe' }}
+
+{{ section contents }}
+<h1>{{ $page.data.title }}</h1>
+<p>{{ $page.data.post_date|feggDate:'Y/m/d' }}</p>
+{{ end section contents }}
+```
+
+## テンプレートの置き場所 {#where-templates-live}
+
+サイトごとに`htdocs/_fegg/site/template/<site>/`というフォルダーが1つあります（`main`は`/`のサイトです）。CMSのフォルダー`cms/`も同じ構成です。
+
+```yaml
+site/template/
+    main/
+        tpl/            # templates (index.tpl, template/siteframe.tpl, include/, news/ ...)
+        scss/           # styles, built into css/ by npm run build:scss
+        css/ js/ img/   # served from /_fegg/site/template/main/ ({{ $site.assets }}); .htaccess
+    cms/
+        tpl/            # the project's CMS templates, and overrides of core/template/cms/ (without its cms/)
+        scss/           # unique.scss, the project's CMS styles
+```
+
+| ディレクトリ | 管理するもの |
+| --- | --- |
+| `htdocs/_fegg/site/template/` | プロジェクト。テンプレートはここに置きます。 |
+| `htdocs/_fegg/core/template/` | コア（CMSの画面）。`fegg-cli core:update`で置き換わるので、編集しないでください。 |
+
+テンプレート名には拡張子`.tpl`を付けず、URLが属するサイトの`tpl/`からの相対パスで書きます。`site/template/main/tpl/news/detail.tpl`を表示するには、コントローラーで次のように書きます。
+
+```php title="htdocs/_fegg/site/src/Controller/News.php"
+$this->displayPage('news/detail');
+```
+
+CMSのテンプレートは、`cms/`で始まる名前のまま指定します。`displayPage('cms/news/lists')`は`site/template/cms/tpl/news/lists.tpl`を探し、なければ`core/template/cms/news/lists.tpl`を読み込みます。コアのテンプレートを変えるときは、`core/template/cms/`の下と同じパスで`site/template/cms/tpl/`にコピーし、コピーを編集します。プロジェクトのファイルが優先されます。
+
+多言語サイト（設定で`default_language`と`support_language`を指定している場合）では、名前の前に言語コードが付きます。`news/detail`は`site/template/main/tpl/<language code>/news/detail.tpl`から読み込まれます。
+
+`include`と`transclude`のパスは、`/`で始まる書き方（サイトの`tpl/`からの相対パス）をおすすめします。詳しくは[インクルード](./rules/include.mdx#paths)を参照してください。
+
+## サイト {#sites}
+
+1つのプロジェクトに複数のサイトを置けます。たとえば、`/`のコーポレートサイト、`/recruit/`の採用サイト、ランディングページです。サイトは`site/config/sites.php`に1行ずつ書きます。
+
+```php title="htdocs/_fegg/site/config/sites.php"
+$sites['main']    = array('path' => '/');
+$sites['recruit'] = array('path' => '/recruit/', 'info' => array('name' => '採用サイト', 'title' => '採用情報 | 会社名'));
+```
+
+- リクエストは、URLと最も長く一致するパスを持つサイトに属します。CMS（`/cms/`）は`/`のサイトに属します。
+- [`./fegg-cli site:create recruit /recruit/`](../../first/cli.mdx#site-create)は、ひな形のフォルダーから`site/template/recruit/`を作り、`sites.php`と`route.php`に行を追加します。`./fegg-cli site:list`でサイトの一覧を表示できます。
+- `'info'`は、そのサイトについて`site_info.php`（全サイト共通の値）を上書きします。
+- テンプレートでは`$site.key`（`recruit`）、`$site.home`（`/recruit/`）、`$site.assets`（`/_fegg/site/template/recruit`）が使えます。
+
+```html
+<link rel="stylesheet" href="{{ $site.assets }}/css/style.css?v={{ $site.version }}">
+<img src="{{ $site.assets }}/img/views/about/pc/main.jpg" alt="">
+```
+
+- Webで配信されるのは、`css/`、`js/`、`img/`、`font/`にあるCSS、JS、画像、フォントだけです（ルートの`.htaccess`とフォルダー自身の`.htaccess`で許可しています）。`tpl/`、`scss/`などは、`_fegg/`のほかの部分と同じくアクセスできません。`css/`はビルドで作られ、リポジトリには含めません。ライブラリのCSSは、そのJSと同じ場所（`js/vendor/swiper/`）に置きます。
+- `npm run build:scss`は、各フォルダーの`scss/*.scss`をその`css/`にビルドします（CMSの`unique.scss`も含みます）。サイトを追加しても設定は不要です。
+- サイト同士でSCSSは共有しません。サイトごとに独自のfoundation（値、mixin、ブレークポイント）を持ちます。
+- コントローラーは、これまでどおりURLから決まります。`/recruit/jobs/`なら`site/src/Controller/Recruit/Jobs.php`です。`Page`へのルートを書く方法もあります（`$route['recruit/jobs/'] = 'page/render/jobs'`で`recruit/tpl/jobs.tpl`を表示します。[静的ページ](../url.mdx#static-pages)を参照）。
+
+## キャッシュ {#cache}
+
+コンパイルしたテンプレートは`htdocs/_fegg/site/data/cache/template/`にキャッシュされます。このディレクトリには、Webサーバーから書き込めるようにしておく必要があります。テンプレート、`transclude`の親テンプレート、テンプレートのコンパイラーのいずれかが変わると（更新日時かサイズが変わると）、キャッシュファイルは自動で作り直されます。手で削除する必要はありません。
+
+## テンプレートのチェック {#checking-templates}
+
+テンプレートを書いたり編集したりしたら、次のコマンドを実行します。
+
+```bash
+./fegg-cli template:lint
+```
+
+すべてのテンプレートを実行せずにコンパイルし、未知のタグ、閉じていないブロック、見つからない`include`/`transclude`の対象、定義されていない修飾子、安全でない出力を、`.tpl`の行番号付きで報告します。[Lintとエラー](./lint.mdx)を参照してください。
+
+## 表示関数 {#display-methods}
+
+表示関数は、コントローラーからテンプレートを表示します。ページには`displayPage`を使います。テンプレートが前提とする変数を設定してくれるためです。
+
+<CategoryDocCardList label="表示関数" />
+
+## テンプレートのヘルパー関数 {#template-helper-methods}
+
+テンプレートのヘルパー関数は、特別な値（サイト情報、hiddenの入力、HTTPヘッダー）をコントローラーから渡します。
+
+<CategoryDocCardList label="ヘルパー関数" />
+
+## テンプレート記法 {#template-rules}
+
+テンプレートに書けるタグです。
+
+<CategoryDocCardList label="テンプレート記法" />
+
+## 修飾子、セキュリティ、Lint {#modifiers-security-and-lint}
+
+修飾子は、値を出力する前に変換します。セキュリティのページでは、HTMLの場所ごとに必要なエスケープを説明しています。Lintのページには、`fegg-cli template:lint`のチェック項目と、テンプレートのエラーがどう報告されるかをまとめています。
+
+<SiblingDocCardList ids={["modifiers", "security", "lint"]} />

@@ -1,0 +1,288 @@
+---
+sidebar_position: 2
+---
+
+# コントローラー
+
+## コントローラーについて {#about-controller}
+
+### コントローラーとは {#what-is-a-controller}
+
+コントローラーは、リクエストを処理するクラスです。Feggは、URLから呼び出すコントローラークラスとその関数を決めます（[URL](./url.mdx)を参照）。
+
+```
+https://example.com/foo/bar/
+```
+
+このURLでは、Feggは`htdocs/_fegg/site/src/Controller/Foo.php`を読み込み、その`bar()`関数を呼び出します。
+
+```php title="htdocs/_fegg/site/src/Controller/Foo.php"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+class Foo extends Controller
+{
+    public function bar()
+    {
+        // process here...
+    }
+}
+```
+
+### ファイル、名前空間、クラス {#file-namespace-and-class}
+
+コントローラーのファイルは、どれも同じ決まりに従います。
+
+- ファイルは`htdocs/_fegg/site/src/Controller/`に置き、ファイル名はクラス名と同じにします（`Foo.php`で`class Foo`を宣言します）。
+- 名前空間は`Site\Controller`です。**サブディレクトリは名前空間になります**。`site/src/Controller/Cms/News.php`では、`namespace Site\Controller\Cms;`と`class News`を宣言します。
+- 名前空間の次の行には`defined('FEGG_CORE_DIR') || exit;`を書きます。これは`htdocs/_fegg/`の下のすべてのPHPファイルに必須です。URLでファイルを直接リクエストされたときに、ファイルが実行されないようにします。
+- クラスは、プロジェクトのベースクラスである`Controller`を継承します。
+
+```php title="htdocs/_fegg/site/src/Controller/Cms/News.php"
+<?php
+namespace Site\Controller\Cms;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Cms\Helper;
+use Fegg\Model;
+use Site\Controller\Controller; // the base class is in the parent namespace
+
+class News extends Controller
+{
+    // ...
+}
+```
+
+### ベースクラス {#base-classes}
+
+コントローラーには**公開ページ**と**CMS画面**の2種類があり、それぞれにベースクラスがあります。
+
+```
+Fegg\Application                                  core/src/Application.php
+└ Fegg\Controller\Controller (abstract)            core/src/Controller/Controller.php
+  ├ Site\Controller\Controller (abstract)          site/src/Controller/Controller.php       public pages
+  │ └ Site\Controller\Index, News, Contact, ...
+  └ Fegg\Controller\Cms\Controller (abstract)      core/src/Controller/Cms/Controller.php   CMS screens (core)
+    ├ Fegg\Controller\Cms\Image, Media, Login, ...
+    └ Site\Controller\Cms\Controller (abstract)    site/src/Controller/Cms/Controller.php   CMS screens (project)
+      └ Site\Controller\Cms\News, Lab, ...
+```
+
+- `Fegg\Application`には、`$this->...`で呼び出す関数があります。[リクエストパラメーター](./parameters/index.mdx)、テンプレート（`displayPage()`など）、`redirect()`、`loadConfig()`などです。
+- `Fegg\Controller\Controller`（コア）は、`__init()`で`site/config/category_info.php`と`site/config/site_info.php`を読み込みます。CMSが使うプロパティ`$_model`と`$_lh`もここで宣言しています。
+- `Site\Controller\Controller`（サイト）は、プロジェクトで自由に書けるクラスで、**公開ページ**のベースです。すべての公開ページに必要な処理（共通のassignなど）はここに書きます。
+- `Fegg\Controller\Cms\Controller`（コア）と`Site\Controller\Cms\Controller`（サイト）は、**CMS画面**のベースです。[CMSのコントローラー](./cms/controllers.mdx)を参照してください。プロジェクトのすべてのCMS画面に必要な処理は、`Site\Controller\Cms\Controller`に書きます。
+
+```php title="htdocs/_fegg/site/src/Controller/Controller.php"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+abstract class Controller extends \Fegg\Controller\Controller
+{
+    public function __init()
+    {
+        parent::__init();
+
+        // Shared by every page of the site
+        $this->page['year'] = date('Y');
+    }
+}
+```
+
+### アクションになる関数 {#which-methods-are-actions}
+
+URLから呼び出せるのは、コントローラー自身のアクションだけです。次の条件をすべて満たす関数がアクションになります。
+
+- `public`で、`static`ではない。
+- コントローラー自身（または、上記のベースクラス以外の親クラス）で宣言されている。`Fegg\Controller\Controller`、`Site\Controller\Controller`と2つのCMSのベースクラスで宣言された関数は、コントローラーで上書きしてもアクションになりません。
+- `Fegg\Application`の関数と同じ名前ではない。`mail`、`in`、`redirect`、`halt`、`setSession`、`setCookie`、`displayPage`などをURLのセグメントにすると404になります。
+- `_`で始まらない（`__init()`、`_validatePostedData()`）。
+
+それ以外は404になります。共通の処理はベースクラスに`protected`の関数として置きます。複数のコントローラーで使うアクションは、それぞれのコントローラーに書きます（中で共通の関数を呼び出せます）。
+
+### コンストラクタ {#constructor}
+
+コンストラクタは省略できます。書く場合は、親のコンストラクタを呼び出してください。親のコンストラクタは、設定の読み込み、エラー処理と言語の設定をします。
+
+```php
+public function __construct()
+{
+    parent::__construct();
+}
+```
+
+### 初期化 {#initialize}
+
+`__init()`は、コンストラクタの後、URLが指す関数の前に呼ばれます。`$this->...`（たとえば`$this->in()`）は、コンストラクタではなくここで使います。
+
+**必ず最初に`parent::__init()`を呼び出してください。** 呼び出さないと、`site_info.php`と`category_info.php`が読み込まれません。
+
+```php
+public function __init()
+{
+    parent::__init();
+
+    $this->_lh = new Helper();
+    $this->_model = new Model(false, array(
+        'table'   => 'cms_news',
+        'id'      => 'news_id',
+        'visible' => 'visible',
+    ));
+}
+```
+
+:::note
+
+コントローラーで必要なければ、`__init()`は省略できます。その場合は、親の`__init()`が自動で呼ばれます。
+
+:::
+
+### 関数 {#method}
+
+URLの2つ目のセグメントで関数を指定します。空の場合は`index()`が呼ばれます（[URL](./url.mdx)を参照）。アクションではない名前のセグメント（[アクションになる関数](#which-methods-are-actions)を参照）では、404ページを表示します。
+
+### 引数 {#arguments}
+
+関数名より後のセグメントは、文字列として関数に渡されます。
+
+```php
+// $param1 is "bar" and $param2 is "baz"
+//   for https://example.com/foo/show/bar/baz/
+public function show($param1 = '', $param2 = '')
+{
+    echo $param1; // bar
+    echo $param2; // baz
+}
+```
+
+引数にはデフォルト値を付けてください。訪問者はセグメントの少ないURLをいつでも開けます。必須の引数が足りないとエラー（HTTP 500）になります。
+
+### レスポンスの終了 {#ending-a-response}
+
+[displayPage()](./templates/methods/displaypage.mdx)、[redirect()](./others/redirect/redirect.mdx)、`requirePost()`、Basic認証、CMSのログインチェックは、`Fegg\Http\Halt`を投げてレスポンスを終了します。ディスパッチャーがこれを捕捉し、セッションを書き込んで出力を送ります。その後のコードは実行されません。
+
+コントローラーの処理を自分で止めるときは、`exit`ではなく`$this->halt()`を呼び出します。引数があればそれを出力し、同じ方法でレスポンスを終了します。
+
+```php
+public function ping()
+{
+    header('Content-Type: text/plain; charset=utf-8');
+    $this->halt('pong');   // not: echo 'pong'; exit;
+}
+```
+
+`exit`では、セッションの書き込みとバッファした出力の送信が行われません。`halt()`はどちらも行い、コードのテストもしやすくなります。
+
+`Halt`は`\Exception`ではなく`\Error`を継承しています。そのため、`catch (\Exception $e)`ではリダイレクトは止まりません。一方、`displayPage()`や`redirect()`を`catch (\Throwable $e)`で囲むと捕捉してしまうので、先に投げ直してください。
+
+```php
+try {
+    $this->_import($file);
+    $this->redirect('/cms/import/done/');
+} catch (\Fegg\Http\Halt $halt) {
+    throw $halt;   // the redirect: let it through
+} catch (\Throwable $e) {
+    \Fegg\Log::error('Import failed', array('exception' => $e));
+    $this->displayPage('cms/import/error');
+}
+```
+
+## ほかのクラスを使う {#using-other-classes}
+
+クラスはオートロードされます。`use`でインポートするか、先頭に`\`を付けた完全な名前で書き、`new`で作ります。
+
+```php
+use Fegg\Cms\Helper;
+use Fegg\Model;
+use Fegg\Tool\Validation;
+
+$this->_lh   = new Helper('news');
+$validation  = new Validation();
+$upload      = new \Fegg\Tool\Upload();
+$cart        = new \Site\Shop\Cart();   // htdocs/_fegg/site/src/Shop/Cart.php
+```
+
+名前空間の中では、**PHP自身のクラスと定数の前に`\`を付けます**。付けないと、PHPは現在の名前空間からクラスを探し（`Site\Controller\Exception`）、見つからずにエラーになります。
+
+```php
+throw new \Exception('Something went wrong');
+$date = new \DateTime('now');
+$statement->bindValue(1, $id, \PDO::PARAM_INT);
+```
+
+Feggの例外は、`\Fegg\Database\QueryException`や`\Fegg\Template\TemplateException`のように完全な名前で捕捉します。
+
+## 日付とタイムゾーン {#dates-and-time-zone}
+
+日付はPHPの`DateTimeImmutable`で扱い、テンプレートの修飾子`feggDate`で出力します。
+
+```php
+$deadline = (new \DateTimeImmutable('2026-04-01 10:00:00'))->modify('+7 day')->format('Y-m-d H:i:s');
+$lastDay  = (new \DateTimeImmutable('2026-02-10'))->format('t');                     // "28"
+$days     = (new \DateTimeImmutable('2026-04-01'))->diff(new \DateTimeImmutable('2026-04-10'))->days; // 9
+```
+
+アプリケーションのタイムゾーンは、**起動時に1回だけ**、`site/config/settings.php`の`$settings['timezone']`から設定します（デフォルトは`FEGG_DEFAULT_TIMEZONE`の`Asia/Tokyo`）。`date()`、`DateTimeImmutable`、`feggDate`はどれもこのタイムゾーンを使い、Feggの関数が後から変えることはありません。
+
+- `$this->getDatetime($format = 'Y-m-d H:i:s', $timeZone = '')`と`$this->convertDatetime($date, $fromTimezone, $toTimezone)`は、それぞれ専用の`DateTime`オブジェクトで計算します。
+- `convertDatetime()`は、読み取れない日付には`''`を返します。
+
+```php title="Controller"
+echo $this->getDatetime('Y-m-d H:i', 'UTC');                                        // now, in UTC
+echo $this->convertDatetime('2026-04-01 09:00:00', 'Asia/Tokyo', 'Europe/London');  // 2026-04-01 01:00:00
+echo $this->convertDatetime('not a date', 'Asia/Tokyo', 'UTC');                     // ''
+```
+
+## CMS画面 {#cms-screens}
+
+CMS画面は`Site\Controller\Cms\Controller`を継承します。このクラスがログインと、すべてのPOSTのCSRFトークンをチェックします。データを変更するアクションは、どれも最初に`$this->requirePost()`を呼び出します。[CMSのコントローラー](./cms/controllers.mdx)を参照してください。コアのCMS画面を変更する方法もそこで説明しています。
+
+## コントローラークラスのひな形 {#template-of-controller-class}
+
+```php title="htdocs/_fegg/site/src/Controller/Index.php"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Cms\Helper;
+use Fegg\Model;
+
+class Index extends Controller
+{
+    public function __init()
+    {
+        parent::__init();
+
+        $this->_lh = new Helper();
+        $this->_model = new Model(false, array(
+            'table'   => 'cms_news',
+            'id'      => 'news_id',
+            'visible' => 'visible',
+        ));
+    }
+
+    // Not an action: private, and the name starts with _
+    private function _common()
+    {
+    }
+
+    // https://example.com/
+    public function index()
+    {
+        $this->_common();
+
+        $this->page['news'] = $this->_model
+            ->order('post_date', 'desc')
+            ->limit(5)
+            ->all();
+
+        $this->displayPage('index');   // site/template/main/tpl/index.tpl
+    }
+}
+```

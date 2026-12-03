@@ -1,0 +1,82 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# はじめに
+
+> 画像のリサイズとトリミング
+
+`Fegg\Tool\Trim`は、GD拡張を使ってJPEG、GIF、PNGの画像をリサイズ・トリミングします。JPEG画像は、Exifの向きの情報に合わせて回転します。
+
+## 使用方法 {#how-to-use}
+
+`Fegg\Tool\Trim`をインポートし、`new`で作成します。[Trim::setImage](./methods/setimage.mdx)で元の画像と出力先のパスを設定し、`resize*`のメソッドのどれかでリサイズします。最後に[Trim::create](./methods/create.mdx)で保存するか、[Trim::output](./methods/output.mdx)で保存せずに送ります。
+
+```php title="Controller"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Tool\Trim;
+
+class Thumbnail extends Controller
+{
+    public function index()
+    {
+        $trim = new Trim();
+        try {
+            $trim->setImage('path/to/image.jpg', 'path/to/thumbnail/300_300.jpg');
+        } catch (\RuntimeException $e) {
+            http_response_code(404);
+            $this->halt('Not Found');
+        }
+
+        $trim->resizeTrim(300, 300, 'm');
+        if ($trim->create()) {
+            // Output the saved image to the browser
+            $trim->view();
+        }
+        $this->halt();
+    }
+}
+```
+
+## CMSの画像を別のサイズで表示する {#images-of-the-cms-in-other-sizes}
+
+CMSでアップロードした画像は、`/_fegg/site/up_dir/image/12/i-300_200.jpg`のようなURLで別のサイズで表示できます。このURLは`getImageUrl`修飾子で作ります（`{{ $page.data.image_id|getImageUrl:300:200 }}`）。
+
+```
+/_fegg/site/up_dir/image/{id}/{type}-{width}_{height}.{jpg|png|gif}
+/_fegg/site/up_dir/image/{id}/{type}-{width}.{jpg|png|gif}
+/_fegg/site/up_dir/image/{id}/{type}.{jpg|png|gif}
+```
+
+まだないサイズは、`Fegg\Controller\Up_dir::image()`がこのクラスで作り、そのパスに保存します。次からのリクエストには、保存したファイルを返します。
+
+| type | メソッド | 結果 |
+| --- | --- | --- |
+| `i` | [Trim::resize](./methods/resize.mdx) | 比率を保ち、サイズ内に収める |
+| `c` | [Trim::resizeFill](./methods/resizefill.mdx) | ちょうどそのサイズにし、余白は白または透明にする |
+| `f` | [Trim::resizeForce](./methods/resizeforce.mdx) | サイズに合わせて引き伸ばす |
+| `lt` `t` `rt` `l` `m` `r` `lb` `b` `rb` | [Trim::resizeTrim](./methods/resizetrim.mdx) | サイズ全体を埋め、画像のその部分を残す |
+
+幅や高さを省略すると、元の画像の幅・高さになります。これ以外の名前（`x-10.jpg`、`I-10.JPG`）、存在しない画像ID、画像でないファイルは404になります。
+
+`htdocs/_fegg/site/config/upload_dir.php`の2つの設定で、誰かがいろいろなサイズを要求してディスクやメモリを使い切ることを防ぎます。
+
+| キー | デフォルト | 備考 |
+| --- | --- | --- |
+| `image_max` | 2000 | 指定できる幅・高さの最大値。これより大きいと404になります |
+| `image_cache_max` | 50 | 1つの画像について保存するサイズの数。これを超えると、新しいサイズはリクエストのたびに作り（[Trim::output](./methods/output.mdx)）、保存しません |
+
+```php title="htdocs/_fegg/site/config/upload_dir.php"
+$upload_dir['image_max']       = 2000;
+$upload_dir['image_cache_max'] = 50;
+```
+
+## 関数 {#methods}
+
+<CategoryDocCardList label="関数" />

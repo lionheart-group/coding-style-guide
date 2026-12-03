@@ -1,0 +1,34 @@
+---
+sidebar_position: 49
+---
+
+# Model::delete
+
+> 主キーを指定して行を削除します（論理削除）
+
+## 説明 {#description}
+
+```php
+public int Model::delete( mixed $id )
+```
+
+主キーが`$id`の行を論理削除します。`valid = 0`にし（`modified`も更新します）、以後の読み込みではその行を返しません。戻り値は更新した行数です。テーブルから行を消すときは[erase](./erase.mdx)を使います。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考                       |
+| ---- | -------- | ---------- | -------------------------- |
+| $id  | mixed    |            | 削除する行の主キーの値     |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+$deleted = $model->delete(1);
+// -> 1
+```

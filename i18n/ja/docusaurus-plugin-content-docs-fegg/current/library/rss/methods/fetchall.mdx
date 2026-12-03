@@ -1,0 +1,34 @@
+---
+sidebar_position: 3
+---
+
+# RSS::fetchAll
+
+> フィードの残りのエントリーを取得します
+
+## 説明 {#description}
+
+```php
+public array RSS::fetchAll( [ int $max = 0 ] )
+```
+
+残りのエントリー（[エントリーのデータ](../index.mdx#entry-data)を参照）を配列で返します。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考                                            |
+| ---- | -------- | ---------- | ----------------------------------------------- |
+| $max | int      | 0          | 取得するエントリーの最大数。`0`はすべて         |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\RSS;
+
+$rss = new RSS('https://example.com/feed');
+$posts = $rss->fetchAll(5);
+
+foreach ($posts as $post) {
+    // $post['title'], $post['link'], $post['datetime'] ...
+}
+```

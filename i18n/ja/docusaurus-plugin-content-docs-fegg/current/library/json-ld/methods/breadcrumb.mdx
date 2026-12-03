@@ -1,0 +1,47 @@
+---
+sidebar_position: 4
+---
+
+# JsonLd::breadcrumb
+
+> ページのパンくずリスト
+
+## 説明 {#description}
+
+```php
+public static array JsonLd::breadcrumb( array $items )
+```
+
+`BreadcrumbList`の項目を返します。`$items`は`name => path`の配列で、トップページから現在のページまで順に並べます。位置は1から番号を振ります。パスは絶対URLになります。現在のページはパスを`''`にでき、その場合はURLなしで書き出します。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考 |
+| ------ | -------- | ---------- | ---- |
+| $items | array    |            | 順に並べた`array('Name' => '/path/', ...)` |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\JsonLd;
+
+JsonLd::breadcrumb(array(
+    'ホーム'       => '/',
+    'ニュース'     => '/news/',
+    $data['title'] => '',
+));
+```
+
+```json title="Output"
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://www.example.com/" },
+        { "@type": "ListItem", "position": 2, "name": "ニュース", "item": "https://www.example.com/news/" },
+        { "@type": "ListItem", "position": 3, "name": "New shop" }
+    ]
+}
+```
+
+名前は配列のキーなので、同じ名前の項目を2つは入れられません。ページに表示しているのと同じパンくずリストを書いてください。

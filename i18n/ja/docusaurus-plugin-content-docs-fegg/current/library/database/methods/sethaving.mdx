@@ -1,0 +1,36 @@
+---
+sidebar_position: 23
+---
+
+# Pdo::setHaving
+
+> HAVINGの条件を設定します
+
+## 説明 {#description}
+
+```php
+public self Pdo::setHaving( string $query, [ mixed ...$parameters ] )
+```
+
+HAVING句に条件を追加します。[setGroup](./setgroup.mdx)と一緒に使います。値の渡し方は[setWhere](./setwhere.mdx)と同じで、プレースホルダー1つにつき値を1つ渡し、配列を渡すとそのプレースホルダーが展開されます。
+
+## 引数 {#arguments}
+
+| 名前           | データ型 | デフォルト | 備考                                          |
+| -------------- | -------- | ---------- | --------------------------------------------- |
+| $query         | string   |            | `?`プレースホルダーを含む条件                 |
+| ...$parameters | mixed    |            | プレースホルダーごとの値（または値の配列）    |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Select category, count(*) AS n From "cms_news" Where "cms_news".valid = 1 Group By category Having count(*) > ?
+$rows = $db->setItem('category, count(*) AS n')
+    ->setGroup('category')
+    ->setHaving('count(*) > ?', 3)
+    ->select('cms_news')
+    ->execute()
+    ->all();
+```

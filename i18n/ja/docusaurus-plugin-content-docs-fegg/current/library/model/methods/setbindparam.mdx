@@ -1,0 +1,41 @@
+---
+sidebar_position: 8
+---
+
+# Model::setBindParam
+
+> バインドの型を設定します
+
+## 説明 {#description}
+
+```php
+public self Model::setBindParam( array $bind )
+```
+
+それまでに設定したバインドの型を、すべて置き換えます。型と変換の内容は[addBindParam](./addbindparam.mdx)を参照してください。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考                            |
+| ----- | -------- | ---------- | ------------------------------- |
+| $bind | array    |            | バインドの型（`column => type`）|
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model();
+$model->setBindParam(array(
+    'image_id'  => 'INTEGER',
+    'file_id'   => 'INTEGER',
+    'post_date' => 'DATETIME',
+));
+
+// Same as the following
+$model = new Model(false, array(
+    'bind' => array(
+        'image_id'  => 'INTEGER',
+        'file_id'   => 'INTEGER',
+        'post_date' => 'DATETIME',
+    ),
+));
+```

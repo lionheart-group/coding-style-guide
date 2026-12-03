@@ -1,0 +1,30 @@
+---
+sidebar_position: 51
+---
+
+# Pdo::rollBack
+
+> 開いているトランザクションをロールバックします
+
+## 説明 {#description}
+
+```php
+public void Pdo::rollBack()
+```
+
+[beginTransaction](./begintransaction.mdx)以降の書き込みをすべて取り消します。ロールバックはどのインスタンスからでもできます。トランザクションが開かれていないときは`LogicException`を投げます。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$db->beginTransaction();
+try {
+    $db->setValues(array('title' => 'A'))->insert('cms_news')->execute();
+    $db->commit();
+} catch (\Throwable $e) {
+    $db->rollBack();
+    throw $e;
+}
+```

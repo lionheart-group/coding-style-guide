@@ -1,0 +1,35 @@
+---
+sidebar_position: 11
+---
+
+# Mail::setDebugFlag
+
+> メールを送信せずにログファイルに書き込みます
+
+## 説明 {#description}
+
+```php
+public self Mail::setDebugFlag( boolean $is_debug, [ string $log_name = null ] )
+```
+
+`$is_debug`が`true`のとき、[Mail::send](./send.mdx)はメールを送らず、メッセージ全体をログファイルに書き込みます。ログファイルは`$log_name`、指定がなければログディレクトリの`mail.log`（`htdocs/_fegg/site/data/log/mail.log`、または`FEGG_LOG_DIR`のディレクトリ）です。使うファイルは[Mail::logFile](./logfile.mdx)で取得できます。
+
+## 引数 {#arguments}
+
+| 名前      | データ型 | デフォルト | 備考                       |
+| --------- | -------- | ---------- | -------------------------- |
+| $is_debug | boolean  |            | `true`にすると、送信せずにログを書き込みます |
+| $log_name | string   | null       | ログファイルのパス（省略するとログディレクトリの`mail.log`） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Mail;
+
+$mail = new Mail('Mail subject', 'Mail body');
+$mail->setDebugFlag(true);                                                // site/data/log/mail.log
+$mail->setDebugFlag(true, FEGG_SITE_DIR . '/data/log/contact_admin.log'); // another file
+
+// Written to the log file instead of being sent
+$mail->send('mail@example.com', 'John Doe', 'from@example.com');
+```

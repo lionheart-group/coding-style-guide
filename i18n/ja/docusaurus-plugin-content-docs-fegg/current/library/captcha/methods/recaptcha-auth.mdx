@@ -1,0 +1,42 @@
+---
+sidebar_position: 2
+---
+
+# ReCAPTCHA::auth
+
+> reCAPTCHAのトークンを検証します
+
+## 説明 {#description}
+
+```php
+public array ReCAPTCHA::auth( string $response, [ float $threshold = null ] )
+```
+
+トークンを`https://www.google.com/recaptcha/api/siteverify`に送信し、次の配列を返します。
+
+| キー    | データ型 | 備考                                                                     |
+| ------- | -------- | ------------------------------------------------------------------------ |
+| success | boolean  | APIが成功を返し、スコアがしきい値以上で、エラーがなければ`true` |
+| errors  | array    | エラーメッセージ（APIのエラーコードは英語、スコアがしきい値未満のときは日本語のメッセージ） |
+
+サービスに接続できないときは、`success`が`false`になります（[サービスに接続できないとき](../index.mdx#when-the-service-cannot-be-reached)を参照）。
+
+## 引数 {#arguments}
+
+| 名前       | データ型 | デフォルト | 備考                                                 |
+| ---------- | -------- | ---------- | ---------------------------------------------------- |
+| $response  | string   |            | ウィジェットが送信したトークン（`g-recaptcha-response`） |
+| $threshold | float    | null       | この呼び出しでの最低スコア。`null`ならコンストラクターに渡したしきい値 |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Captcha\ReCAPTCHA;
+
+$recaptcha = new ReCAPTCHA(feggEnv('FEGG_RECAPTCHA_SECRET', ''), 0.5);
+$result = $recaptcha->auth($this->in('g-recaptcha-response'));
+
+if (!$result['success']) {
+    $errorMessage = implode(',', $result['errors']);
+}
+```

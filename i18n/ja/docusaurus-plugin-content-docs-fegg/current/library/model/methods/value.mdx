@@ -1,0 +1,37 @@
+---
+sidebar_position: 36
+---
+
+# Model::value
+
+> 1つの値を取得します
+
+## 説明 {#description}
+
+```php
+public mixed Model::value( string $column )
+```
+
+条件に合う最初の行の、最初のカラムの値を返します。合う行がなければ`null`を返します。`$column`には`'max(post_date)'`のような式も使えます。そのままSQLに書き込まれるので、ユーザーの入力を入れないでください。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考                           |
+| ------- | -------- | ---------- | ------------------------------ |
+| $column | string   |            | カラム名またはSQLの式          |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+$title = $model->where('news_id = ?', 5)->value('title');
+// -> 'News 5', or null
+
+$latest = $model->where('category = ?', 2)->value('max(post_date)');
+// -> '2026-01-23 10:00:00'
+```

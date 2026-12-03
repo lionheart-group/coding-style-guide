@@ -1,0 +1,26 @@
+---
+sidebar_position: 3
+---
+
+# Sitemap::count
+
+> 追加したURLの数
+
+## 説明 {#description}
+
+```php
+public int Sitemap::count()
+```
+
+サイトマップにあるURLの数を返します（2回追加したURLは1件と数えます）。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Sitemap;
+
+$sitemap = new Sitemap();
+$sitemap->add('/')->add('/news/')->add('/');
+
+$sitemap->count();   // 2
+```

@@ -1,0 +1,36 @@
+---
+sidebar_position: 19
+---
+
+# Validation::upload
+
+> ファイルがアップロードされたかをチェックします
+
+## 説明 {#description}
+
+```php
+public boolean Validation::upload( string $name, mixed $code )
+```
+
+`$_FILES[$name]`が存在し、アップロードエラーがなく、空でなければ有効です。ほかのチェックと違い、何も送信されなかった場合もチェックします。ファイルを保存し、サイズや種類をチェックするには[Upload](../../upload/index.mdx)を使います。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --- | --- | --- | --- |
+| $name | string | | `input[type="file"]`の`name`属性（エラーメッセージのキーにもなります） |
+| $code | mixed | | エラーコード、エラーコードとパラメーターの配列、またはエラーメッセージ |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Validation;
+
+$validation = new Validation();
+
+$validation->upload('image', '<strong>Image</strong> を選択してください');
+
+if ($validation->isError()) {
+    // No file was uploaded
+}
+```

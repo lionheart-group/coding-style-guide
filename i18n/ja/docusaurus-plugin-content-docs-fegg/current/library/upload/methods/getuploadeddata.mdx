@@ -1,0 +1,46 @@
+---
+sidebar_position: 10
+---
+
+# Upload::getUploadedData
+
+> アップロードしたファイルの情報を取得します
+
+## 説明 {#description}
+
+```php
+public mixed Upload::getUploadedData( string $name )
+```
+
+[Upload::upload](./upload.mdx)で保存したファイルの情報を配列で返します。`$name`のファイルを保存していなければ`null`を返します。
+
+| キー     | 備考                                                         |
+| -------- | ------------------------------------------------------------ |
+| name     | 保存したファイル名（`$up_name`＋拡張子）                     |
+| org_name | 元のファイル名                                               |
+| type     | MIMEタイプ。画像は`getimagesize()`の値、それ以外は[Upload::mimeType](./mimetype.mdx)の値 |
+| size     | ファイルサイズ（バイト）                                     |
+| up_time  | アップロード日時（Unixタイムスタンプ）                       |
+| width    | 画像の幅（画像のみ）                                         |
+| height   | 画像の高さ（画像のみ）                                       |
+| attr     | `width="..." height="..."`の文字列（画像のみ）               |
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考                                         |
+| ----- | -------- | ---------- | -------------------------------------------- |
+| $name | string   |            | `input[type="file"]`の`name`属性             |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Upload;
+
+$upload = new Upload();
+$upload->setUploadDir($this->config['upload_dir']['path']);
+
+if ($upload->upload('image', uniqid('i_'))) {
+    $data = $upload->getUploadedData('image');
+    // $data['name'] -> "i_65f0c3a1b2c4d.jpg"
+}
+```

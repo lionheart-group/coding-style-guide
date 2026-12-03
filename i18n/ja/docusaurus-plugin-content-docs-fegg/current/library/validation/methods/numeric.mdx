@@ -1,0 +1,45 @@
+---
+sidebar_position: 4
+---
+
+# Validation::numeric
+
+> 値が数値かをチェックします
+
+## 説明 {#description}
+
+```php
+public boolean Validation::numeric( string $name, mixed $value, [ mixed $code = '', boolean $decimalPointFlag = false, boolean $minusFlag = false ] )
+```
+
+値が数字`0-9`だけでできている場合に有効です。`$decimalPointFlag`を指定すると小数部（`12.5`）を、`$minusFlag`を指定すると先頭の`-`を許可します。これらの場合のメッセージには、エラーコード`@numeric_decimalpoint`と`@numeric_minus`を使います。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --- | --- | --- | --- |
+| $name | string | | 項目名（エラーメッセージのキー） |
+| $value | mixed | | チェックする値 |
+| $code | mixed | '' | エラーコード、エラーコードとパラメーターの配列、またはエラーメッセージ（[設定](../configuration.mdx)を参照） |
+| $decimalPointFlag | boolean | false | `true`：小数部を許可します |
+| $minusFlag | boolean | false | `true`：先頭の`-`を許可します |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Validation;
+
+$validation = new Validation();
+
+$validation->numeric('success', '123', array('@numeric', 'Quantity')); // -> true
+$validation->numeric('failed', '12.5', array('@numeric', 'Quantity')); // -> false
+
+var_dump($validation->getErrorMessage());
+// -> array('failed' => '<strong>Quantity</strong> は 半角数字で入力してください')
+
+// Decimals
+$validation->numeric('price', '12.5', array('@numeric_decimalpoint', 'Price'), true); // -> true
+
+// Negative numbers
+$validation->numeric('offset', '-10', array('@numeric_minus', 'Offset'), false, true); // -> true
+```

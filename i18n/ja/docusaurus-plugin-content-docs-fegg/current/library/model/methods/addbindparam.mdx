@@ -1,0 +1,54 @@
+---
+sidebar_position: 9
+---
+
+# Model::addBindParam
+
+> カラムのバインドの型を追加します
+
+## 説明 {#description}
+
+```php
+public self Model::addBindParam( string $column, string $type )
+```
+
+[insertRow](./insertrow.mdx)、[insertRows](./insertrows.mdx)、[updateRow](./updaterow.mdx)、[updateRowsWhere](./updaterowswhere.mdx)、[insert](./insert.mdx)、[update](./update.mdx)、[updateWhere](./updatewhere.mdx)で書き込む前に、カラムの値をこの型に変換します。`null`は変換しません。読み込みには影響しません。
+
+不明な型を指定すると`InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考                             |
+| ------- | -------- | ---------- | -------------------------------- |
+| $column | string   |            | カラム名                         |
+| $type   | string   |            | バインドの型（大文字・小文字は区別しない） |
+
+### 型 {#types}
+
+| 型         | 変換                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `INTEGER`  | `(int)`。`''`は`0`になります                                                            |
+| `FLOAT`    | `(float)`。`''`は`0`になります                                                          |
+| `DATE`     | `Y-m-d`。数値はUnixタイムスタンプとして、それ以外は`strtotime()`で読みます。`''`は`NULL`になります |
+| `DATETIME` | `Y-m-d H:i:s`。数値はUnixタイムスタンプとして、それ以外は`strtotime()`で読みます。`''`は`NULL`になります |
+
+`strtotime()`で読めない`DATE` / `DATETIME`の文字列は、`1970-01-01`として保存されます。日付は書き込む前にバリデーションしてください。
+
+[insert](./insert.mdx)、[update](./update.mdx)、[updateWhere](./updatewhere.mdx)で指定したカラムがデータにない場合、バインドしたカラムには同じ変換をした値（`0`または`NULL`）を、バインドしていないカラムには`''`を書き込みます。フォームは項目を送らないことがあります（画像を選ばないと`image_id`が送られません）。また、本番以外のMySQLでは、数値や日付のカラムに`''`を入れるとエラーになります（[設定](../../database/configuration.mdx)を参照）。フォームが送らないことのある数値と日付のカラムは、バインドしておいてください。
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model();
+$model->addBindParam('image_id', 'INTEGER');
+$model->addBindParam('file_id', 'INTEGER');
+$model->addBindParam('post_date', 'DATETIME');
+
+// Same as the following
+$model = new Model();
+$model->setBindParam(array(
+    'image_id'  => 'INTEGER',
+    'file_id'   => 'INTEGER',
+    'post_date' => 'DATETIME',
+));
+```

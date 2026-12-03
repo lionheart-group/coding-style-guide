@@ -1,0 +1,30 @@
+---
+sidebar_position: 20
+---
+
+# Pdo::setOrder
+
+> ORDER BYを設定します
+
+## 説明 {#description}
+
+```php
+public self Pdo::setOrder( string $query )
+```
+
+ORDER BYを設定します。文字列はそのままSQLに書き込まれるので、ユーザーの入力は絶対に入れないでください。もう一度呼ぶと文字列をそのまま後ろにつなげるので、並び替えのキーはすべて1回の呼び出しで指定してください。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考           |
+| ------ | -------- | ---------- | -------------- |
+| $query | string   |            | ORDER BYの式   |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// ... Order By post_date DESC, news_id DESC
+$rows = $db->setOrder('post_date DESC, news_id DESC')->select('cms_news')->execute()->all();
+```

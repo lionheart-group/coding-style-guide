@@ -1,0 +1,53 @@
+---
+sidebar_position: 1
+---
+
+# Application::displayPage
+
+> 標準のテンプレート変数を使ってページを表示し、レスポンスを終えます
+
+## 説明 {#description}
+
+```php
+public void Application::displayPage( string $template )
+```
+
+[Application::fetchPage](./fetchpage.mdx)でテンプレートを処理し（そのため`$page`、`$site`、`$in`などが使えます）、ページを出力してレスポンスを終えます（[レスポンスの終了](../../controller.mdx#ending-a-response)を参照）。`displayPage()`の後のコードは実行されません。
+
+ページを表示するときは、いつもこのメソッドを使います。
+
+## 引数 {#arguments}
+
+| 名前      | データ型 | デフォルト | 備考 |
+| --------- | --------- | ------- | ------- |
+| $template | string    |         | テンプレートのルートからの相対パスで書いたテンプレート名。`.tpl`は付けません（`news/detail`） |
+
+## 例 {#example}
+
+```php title="htdocs/_fegg/site/src/Controller/News.php"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+class News extends Controller
+{
+    public function detail($id = '')
+    {
+        $this->page['title'] = 'Hello';
+        $this->displayPage('news/detail');
+    }
+}
+```
+
+```html title="htdocs/_fegg/site/template/main/tpl/news/detail.tpl"
+<h1>{{ $page.title }}</h1>
+```
+
+```html title="Output"
+<h1>Hello</h1>
+```
+
+## エラー {#errors}
+
+テンプレートが見つからないときは`Fegg\Template\TemplateException`を投げます（[Lintとエラー](../lint.mdx#templateexception)を参照）。

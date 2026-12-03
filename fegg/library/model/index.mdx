@@ -117,7 +117,7 @@ $found = $model->where('title = ?', $title)->exists();             // bool
 
 ### Conditions are reset after every query
 
-`where()`, `order()`, `select()`, `limit()` and the other chain methods only apply to the next query. After every query (`find()`, `all()`, `one()`, `count()`, `insertRow()` ...), failed ones included, the model forgets them, so each query starts clean. [Model::reset](./methods/reset.mdx) does the same by hand.
+`where()`, `order()`, `select()`, `limit()` and the other chain methods only apply to the next query: the model forgets them after every query (`find()`, `all()`, `one()`, `count()`, `insertRow()` ...), failed ones included. [Model::reset](./methods/reset.mdx) does the same by hand.
 
 The write methods ([updateRowsWhere](./methods/updaterowswhere.mdx), [deleteWhere](./methods/deletewhere.mdx) ...) take their condition as arguments. Conditions chained with `where()` are not used by them (and are cleared).
 

@@ -1,0 +1,35 @@
+---
+sidebar_position: 21
+---
+
+# Validation::setErrorMessage
+
+> エラーメッセージを設定します
+
+## 説明 {#description}
+
+```php
+public void Validation::setErrorMessage( string $name, string $message )
+```
+
+`$name`をエラーにし、`$message`をそのままメッセージにします。エラーコードは解決せず、`$name`の既存のエラーは置き換えます。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --- | --- | --- | --- |
+| $name | string | | 項目名（エラーメッセージのキー） |
+| $message | string | | エラーメッセージ |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Validation;
+
+$validation = new Validation();
+
+$validation->setErrorMessage('mail', 'This email address is already registered');
+
+var_dump($validation->getErrorMessage());
+// -> array('mail' => 'This email address is already registered')
+```

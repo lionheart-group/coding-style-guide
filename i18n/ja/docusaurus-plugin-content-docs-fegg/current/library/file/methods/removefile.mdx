@@ -1,0 +1,35 @@
+---
+sidebar_position: 10
+---
+
+# File::removeFile
+
+> ファイルを削除します
+
+## 説明 {#description}
+
+```php
+public bool File::removeFile( string $file )
+```
+
+ファイル`$file`を削除します。その名前のファイルがない場合は、`$file`を`glob()`のパターン（`*`、`?`、`[...]`）として扱い、一致するファイルをすべて削除します。そのため、名前に`[`や`*`を含むファイルがあれば、パターンに一致するファイルではなく、そのファイル自体を削除します。ディレクトリは削除しません。
+
+削除できなかったファイルがあると`false`を返します。パターンに一致するファイルがない場合は`true`を返します。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考                                   |
+| ----- | -------- | ---------- | -------------------------------------- |
+| $file | string   |            | ファイルのパス、または`glob()`のパターン |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\File;
+
+$file = new File();
+$file->removeFile('path/to/foo.txt');
+
+// Remove all the log files
+$file->removeFile('path/to/log/*.log');
+```

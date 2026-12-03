@@ -1,0 +1,38 @@
+---
+sidebar_position: 25
+---
+
+# Pdo::setOn
+
+> JOINのON条件を設定します
+
+## 説明 {#description}
+
+```php
+public self Pdo::setOn( string $query, [ mixed ...$parameters ] )
+```
+
+直前の[setJoin](./setjoin.mdx)にON条件を加えます。`setJoin()`の後の最初の呼び出しで`ON`を書き、もう一度呼ぶと、スペースを空けて文字列を後ろにつなげます。値の渡し方は[setWhere](./setwhere.mdx)と同じです。
+
+JOINを設定していないときは`LogicException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前           | データ型 | デフォルト | 備考                                          |
+| -------------- | -------- | ---------- | --------------------------------------------- |
+| $query         | string   |            | `?`プレースホルダーを含む条件                 |
+| ...$parameters | mixed    |            | プレースホルダーごとの値（または値の配列）    |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// ... LEFT JOIN "cms_file" ON cms_file.file_id = cms_news.file_id AND cms_file.type = ? ...
+$rows = $db->setJoin('cms_file', 'LEFT')
+    ->setOn('cms_file.file_id = cms_news.file_id')
+    ->setOn('AND cms_file.type = ?', 'pdf')
+    ->select('cms_news')
+    ->execute()
+    ->all();
+```

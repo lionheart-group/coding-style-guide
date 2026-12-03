@@ -1,0 +1,39 @@
+---
+sidebar_position: 9
+---
+
+# Pdo::createIndex
+
+> CREATE INDEXのクエリを組み立てます
+
+## 説明 {#description}
+
+```php
+public self Pdo::createIndex( string $table, array $field )
+```
+
+`Create [UNIQUE] Index "name" ON "table" (columns)`を組み立てます。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考                         |
+| ------ | -------- | ---------- | ---------------------------- |
+| $table | string   |            | テーブル名                   |
+| $field | array    |            | インデックスの定義（下記）   |
+
+### インデックスの定義 {#index-definition}
+
+| キー     | データ型 | 備考                               |
+| -------- | -------- | ---------------------------------- |
+| `name`   | string   | インデックス名                     |
+| `unique` | boolean  | UNIQUEインデックスにする           |
+| `target` | string   | カラム（カンマ区切り）             |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Create UNIQUE Index "sample_title" ON "sample" (title)
+$db->createIndex('sample', array('name' => 'sample_title', 'unique' => true, 'target' => 'title'))->execute();
+```

@@ -1,0 +1,38 @@
+---
+sidebar_position: 15
+---
+
+# Validation::maxlength
+
+> 最大文字数をチェックします
+
+## 説明 {#description}
+
+```php
+public boolean Validation::maxlength( string $name, mixed $value, numeric $length, [ mixed $code = '' ] )
+```
+
+文字数（UTF-8での`mb_strlen()`）が`$length`以下の場合に有効です。`@maxlength`のメッセージには、パラメーターとして項目のラベルと文字数を渡します。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --- | --- | --- | --- |
+| $name | string | | 項目名（エラーメッセージのキー） |
+| $value | mixed | | チェックする値 |
+| $length | numeric | | 最大文字数 |
+| $code | mixed | '' | エラーコード、エラーコードとパラメーターの配列、またはエラーメッセージ（[設定](../configuration.mdx)を参照） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Validation;
+
+$validation = new Validation();
+
+$validation->maxlength('success', 'あいう', 5, array('@maxlength', 'Name', 5)); // -> true
+$validation->maxlength('failed', 'あいうえおか', 5, array('@maxlength', 'Name', 5)); // -> false
+
+var_dump($validation->getErrorMessage());
+// -> array('failed' => '<strong>Name</strong> は <strong>5</strong> 文字以内で入力してください')
+```

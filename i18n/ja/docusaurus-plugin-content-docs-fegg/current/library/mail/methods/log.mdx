@@ -1,0 +1,33 @@
+---
+sidebar_position: 10
+---
+
+# Mail::log
+
+> ログファイルにメッセージを追記します
+
+## 説明 {#description}
+
+```php
+public boolean Mail::log( string $message )
+```
+
+ログファイルに区切り線と`$message`を追記します。ログファイルは[Mail::logFile](./logfile.mdx)が返すファイルで、[Mail::setDebugFlag](./setdebugflag.mdx)に渡したファイル、指定がなければログディレクトリの`mail.log`です。ファイルやそのディレクトリに書き込めない場合は、何も書き込みません。戻り値は常に`true`です。
+
+デバッグフラグが有効なとき、[Mail::send](./send.mdx)はこのメソッドでメッセージ全体を書き込みます。
+
+## 引数 {#arguments}
+
+| 名前     | データ型 | デフォルト | 備考                 |
+| -------- | -------- | ---------- | -------------------- |
+| $message | string   |            | ログのメッセージ     |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Mail;
+
+$mail = new Mail();
+$mail->setDebugFlag(true);
+$mail->log('Contact form posted');
+```

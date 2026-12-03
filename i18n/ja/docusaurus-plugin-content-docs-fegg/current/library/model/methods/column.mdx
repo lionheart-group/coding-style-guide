@@ -1,0 +1,38 @@
+---
+sidebar_position: 37
+---
+
+# Model::column
+
+> 条件に合うすべての行の1つのカラムを取得します
+
+## 説明 {#description}
+
+```php
+public array Model::column( string $column, [ string $key = null ] )
+```
+
+条件に合うすべての行から`$column`の値を取り出して返します。`$key`を指定すると、そのカラムの値を配列のキーにします。[order](./order.mdx)と[limit](./limit.mdx)が効きます。どちらの引数もカラム名（`title`や`cms_news.title`）でなければならず、それ以外は`InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考                           |
+| ------- | -------- | ---------- | ------------------------------ |
+| $column | string   |            | 取り出すカラム                 |
+| $key    | string   | null       | 配列のキーにするカラム         |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+$ids = $model->where('category = ?', 2)->column('news_id');
+// -> array(2, 5, 8, ...)
+
+$titles = $model->order('news_id')->column('title', 'news_id');
+// -> array(1 => 'News 1', 2 => 'News 2', ...)
+```

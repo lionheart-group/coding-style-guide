@@ -1,0 +1,34 @@
+---
+sidebar_position: 5
+---
+
+# Trim::resizeForce
+
+> 比率を無視して、指定したサイズに画像をリサイズします
+
+## 説明 {#description}
+
+```php
+public void Trim::resizeForce( int $w, int $h )
+```
+
+画像をちょうど`$w` x `$h`に引き伸ばします（`object-fit: fill`と同様）。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考                                    |
+| ---- | -------- | ---------- | --------------------------------------- |
+| $w   | int      |            | 出力の幅。`0`は元の幅                   |
+| $h   | int      |            | 出力の高さ。`0`は元の高さ               |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Trim;
+
+$trim = new Trim();
+$trim->setImage('path/to/image.jpg', 'path/to/converted.jpg');
+
+$trim->resizeForce(300, 300);
+$trim->create();
+```

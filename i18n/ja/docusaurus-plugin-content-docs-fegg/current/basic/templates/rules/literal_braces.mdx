@@ -1,0 +1,40 @@
+---
+sidebar_position: 14
+---
+
+# 波括弧の出力
+
+> `{{`と`}}`をテキストとして出力します
+
+## 説明 {#description}
+
+```html
+{-{ ... }-}
+{--{ ... }--}
+```
+
+Feggは、`{{ ... }}`をすべてタグとして扱います。二重の波括弧をそのまま出力するには、`{{`の代わりに`{-{`、`}}`の代わりに`}-}`と書きます。ページの中にVueやHandlebarsのテンプレートを書くときや、波括弧を含む文章を載せるときに使います。間のテキストはコンパイルされません。
+
+`{-{`は直前のスペースを、`}-}`は直後のスペースを取り除きます（`a {-{ x }-} b`は`a{{ x }}b`を出力します）。`{--{`と`}--}`も同じように働きますが、改行も含めてそこにある空白をすべて取り除きます。
+
+HTML、CSS、JavaScriptの一重の波括弧（`{`、`}`）は、特別な書き方をしなくてもかまいません。
+
+## 例 {#example}
+
+```html title="Template"
+<div id="app">
+    <p>{-{ message }-}</p>
+</div>
+<script>
+    Vue.createApp({ data() { return { message: 'Hello' }; } }).mount('#app');
+</script>
+```
+
+```html title="Output"
+<div id="app">
+    <p>{{ message }}</p>
+</div>
+<script>
+    Vue.createApp({ data() { return { message: 'Hello' }; } }).mount('#app');
+</script>
+```

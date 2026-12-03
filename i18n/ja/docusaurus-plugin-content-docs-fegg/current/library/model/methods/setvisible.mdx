@@ -1,0 +1,33 @@
+---
+sidebar_position: 6
+---
+
+# Model::setVisible
+
+> 公開フラグのカラム名を設定します
+
+## 説明 {#description}
+
+```php
+public self Model::setVisible( string|null $visible )
+```
+
+`$is_admin = false`で作ったモデルでは、読み込みで公開フラグのカラムが1の行だけを返します。`null`か`''`を渡すと、公開フラグを外します。`$visible`が単純な名前でない場合は`InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前     | データ型    | デフォルト | 備考                     |
+| -------- | ----------- | ---------- | ------------------------ |
+| $visible | string/null |            | 公開フラグのカラム名     |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model();
+$model->setVisible('visible');
+
+// Same as the following
+$model = new Model(false, array(
+    'visible' => 'visible',
+));
+```

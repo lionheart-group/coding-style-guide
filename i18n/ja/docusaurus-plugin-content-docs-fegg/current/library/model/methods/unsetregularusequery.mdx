@@ -1,0 +1,30 @@
+---
+sidebar_position: 62
+---
+
+# Model::unsetRegularUseQuery
+
+> 次のクエリだけ、自動で追加するクエリを省きます
+
+## 説明 {#description}
+
+```php
+public self Model::unsetRegularUseQuery()
+```
+
+次の1回のクエリだけ、すべてのテーブルに追加するクエリ（`database_regular_use_query.php`の`regular_use`。[設定](../../database/configuration.mdx)を参照）を省きます。省かれるのは、読み込みの`valid = 1`の条件、挿入時の`created` / `modified` / `valid`、更新時の`modified`です。以後ずっと省くときは[disabledRegularUseQuery](./disabledregularusequery.mdx)を使います。
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table' => 'cms_news',
+    'id'    => 'news_id',
+));
+
+// Include the rows deleted with delete() (valid = 0)
+$records = $model->unsetRegularUseQuery()->all();
+
+// Count a view without changing "modified" (the table has a view_count column)
+$model->unsetRegularUseQuery()->increment('view_count', 1);
+```

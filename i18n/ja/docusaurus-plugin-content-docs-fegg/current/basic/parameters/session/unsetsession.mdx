@@ -1,0 +1,49 @@
+---
+sidebar_position: 3
+---
+
+# Application::unsetSession
+
+> SESSIONのデータを削除します
+
+## 説明 {#description}
+
+```php
+public void Application::unsetSession( string $name = '' )
+```
+
+SESSIONのデータからキーを1つ削除します。引数を省略すると、すべてのSESSIONのデータを削除し、セッションを破棄して、セッションのクッキーも削除します（ユーザーのログアウトに使います）。セッションがなければ何もしません。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考                                          |
+| :---- | :-------- | :------ | :----------------------------------------------- |
+| $name | string    | ''      | セッションのキー。省略するとセッション全体とそのクッキーを破棄します |
+
+## 例 {#example}
+
+```php title="Controller - First request"
+$this->setSession('foo', 'bar');
+```
+
+```php title="Controller - Second request"
+echo $this->getSession('foo'); // -> bar
+```
+
+```php title="Controller - Third request"
+$this->unsetSession('foo');
+echo $this->getSession('foo'); // -> ''
+```
+
+### すべてのセッションのデータを削除する {#remove-all-session-data}
+
+```php title="Controller - First request"
+$this->setSession('foo', 'bar');
+$this->setSession('baz', 'qux');
+```
+
+```php title="Controller - Second request"
+$this->unsetSession();
+echo $this->getSession('foo'); // -> ''
+echo $this->getSession('baz'); // -> ''
+```

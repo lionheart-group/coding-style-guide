@@ -1,0 +1,46 @@
+---
+sidebar_position: 1
+---
+
+# Application::setSiteinfo
+
+> Webサイトの情報（タイトル、説明、キーワードなど）を設定します
+
+## 説明 {#description}
+
+```php
+public void Application::setSiteinfo( string $id, mixed $value )
+```
+
+サイト情報の項目を1つ設定します。テンプレートでは`$site`として読めます（[Application::fetchPage](../methods/fetchpage.mdx)が設定します）。
+
+ベースのコントローラー（`Fegg\Controller\Controller::__init()`）が、`htdocs/_fegg/site/config/site_info.php`のすべての項目をこの方法で読み込んでいます。そのため、どのページでも`$site.title`、`$site.description`などにデフォルト値が入っています。`site/config/sites.php`でサイトに書いた`'info'`は、そのサイトについてこれらの値を上書きします。また、`$site.key`、`$site.home`、`$site.assets`はURLが属するサイトに合わせて設定されます（[サイト](../index.mdx#sites)を参照）。1つのページだけ値を変えるときは、コントローラーで`setSiteinfo()`を呼びます。テンプレートでも、`{{ transclude }}`の前に`{{ assign }}`で変えられます（[Assign](../rules/assign.mdx)を参照）。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考 |
+| ------ | --------- | ------- | ------- |
+| $id    | string    |         | キー |
+| $value | mixed     |         | 値（文字列または配列） |
+
+## 例 {#example}
+
+```php title="htdocs/_fegg/site/config/site_info.php"
+$site_info = array(
+    'title'       => 'Example Inc.',
+    'description' => '',
+    // ...
+);
+```
+
+```php title="Controller"
+$this->setSiteinfo('title', 'News | Example Inc.');
+```
+
+```html title="Template"
+<title>{{ $site.title }}</title>
+```
+
+```html title="Output"
+<title>News | Example Inc.</title>
+```

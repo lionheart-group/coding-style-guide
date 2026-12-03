@@ -1,0 +1,87 @@
+---
+sidebar_position: 6
+---
+
+# セキュリティ
+
+> Feggが自動で行うことと、プロジェクトごとに設定すること
+
+ほとんどの保護は、初期状態で有効になっています。このページでは、その保護と、動きを変える設定を紹介します。
+
+## 秘密情報と環境 {#secrets-and-environments}
+
+- パスワード、APIキーなど、サーバーごとに違う値は**コミットしません**。`site/config/env.php`（`.gitignore`に入っています）か環境変数に置き、`feggEnv('NAME', $default)`で読みます。[設定](../first/config/environments.mdx)を参照してください。
+- `env.php`のないサイトは**本番**として動きます。`site/config/env/paths.php`に一致するテストサーバーは、コミットされた`site/config/env/staging.php`を使います。このファイルにはテスト用の値だけを書きます。環境はサーバー上のパスで決まります。クライアントが自由に変えられるリクエストのホスト名では決めません。
+- エラーの詳細は、[開発者モード](../first/config/environments.mdx#developer-mode)でだけ表示します。開発者モードになるのは、`developer_ip`のアドレスから**かつ**`FEGG_ENV`が`production`以外のときです。
+
+## セキュリティヘッダー {#security-headers}
+
+すべてのレスポンス（ページ、リダイレクト、404、エラーページ、CMS）に、次のヘッダーを付けます。ヘッダーは、コントローラーが動く前にブートストラップが送ります。
+
+| ヘッダー | デフォルト | `site/config/settings.php`の設定 |
+| :----- | :------ | :------------------------------------ |
+| `X-Content-Type-Options` | `nosniff` | `$settings['security_headers']` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | `$settings['security_headers']` |
+| `X-Frame-Options` | `SAMEORIGIN`（CMSの画像とファイルの選択画面がiframeのため） | `$settings['security_headers']` |
+| `Strict-Transport-Security` | 送らない | `$settings['hsts']`（HTTPSのレスポンスにだけ送ります） |
+| `Content-Security-Policy` | 送らない | `$settings['csp']`。`$settings['csp_report_only'] = true`にすると`Content-Security-Policy-Report-Only`として送ります |
+
+```php title="htdocs/_fegg/site/config/settings.php"
+// Change or remove a default ('' removes it), or add another header
+$settings['security_headers'] = array(
+    'Referrer-Policy'    => 'same-origin',
+    'Permissions-Policy' => 'camera=(), microphone=()',
+);
+
+// Only once the whole site redirects to HTTPS (and every subdomain, with includeSubDomains)
+$settings['hsts'] = 'max-age=31536000';
+
+// Try a policy in report-only mode first
+$settings['csp'] = "default-src 'self'; img-src 'self' data:; script-src 'self' https://www.google.com https://www.gstatic.com";
+$settings['csp_report_only'] = true;
+```
+
+- HSTSは、すべてのページをHTTPSで配信するようになってから有効にします。有効にすると、ブラウザはそのドメインへのHTTPでのアクセスを`max-age`秒のあいだ拒否します。
+- CSPには、インラインスクリプトと、サイトで使う外部サービス（アクセス解析、reCAPTCHA、Turnstile、YouTubeなど）をすべて書く必要があります。強制する前に、report-onlyモードでブラウザのコンソールを確認してください。
+- ほかのサイトのフレームに表示されてもよいページ（埋め込み用のウィジェットなど）では、`displayPage()`の前に`$this->allowFraming()`を呼び出します。そのレスポンスだけ`X-Frame-Options`を外します。
+
+## セッションとクッキー {#sessions-and-cookies}
+
+- セッションは、何かを書き込んだときに初めて開始します。セッションのクッキーは`HttpOnly`、`SameSite=Lax`で、HTTPSでは`Secure`も付きます。[パラメーター](./parameters/index.mdx#session)を参照してください。
+- ログインの後は[regenerateSessionId()](./parameters/session/regeneratesessionid.mdx)を呼び出します。[unsetSession()](./parameters/session/unsetsession.mdx)を名前なしで呼び出すと、セッションを終了してクッキーを削除します。
+- 自分で設定するクッキーの属性は、[setCookie()](./parameters/cookie/setcookie.mdx)を参照してください。クッキーの削除は[unsetCookie()](./parameters/cookie/unsetcookie.mdx)で行います。
+
+## HTTPS {#https}
+
+`feggIsHttps()`は、リクエストがHTTPSで来たかどうかを判定します。この結果は定数`FEGG_CURRENT_PROTOCOL`になり、`{{ base_url }}`と`Secure`のクッキーで使います。判定には次の値を見ます。
+
+- `HTTPS`が`off`以外、`REQUEST_SCHEME`、ポート443（サーバー自身がHTTPSを受ける場合）
+- TLSを終端するプロキシ、ロードバランサー、CDNが付けるヘッダー：`X-Forwarded-Proto`、`CloudFront-Forwarded-Proto`、`X-Forwarded-Ssl`、`X-SSL-Request`、`Front-End-Https`、`Forwarded: proto=https`
+
+どのヘッダーも送らないプロキシの後ろでは、プロキシがどれか1つ（通常は`X-Forwarded-Proto`）を送るように設定してください。サイト内への[redirect()](./others/redirect/redirect.mdx)は、この判定に依存しません。パスだけを送るので、ブラウザはページのスキームをそのまま使います。
+
+## フォーム {#forms}
+
+- **出力のエスケープ**：`{{ $x }}`はHTMLをエスケープします。URLとJavaScriptの中では`feggUrl`と`feggJs`を使います。これらを使っていない出力は、`./fegg-cli template:lint`が報告します。[テンプレートのセキュリティ](./templates/security.mdx)を参照してください。
+- **二重送信**：公開ページのフォームでは[チケット](./others/tickets/setticket.mdx)（`setTicket()` / `useTicket()`）を使います。スケルトンのお問い合わせフォームは、確認に失敗したときにチケットを無効にし、自動返信メールをちょうど1つのアドレスにだけ送ります。
+- **CMSのCSRF**：すべてのPOSTはセッションのトークンを送る必要があり、データを変更するアクションはどれも`requirePost()`を呼び出します。[コントローラー](./cms/controllers.mdx)を参照してください。
+- **アクション**：フレームワークの関数（`setSession()`、`mail()`など）は、URLからは呼び出せません。[アクションになる関数](./controller.mdx#which-methods-are-actions)を参照してください。
+- **データベース**：値は必ず`?`のプレースホルダーで渡します。テーブル名、カラム名、並び順の名前は`Fegg\Model`がチェックします。これらをユーザーの入力から作ってはいけません。
+- **スパム**：お問い合わせフォームは、reCAPTCHAとTurnstileに対応しています。サービスに接続できないときはチェックを失敗にし、チェックを飛ばすことはありません（[Captcha](../library/captcha/index.mdx)を参照）。
+- **連続送信**：スケルトンのお問い合わせフォームは、1つのアドレスから1時間に5通までしか送りません（`rate_limit_per_hour`）。ほかのフォームも、[Fegg\Tool\RateLimit](../library/rate-limit/index.mdx#in-the-skeleton)で同じように制限できます。
+
+## CMSのログイン {#cms-login}
+
+- ログインの試行は、パスワードをチェックする前にすべて記録します。1つのアドレスから1つのログインIDで**5回**、または1つのアドレスから合計**20回**ログインに失敗すると、そのアドレスからのログインを**15分間**拒否します。試行回数は、[Fegg\Tool\RateLimit](../library/rate-limit/index.mdx)がコアのテーブル`rate_limit`で数えます。コアを更新したら`fegg-cli migration`を実行してください。テーブルがない場合、ログインは回数の制限なしで動き、警告をログに書きます。
+- `/cms/login/auth`はPOSTだけを受け付けます。削除されたユーザー（`valid = 0`）はログインできません。CMSへのリクエストのたびに、セッションのユーザーが`cms_user`にまだあるかを確認します。そのため、ユーザーを削除すると、そのユーザーのセッションはすぐに使えなくなります。古いパスワードハッシュは、ログイン時に新しい形式に更新します。存在しないログインIDのチェックにも、パスワードが間違っているときと同じだけ時間をかけます。
+- ログアウトはCSRFトークン付きのPOSTです。そのため、ほかのサイトからユーザーをログアウトさせることはできません（[コントローラー](./cms/controllers.mdx#login-and-logout)を参照）。
+- ユーザーの作成とパスワードの変更は、[`fegg-cli user:create` / `user:password`](../first/cli.mdx#cms-users)で行います。どちらもパスワードをコマンドラインの引数では受け取りません。`/cms/register/`を使うには、CMSへのログインと[開発者モード](../first/config/environments.mdx#developer-mode)が必要です。
+- Basic認証は、ユーザー名とパスワードを`hash_equals()`で比較します。`basic_auth_scope = 1`にすると、コントローラーの`__init()`とアクションより前にチェックするので、リダイレクト、ダウンロード、直接の出力も保護されます。
+
+## アップロード {#uploads}
+
+アップロードしたファイルは、拡張子と中身をチェックし、生成した名前で`htdocs/_fegg/site/up_dir/`に保存します。このディレクトリの`.htaccess`は、アップロードできる種類のファイルだけを配信し、スクリプトは実行しません（`.htaccess`がなければ`fegg-cli doctor`が報告します。nginxの場合は[ディレクトリ構造](../first/cont.mdx#protecting-_fegg)を参照）。[Upload](../library/upload/index.mdx#protecting-the-upload-directory)を参照してください。
+
+## `_fegg/`の保護 {#protecting-_fegg}
+
+`htdocs/_fegg/`は、常にドキュメントルートの中にあります。このディレクトリは`.htaccess`で保護され、配信されるのは`_fegg/assets/`とサイトのフォルダのCSS、JS、画像、フォント、そして`_fegg/site/up_dir/`のアップロードしたファイルだけです。また、すべてのPHPファイルは`defined('FEGG_CORE_DIR') || exit;`で始まります。FTPでアップロードするたびに、`./fegg-cli doctor https://example.com`で公開中のサイトを確認してください。古い`.htaccess`のルールも警告します。[ディレクトリ構造](../first/cont.mdx)と[fegg-cli](../first/cli.mdx#doctor)を参照してください。

@@ -1,0 +1,30 @@
+---
+sidebar_position: 12
+---
+
+# Pdo::dropTable
+
+> DROP TABLEのクエリを組み立てます
+
+## 説明 {#description}
+
+```php
+public self Pdo::dropTable( string $table )
+```
+
+`Drop Table "table"`を組み立てます。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考       |
+| ------ | -------- | ---------- | ---------- |
+| $table | string   |            | テーブル名 |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Drop Table "sample_old"
+$db->dropTable('sample_old')->execute();
+```

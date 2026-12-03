@@ -1,0 +1,23 @@
+---
+sidebar_position: 48
+---
+
+# Pdo::closeAll
+
+> 共有しているすべての接続を切断します
+
+## 説明 {#description}
+
+```php
+public static void Pdo::closeAll()
+```
+
+共有しているすべての接続を切断します。開いているトランザクションはロールバックします。次のクエリは新しい接続を開きます。長時間動くコマンドやテストで使います。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Database\Pdo;
+
+Pdo::closeAll();
+```

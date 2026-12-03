@@ -1,0 +1,112 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# はじめに
+
+> YAMLファイルを読み書きします
+
+`Fegg\Tool\Yaml`は、外部ライブラリを使わずにYAMLを読み書きします。テーブル定義（`config/database/*.yaml`。`fegg-cli migration`と`fegg-cli db:schema`が読み込みます）もこれを使っていて、プロジェクトの設定ファイルにも使えます。
+
+## 使用方法 {#how-to-use}
+
+関数はstaticです。`Fegg\Tool\Yaml`をインポートして呼びます。
+
+```yaml title="htdocs/_fegg/site/config/shops.yaml"
+# Shops shown on /shops/
+shops:
+  - name: Tokyo
+    zip: 0140001
+    open: yes
+    tags: [cafe, wifi]
+  - name: Osaka
+    note: |
+      Closed on Mondays.
+      Parking available.
+```
+
+```php title="Controller"
+use Fegg\Tool\Yaml;
+
+$data = Yaml::parseFile(FEGG_SITE_DIR . '/config/shops.yaml');
+
+$data['shops'][0]['name'];   // "Tokyo"
+$data['shops'][0]['zip'];    // "0140001" (text: a leading zero)
+$data['shops'][0]['open'];   // "yes" (text in YAML 1.2)
+$data['shops'][0]['tags'];   // array("cafe", "wifi")
+$data['shops'][1]['note'];   // "Closed on Mondays.\nParking available.\n"
+```
+
+[Yaml::dump()](./methods/dump.mdx)は配列をYAMLに書き出します。そのYAMLを読み込むと、元と同じ配列に戻ります。
+
+## 読み込めるもの {#what-it-reads}
+
+手で書いたYAMLを読み込みます。
+
+- ブロック形式のマッピングとリスト。リストはキーと同じインデントでも書けます（`- key: value`の項目も可）。
+- `[a, b]`のリストと`{a: 1}`のマッピング。複数行にまたがってもかまいません。
+- `|`と`>`のテキスト。`-`／`+`とインデント指定も使えます。
+- すべてのエスケープを含むシングル／ダブルクォートのテキスト、複数行にまたがるプレーンなテキスト、コメント。
+- 先頭の`---`と末尾の`...`。
+
+ドキュメントはマッピングかリストです。空のドキュメントは空の配列になり、単一の値だけのドキュメント（`just text`）はエラーになります。
+
+### 値 {#values}
+
+値はYAML 1.2のコアスキーマに従います。
+
+| YAML | PHP |
+| :--- | :-- |
+| `null`、`~`、何もなし | `null` |
+| `true`、`false` | `true`、`false` |
+| `3`、`0x1F`、`0o17` | `int` |
+| `1.5`、`1e3`、`.inf`、`.nan` | `float` |
+| `yes`、`no`、`on`、`off` | 文字列（YAML 1.1では`true`／`false`として読みます） |
+| `014`、`0140001` | 文字列（先頭の0が残るので、郵便番号や電話番号もそのまま扱えます） |
+| `2026-11-14` | 文字列 |
+
+## エラー {#errors}
+
+読み込めないものは、別の意味に読み替えることはせず、`Fegg\Tool\YamlException`で拒否します。
+
+- アンカーとエイリアス（`&name`、`*name`）、マージキー（`<<`）
+- タグ（`!foo`）とディレクティブ（`%YAML`）
+- 複合キー（`?`）
+- 1つのファイルに複数のドキュメント
+- インデントのタブ
+- 壊れたYAML（閉じていない`[`、インデントの誤りなど）
+
+メッセージには、ファイル（または[parse()](./methods/parse.mdx)に渡した`$source`）、行、わかる場合は桁が入ります。
+
+```text
+site/config/shops.yaml:1:7: anchors (&name) are not supported
+site/config/shops.yaml:2:1: tabs are not allowed for indentation
+site/config/shops.yaml:1: the document must be a mapping or a list, not a single value
+/path/to/missing.yaml: the file cannot be read
+```
+
+`YamlException`は`\RuntimeException`を継承していて、それぞれの情報を個別にも取り出せます。
+
+| 関数 | 戻り値 |
+| :--- | :----- |
+| `getSource()` | ファイル、または`parse()`に渡した名前（なければ`''`） |
+| `getYamlLine()` | 行（1から。ファイルを読めないときは`0`） |
+| `getYamlColumn()` | 桁（1から。不明なときは`0`） |
+
+```php title="Controller"
+use Fegg\Tool\Yaml;
+use Fegg\Tool\YamlException;
+
+try {
+    $shops = Yaml::parseFile(FEGG_SITE_DIR . '/config/shops.yaml');
+} catch (YamlException $e) {
+    \Fegg\Log::error('Shops not read: {message}', array('message' => $e->getMessage()));
+    $shops = array();
+}
+```
+
+## 関数 {#methods}
+
+<CategoryDocCardList label="関数" />

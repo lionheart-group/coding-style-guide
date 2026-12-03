@@ -1,0 +1,132 @@
+---
+sidebar_position: 1
+---
+
+# ディレクトリ構造
+
+Fegg 5では、すべてのプロジェクトで共通の**コア**と、1つのプロジェクトのものである**サイト**を、ディレクトリで分けています。
+
+ルールは1つだけです。**`htdocs/_fegg/core/`と`htdocs/_fegg/assets/`は編集しないでください。** この2つは`fegg-cli core:update`で置き換わります。編集すると、`fegg-cli core:status`が変更したファイルを一覧にし、`core:update`は止まります。変えたいものは`site/`側に置きます（[コアの上書き](#overriding-the-core)を参照）。
+
+```yaml
+# Project root (does not need to be uploaded to the server)
+fegg-cli                  # project: CLI entry point (path definitions only)
+docs/ tests/ package.json composer.json ...
+assets/                   # skeleton only: sources of the core's CMS files (SCSS, the editor), built into _fegg/assets/
+
+htdocs/                   # document root
+    index.php             # project: web entry point (path definitions only)
+    .htaccess             # project: template is _fegg/core/dist/htaccess.dist
+
+    _fegg/                # never readable from the web, except assets/, the sites' css/ js/ img/ font/ and up_dir/
+        .htaccess         # core: deny all
+        assets/           # core: the CMS's CSS, JS, images, icons and libraries (built; {{ $site.cms_assets }})
+        core/             # core: DO NOT EDIT (replaced on update)
+            src/          # Fegg\             every class of the core: Application, Model, Database\Pdo, Cms\Helper, Tool\* ...
+                Controller/   # Fegg\Controller\  Controller (base class), Cms\Login, Cms\Media, Cms\Image ...
+                Command/      # Fegg\Command\     fegg-cli commands
+            template/cms/ # CMS foundation templates
+            functions/    # template modifiers (feggDate, getImageUrl, ...)
+            config/       # default settings, YAML for the core tables (cms_user, cms_file, cms_image, rate_limit)
+            bootstrap/    # web and CLI start-up, autoloader
+            vendor/       # PHPMailer
+            dist/         # templates for the project-owned entry files, and the starting folder of a new site (dist/site/)
+            VERSION  manifest.json  UPGRADE.md
+
+        site/             # project: edit freely (never touched by updates)
+            src/          # Site\             every class of the project
+                Controller/   # Site\Controller\  Controller (project base class), Index, News, Cms\News ...
+            template/
+                main/     # the site at / (one folder per site, see site/config/sites.php)
+                    tpl/  # its templates (every template path is relative to it)
+                    scss/ # its styles, built into css/ by npm run build:scss
+                    css/ js/ img/  # served from /_fegg/site/template/main/ ({{ $site.assets }})
+                cms/      # the CMS, the same shape: tpl/ (post types, overrides of core/template/cms/), scss/unique.scss
+            functions/    # project template modifiers (loaded automatically)
+            config/       # settings.php, env.php (per server, not committed), route.php, database_config.php, site_info.php, cms_menu.php ...
+                database/ # YAML table definitions for the project's tables
+            up_dir/       # files uploaded from the CMS (not tracked by git), served at /_fegg/site/up_dir/
+            data/         # db/, log/, cache/, core-backup/ (not tracked by git)
+```
+
+スケルトンのサンプルコード（`site/src/Controller/Index.php`、`News.php`、`Contact.php`、`Cms/News.php`など）は、プロジェクトのコードです。プロジェクトに合わせて変更や削除をしてください。
+
+1つのプロジェクトに複数のサイト（`/recruit/`の採用サイト、ランディングページ）を置けます。サイトごとに`site/template/`の中にフォルダを持ちます。[サイト](../basic/templates/index.mdx#sites)を参照してください。
+
+## 名前空間 {#namespaces}
+
+クラスは、コア独自のオートローダー（`core/bootstrap/autoload.php`）が読み込みます。Composerは必要ありません。スケルトンでは、テストの実行にだけComposerを使っています。
+
+名前空間は2つあり、それぞれ1つのフォルダに対応します。フォルダより下のパスが、名前空間の残りの部分になります（PSR-4）。
+
+| 名前空間 | ディレクトリ | 例 |
+| --------- | ----------- | ------- |
+| `Fegg\`   | `core/src/` | `Fegg\Controller\Cms\Image`は`core/src/Controller/Cms/Image.php` |
+| `Site\`   | `site/src/` | `Site\Controller\Cms\News`は`site/src/Controller/Cms/News.php`。独自のクラス`Site\Shop\Cart`は`site/src/Shop/Cart.php` |
+
+URLから呼べるのはコントローラー（`Site\Controller\`、次にコアの`Fegg\Controller\`）だけです。`site/src/`にあるほかのクラスが、URLから呼ばれることはありません。
+
+`htdocs/_fegg/`の下にあるPHPファイルは、すべて`defined('FEGG_CORE_DIR') || exit;`で始めます。URLからファイルを直接リクエストされたとき、この行で何も実行せずに終わります。
+
+## コアの上書き {#overriding-the-core}
+
+サイトを先に探し、次にコアを探します。WordPressの子テーマと同じ仕組みです。
+
+| 対象          | 方法                                                                                         | 例                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| テンプレート     | `core/template/cms/`の下と同じパスで、`site/template/cms/tpl/`にファイルを置く        | `core/template/cms/login.tpl`の代わりに`site/template/cms/tpl/login.tpl`が使われる |
+| 設定ファイル  | 同じ名前のファイルを`site/config/`に置く                                             | `site/config/validation_error_message.php`がコアのメッセージを置き換える     |
+| 設定      | 変えたいキーだけを`site/config/settings.php`に書く                        | `$settings['developer_ip'] = array(...);`                                   |
+| CMSの画面   | コアのコントローラーを継承したクラスを`site/src/Controller/`に置き、変えるメソッドだけを書く | [コントローラー](../basic/cms/controllers.mdx#extending-a-core-controller)を参照 |
+| CMSのメニュー      | `site/config/cms_menu.php`にブロックを1つ追加する                                                 | 投稿タイプを追加したとき                                                    |
+| DBのテーブル     | `site/config/database/`にYAMLファイルを置く（同じ名前のファイルはコアのものより優先） | `cms_news.yaml`                                                             |
+
+## エントリーファイルと配置 {#entry-files-and-layout}
+
+`htdocs/index.php`と`fegg-cli`はプロジェクトのファイルです。3つのパスを定義して、コアを読み込むだけです。
+
+```php title="htdocs/index.php"
+<?php
+define('FEGG_HTML_DIR', __DIR__);                 // document root
+define('FEGG_CORE_DIR', __DIR__ . '/_fegg/core'); // core
+define('FEGG_SITE_DIR', __DIR__ . '/_fegg/site'); // site
+
+require FEGG_CORE_DIR . '/bootstrap/web.php';
+```
+
+`fegg-cli`も同じ3つの定数を定義し、`core/bootstrap/cli.php`を読み込みます。2つのファイルのパスは、常に揃えておいてください。どちらのひな形も`core/dist/`にあります。
+
+| 配置                                                             | エントリーファイル                                                                   |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| 標準：`htdocs/_fegg/`（常にドキュメントルートの中。CMSのCSSとJSは`_fegg/assets/`から配信します） | `core/dist/index.php.dist` |
+| ドキュメントルートの名前が違う（`public_html`など）       | 標準のものをそのまま使います。`fegg-cli`の`FEGG_HTML_DIR`だけを直します                |
+| サブディレクトリに置く（`https://example.com/sub/`）           | 標準のものをそのまま使います。URLのベースは`SCRIPT_NAME`から判定します           |
+
+## `_fegg/`の保護 {#protecting-_fegg}
+
+標準の配置では、`_fegg/`はドキュメントルートの中にあります。何段階かで保護しています。
+
+1. `htdocs/_fegg/.htaccess`がすべてのリクエストを拒否します。`_fegg/assets/.htaccess`と各サイトのフォルダ（`site/template/<site>/`）の`.htaccess`は、CSS、JS、画像、フォントだけを通します。`site/up_dir/.htaccess`は、アップロードできる種類のファイルだけを通します（[アップロード](../library/upload/index.mdx#protecting-the-upload-directory)を参照）。
+2. `htdocs/.htaccess`は、`/_fegg/`（`_fegg/assets/`と各サイトのフォルダの`css/` `js/` `img/` `font/`にあるCSS、JS、画像、フォント、`_fegg/site/up_dir/`のファイルを除く）、ドットファイルと隠しディレクトリ（`.git/`。`.well-known/`にはアクセスできます）に403を返し、`.db`、`.sqlite`、`.yaml`、`.tpl`、`.log`、`.md`、`.json`、`.dist`のファイルを拒否します。
+3. `_fegg/`の下のPHPファイルと、コンパイルしたテンプレートは、すべてガードの行で始まります（[名前空間](#namespaces)を参照）。
+4. `fegg-cli doctor https://example.com`は、`_fegg/`の下のファイル（サイトのSCSSのソースを含む）とデータベースのファイルが読めないことを、HTTPで確認します（[fegg-cli](./cli.mdx#doctor)を参照）。FTPクライアントの多くは`.htaccess`をアップロードしないので、アップロードのたびに手元のマシンから実行してください。CMSのダッシュボードも、`.htaccess`がないなど、ファイルから分かる問題を警告します。
+5. サーバーで可能なら、SQLiteのデータベースはドキュメントルートの外に置きます（[設定](./config/index.mdx#database)を参照）。
+
+`.htaccess`を使わないnginxでは、同じ内容のルールを追加します。
+
+```nginx
+# The CMS's files (_fegg/assets/) and each site's (_fegg/site/template/<site>/{css,js,img,font}/) first
+# (nginx uses the first regex that matches)
+location ~* ^/_fegg/(assets|site/template/[a-z0-9-]+/(css|js|img|font))/[^?]+\.(css|js|map|png|jpe?g|gif|svg|webp|woff2?|ico)$ { }
+# The uploaded files (_fegg/site/up_dir/): the uploaded file types only, never scripts; a missing image
+# size and /file/<id>/ go to PHP. ^~ keeps the regex locations below (and the PHP handler) out
+location ^~ /_fegg/site/up_dir/ {
+    location ~* \.(jpe?g|png|gif|webp|pdf|docx?|docm|dotx|dotm|xlsx?|xlsm|xltx|xltm|xlsb|xlam|pptx?|pptm|ppsx|ppsm|potx|potm|ppam|sldx|sldm|thmx|one|zip|txt|csv)$ { try_files $uri /index.php?$query_string; }
+    location ~ /\. { deny all; }
+    location ~* \.[a-z0-9]+$ { deny all; }
+    rewrite ^ /index.php last;
+}
+location ~ (^|/)_fegg(/|$) { deny all; }
+location ~ /\.(?!well-known/) { deny all; }
+location ~* \.(tpl|db|sqlite|ya?ml|log|md|json|dist)$ { deny all; }
+```

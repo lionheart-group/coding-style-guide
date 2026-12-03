@@ -1,0 +1,95 @@
+---
+sidebar_position: 4
+---
+
+# ループ
+
+> foreach, loop
+
+## 説明 {#description}
+
+### foreach {#foreach}
+
+```html
+{{ foreach $array as $key => $value }}
+{{ end foreach }}
+
+{{ foreach $array as $value }}
+{{ end }}
+```
+
+PHPの`foreach`と同じように、配列の要素ごとにブロックを繰り返します。キーは省略できます。ブロックは`{{ end foreach }}`か、単に`{{ end }}`で閉じます。
+
+- 配列が設定されていなければ、警告を出さずにブロックを飛ばします。
+- `$foreachIndex`は、繰り返しの回数を0から数えます。ループを入れ子にすると、内側のループは独自の`$foreachIndex`を持ち、内側のループが終わると外側の値に戻ります。ループの後の`$foreachIndex`には、繰り返した回数が入ります。
+- キーと値の変数は、`$page`、`$site`などと同じ名前空間にあります。`{{ foreach $list as $page }}`と書くと`$page`を上書きするので、別の名前を使ってください。
+
+### loop {#loop}
+
+```html
+{{ loop $i = 1 to 10 }}
+{{ end }}
+```
+
+最初の値から2番目の値まで、両端を含めて数えます。`{{ loop $i = 1 to 10 }}`は`for ($i = 1; $i <= 10; $i++)`と同じです。それぞれの値には数値か変数（`$page.pager.last_page`）を書きます。式は書けません。設定されていない値は`null`として読まれます。ブロックは`{{ end }}`で閉じます。
+
+## 例 {#example}
+
+### foreach {#foreach-1}
+
+```php title="Controller"
+$this->page['list'] = array('foo' => 'bar', 'baz' => 'qux');
+```
+
+```html title="Template"
+<ul>
+    {{ foreach $page.list as $key => $value }}
+    <li>{{ $foreachIndex }} : {{ $key }} => {{ $value }}</li>
+    {{ end foreach }}
+</ul>
+```
+
+```html title="Output"
+<ul>
+    <li>0 : foo => bar</li>
+    <li>1 : baz => qux</li>
+</ul>
+```
+
+### foreachの入れ子 {#nested-foreach}
+
+```php title="Controller"
+$this->page['rows'] = array(array('a', 'b'), array('c', 'd', 'e'));
+```
+
+```html title="Template"
+{{ foreach $page.rows as $row }}[{{ foreach $row as $cell }}{{ $cell }}{{ end }}:{{ $foreachIndex }}]{{ end }}
+```
+
+```html title="Output"
+[ab:0][cde:1]
+```
+
+### loop {#loop-1}
+
+```php title="Controller"
+$this->page['max'] = 5;
+```
+
+```html title="Template"
+<ul>
+    {{ loop $i = 1 to $page.max }}
+    <li>{{ $i }}</li>
+    {{ end }}
+</ul>
+```
+
+```html title="Output"
+<ul>
+    <li>1</li>
+    <li>2</li>
+    <li>3</li>
+    <li>4</li>
+    <li>5</li>
+</ul>
+```

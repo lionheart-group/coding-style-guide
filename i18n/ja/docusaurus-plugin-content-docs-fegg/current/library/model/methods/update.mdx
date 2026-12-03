@@ -1,0 +1,41 @@
+---
+sidebar_position: 47
+---
+
+# Model::update
+
+> 主キーを指定して、列挙したカラムで行を更新します
+
+## 説明 {#description}
+
+```php
+public int Model::update( string $item, array $data, mixed $id )
+```
+
+主キーが`$id`の行を更新し、更新した行数を返します。新しく書くコードでは[updateRow](./updaterow.mdx)を使ってください。`update()`は、`$item`に指定したカラムのうち`$data`にないものに`''`を書き込み、NULLを保存できません。`modified`は自動で入り、[バインド](./addbindparam.mdx)の型変換も行います。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考                         |
+| ----- | -------- | ---------- | ---------------------------- |
+| $item | string   |            | カラム（カンマ区切り）       |
+| $data | array    |            | 値                           |
+| $id   | mixed    |            | 更新する行の主キーの値       |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+$item = 'title, content';
+$data = array(
+    'title'   => 'Sample title',
+    'content' => 'Sample content',
+);
+$updated = $model->update($item, $data, 1);
+// -> 1
+```

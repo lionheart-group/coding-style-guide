@@ -1,0 +1,76 @@
+---
+sidebar_position: 4
+---
+
+# コアの更新
+
+`core:update`は、コア（`htdocs/_fegg/core/`）を新しいリリースに置き換えます。`site/`は変更しません。
+
+## 通常の更新 {#routine-updates}
+
+```bash
+./fegg-cli core:status              # current version, and whether core files were changed
+./fegg-cli core:update --dry-run    # show the difference to the latest release (changes nothing)
+./fegg-cli core:update              # update to the latest tag (vX.Y.Z)
+./fegg-cli core:update v5.1.0       # update to a given version
+npm run build:scss                  # the project's CSS, if its SCSS changed (the CMS's comes built)
+```
+
+| `core:update`のオプション | 備考 |
+| :------------------- | :------ |
+| `vX.Y.Z`             | インストールするバージョン。省略すると最新のタグ |
+| `--dry-run`          | 何も変更せずに、変わる内容を表示します |
+| `--force`            | プロジェクトで変更したコアのファイルも上書きします |
+
+- `core:status`は、コアのバージョンを表示し、コアのファイルを`core/manifest.json`と比べます。`No changes to core files.`と表示されれば、コアは変更されておらず、更新できます。変更があれば、そのファイルを一覧にします。
+- リリースは`git`で取得します。GitHubからSSHでクローンできれば（`git clone git@github.com:...`が使えれば）、トークンは必要ありません。
+- 置き換えるのはコアのファイルだけです。`htdocs/_fegg/core/`、`htdocs/_fegg/assets/`（ビルド済みのCMSのCSS、JS、画像、アイコン）、`htdocs/_fegg/.htaccess`です。更新後にビルドするものはありません。`site/`（サイトのテンプレートとアセット、アップロードしたファイルを含む）、`htdocs/index.php`、`htdocs/.htaccess`、`fegg-cli`は変更しません。
+- プロジェクトでコアのファイルを編集していると、そのファイルを一覧にして止まります。その変更を`site/`での上書きに移してから（[ディレクトリ構造](./cont.mdx#overriding-the-core)を参照）、もう一度実行してください。本当に上書きしたいときだけ`--force`を付けます。
+- 置き換えたファイルは`htdocs/_fegg/site/data/core-backup/<old version>-<timestamp>/`に残ります。
+- 更新の後、テンプレートのキャッシュを消し、`fegg-cli migration`を自動で実行します。
+- 最後に、またいだすべてのバージョンについて`core/UPGRADE.md`の該当部分を表示します。手で直す必要があるもの（エントリーファイル、`.htaccess`、非推奨のAPI）が書いてあるので、読んでください。
+
+テストを実行してサイトを確認してから、コミットします。`git status`には、コアのファイルだけが出るはずです。
+
+### 取得元のリポジトリを変える {#changing-the-source-repository}
+
+リリースは、標準では`git@github.com:lionheart-group/lh-fegg-skelton.git`から取得します。別のリポジトリ（フォークやHTTPS）を使うときは、プロジェクトで設定します。
+
+```php title="htdocs/_fegg/site/config/fegg_update.php"
+<?php
+defined('FEGG_CORE_DIR') || exit;
+
+$fegg_update['repository'] = 'https://github.com/lionheart-group/lh-fegg-skelton.git';
+```
+
+環境変数`FEGG_UPDATE_REPO`を設定すると、このファイルより優先されます。
+
+## サーバーでSSHが使えない場合（FTPだけのサーバー） {#when-the-server-has-no-ssh-ftp-only-hosting}
+
+1. 手元の作業コピーで`./fegg-cli core:update`を実行し、テストを実行して、すべて動くことを確認します。
+2. 変更したファイルをコミットします。
+3. `htdocs/_fegg/core/`と`htdocs/_fegg/assets/`をFTPでアップロードします。`htdocs/_fegg/.htaccess`は、変わったときだけアップロードします。
+4. サーバーでは`fegg-cli migration`を実行できません。テーブルが変わるバージョンでは、手元で作ったデータベースのファイルをアップロードするか、CMSの`/cms/migrate/`を開きます。
+5. `./fegg-cli doctor https://example.com`で公開中のサイトを確認します。
+
+## gitでupstreamをマージする {#merging-upstream-with-git}
+
+スケルトンのリポジトリを`upstream`として追加し、リリースのタグをマージして更新することもできます。
+
+```bash
+git remote add upstream git@github.com:lionheart-group/lh-fegg-skelton.git
+git fetch upstream --tags
+git merge v5.1.0
+```
+
+プロジェクトで`site/`だけを編集していれば、コアでコンフリクトは起きません。`site/`にあるスケルトンのサンプルファイル（サンプルのコントローラーとテンプレート）も変わっていることがあります。その場合は、プロジェクトのものを残します。
+
+## バージョン {#versions}
+
+| バージョン         | 意味 |
+| :-------------- | :------ |
+| パッチ（5.0.x）   | コアの中の修正。`core:update`だけで済みます |
+| マイナー（5.x.0）   | 新機能。プロジェクトで任意に行う作業は`UPGRADE.md`に書いてあります |
+| メジャー（x.0.0）   | プロジェクトのコードの修正が必要な変更 |
+
+スケルトンのメンテナー向けのリリース手順を含む全文は、スケルトンのリポジトリの[docs/updating.md](https://github.com/lionheart-group/lh-fegg-skelton/blob/master/docs/updating.md)にあります。

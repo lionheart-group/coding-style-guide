@@ -1,0 +1,25 @@
+---
+sidebar_position: 52
+---
+
+# Pdo::inTransaction
+
+> トランザクション中かどうかを確認します
+
+## 説明 {#description}
+
+```php
+public bool Pdo::inTransaction()
+```
+
+[beginTransaction](./begintransaction.mdx)で開始したトランザクションが開いている間は`true`を返します。どのインスタンスが開始したものでも、`Model::transaction()`が開始したものでも同じです。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+if (!$db->inTransaction()) {
+    $db->beginTransaction();
+}
+```

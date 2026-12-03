@@ -1,0 +1,30 @@
+---
+sidebar_position: 7
+---
+
+# Pdo::truncate
+
+> TRUNCATEのクエリを組み立てます（MySQL）
+
+## 説明 {#description}
+
+```php
+public self Pdo::truncate( string $table )
+```
+
+すべての行を削除する`Truncate "table"`を組み立てます。MySQL専用です。SQLiteにはTRUNCATEがないので、条件なしの[delete](./delete.mdx)を使ってください。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考           |
+| ------ | -------- | ---------- | -------------- |
+| $table | string   |            | 対象テーブル名 |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Truncate "sample_log"
+$db->truncate('sample_log')->execute();
+```

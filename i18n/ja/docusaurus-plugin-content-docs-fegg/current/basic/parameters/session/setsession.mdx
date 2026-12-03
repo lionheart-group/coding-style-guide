@@ -1,0 +1,29 @@
+---
+sidebar_position: 1
+---
+
+# Application::setSession
+
+> SESSIONのデータを設定します（セッションも開始します）
+
+## 説明 {#description}
+
+```php
+public void Application::setSession( string $name, mixed $value )
+```
+
+SESSIONのデータを設定します。セッションを開始していなければ開始するので、`session_start()`を自分で呼び出すことはありません（[SESSION](../index.mdx#session)を参照）。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考     |
+| :----- | :-------- | :------ | :---------- |
+| $name  | string    |         | セッションのキー |
+| $value | mixed     |         | 値       |
+
+## 例 {#example}
+
+```php title="Controller"
+$this->setSession('foo', 'bar');
+$this->setSession('cart', array('item_id' => 3, 'quantity' => 1));
+```

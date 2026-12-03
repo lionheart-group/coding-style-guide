@@ -1,0 +1,32 @@
+---
+sidebar_position: 5
+---
+
+# Sitemap::display
+
+> サイトマップを送信してレスポンスを終えます
+
+## 説明 {#description}
+
+```php
+public void Sitemap::display()
+```
+
+`Content-Type: application/xml; charset=UTF-8`でサイトマップを送信し、レスポンスを終えます（`displayPage()`と同じく`Fegg\Http\Halt`を投げます）。この後のコードは実行されません。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Sitemap as SitemapXml;
+
+public function index()
+{
+    $sitemap = new SitemapXml();
+    foreach ($this->loadConfig('sitemap') as $path) {
+        $sitemap->add($path);
+    }
+    $sitemap->display();
+}
+```
+
+`Sitemap`という名前のコントローラーの中では、スケルトンと同じように、ライブラリを別の名前（`as SitemapXml`）でインポートしてください。

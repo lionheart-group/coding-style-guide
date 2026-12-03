@@ -1,0 +1,37 @@
+---
+sidebar_position: 5
+---
+
+# Feed::display
+
+> フィードを送信してレスポンスを終えます
+
+## 説明 {#description}
+
+```php
+public void Feed::display()
+```
+
+`Content-Type: application/rss+xml; charset=UTF-8`でフィードを送信し、レスポンスを終えます（`displayPage()`と同じく`Fegg\Http\Halt`を投げます）。この後のコードは実行されません。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Feed;
+
+public function feed()
+{
+    $feed = new Feed('News', '/news/', '', '/news/feed.xml');
+    foreach ($this->_model->order('post_date', 'desc')->limit(20)->all() as $row) {
+        $feed->add(array(
+            'title'   => $row['title'],
+            'link'    => '/news/post_' . $row['news_id'] . '.html',
+            'date'    => $row['post_date'],
+            'content' => $row['content'],
+        ));
+    }
+    $feed->display();
+}
+```
+
+フィードのURLをこのアクションにルーティングし（`$route['news/feed.xml'] = 'news/feed';`）、`<head>`から`<link rel="alternate" type="application/rss+xml">`でリンクします（[使用方法](../index.mdx#how-to-use)を参照）。

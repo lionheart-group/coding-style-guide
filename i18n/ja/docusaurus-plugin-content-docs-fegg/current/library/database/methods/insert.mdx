@@ -1,0 +1,32 @@
+---
+sidebar_position: 4
+---
+
+# Pdo::insert
+
+> INSERTのクエリを組み立てます
+
+## 説明 {#description}
+
+```php
+public self Pdo::insert( string $table )
+```
+
+[setValues](./setvalues.mdx)（または[setItem](./setitem.mdx)）で設定した値から、`$table`へのINSERTを組み立てます。`created`、`modified`、`valid`は、指定しなければ自動で付きます（[設定](../configuration.mdx)を参照）。[execute](./execute.mdx)で実行し、新しいIDは[getLastIndexId](./getlastindexid.mdx)で読みます。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考           |
+| ------ | -------- | ---------- | -------------- |
+| $table | string   |            | 対象テーブル名 |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Insert Into "cms_news" ("title", "category", modified, created, valid) Values (?, ?, ?, ?, ?)
+$db->setValues(array('title' => 'Sample', 'category' => 2))->insert('cms_news')->execute();
+$id = $db->getLastIndexId();
+// -> '24'
+```

@@ -1,0 +1,33 @@
+---
+sidebar_position: 6
+---
+
+# Pdo::delete
+
+> DELETEのクエリを組み立てます
+
+## 説明 {#description}
+
+```php
+public self Pdo::delete( [ string $table = '' ] )
+```
+
+[setWhere](./setwhere.mdx)で設定した条件で、`$table`の`DELETE`を組み立てます。行そのものを削除します。論理削除（`valid = 0`）には`Model::delete()`を使います。
+
+`Pdo`は条件のないDELETEを拒否しません。`setWhere()`がなければ、すべての行を削除します。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考           |
+| ------ | -------- | ---------- | -------------- |
+| $table | string   | ''         | 対象テーブル名 |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Delete From "cms_news" Where news_id = ?
+$db->setWhere('news_id = ?', 3)->delete('cms_news')->execute();
+$deleted = $db->getAffectedRow();
+```

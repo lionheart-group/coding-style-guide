@@ -1,0 +1,30 @@
+---
+sidebar_position: 2
+---
+
+# Embed::isYoutubeShort
+
+> URLがYouTubeのショートかどうかをチェックします
+
+## 説明 {#description}
+
+```php
+public static bool Embed::isYoutubeShort( string $url )
+```
+
+`$url`がYouTubeのショート（`/shorts/<id>`）なら`true`を返します。[Embed::youtube](./youtube.mdx)は、ほかの比率を指定しない限り、ショートを9:16で表示します。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| ---- | --------- | ------- | ----------- |
+| $url | string    |         | YouTubeのURL |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Embed;
+
+Embed::isYoutubeShort('https://www.youtube.com/shorts/dQw4w9WgXcQ');  // -> true
+Embed::isYoutubeShort('https://www.youtube.com/watch?v=dQw4w9WgXcQ'); // -> false
+```

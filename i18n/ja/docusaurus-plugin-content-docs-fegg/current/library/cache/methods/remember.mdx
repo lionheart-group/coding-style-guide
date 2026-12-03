@@ -1,0 +1,46 @@
+---
+sidebar_position: 1
+---
+
+# Cache::remember
+
+> 保存した値を返します。なければ値を作って保存します
+
+## 説明 {#description}
+
+```php
+public static mixed Cache::remember( string $key, int $ttl, callable $callback )
+```
+
+`$key`の値の期限が切れていなければ、その値を返します。期限切れなら`$callback`を呼び、その結果を`$ttl`秒間保存して返します。
+
+`$callback`が例外を投げたとき、期限切れの値が残っていればその値を返し、警告をログに書きます。残っていなければ例外を投げます（[関数が失敗したとき](../index.mdx#when-the-function-fails)を参照）。
+
+日付以外のオブジェクトを含む結果は、`\InvalidArgumentException`を投げます（[値](../index.mdx#values)を参照）。
+
+## 引数 {#arguments}
+
+| 名前      | データ型 | デフォルト | 備考 |
+| --------- | -------- | ---------- | ---- |
+| $key      | string   |            | 値の名前 |
+| $ttl      | int      |            | 保存する秒数（1以上） |
+| $callback | callable |            | 値を返す関数 |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Http\Client;
+use Fegg\Tool\Cache;
+
+$category = (int) $this->in('category');
+
+$items = Cache::remember('items-' . $category, 300, function () use ($category) {
+    $response = (new Client(5))->get('https://api.example.com/items?category=' . $category);
+    if ($response['status'] !== 200) {
+        throw new \RuntimeException('Items API answered ' . $response['status']);
+    }
+    return json_decode($response['body'], true);
+});
+```
+
+結果が使えないときは例外を投げてください。エラーのステータスを値として返すと、それが保存されてしまいます。

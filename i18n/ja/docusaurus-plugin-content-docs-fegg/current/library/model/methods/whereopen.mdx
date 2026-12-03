@@ -1,0 +1,44 @@
+---
+sidebar_position: 13
+---
+
+# Model::whereOpen
+
+> WHEREの条件の括弧を開きます
+
+## 説明 {#description}
+
+```php
+public self Model::whereOpen( [ string $andOr = 'AND' ] )
+```
+
+WHERE句の中で括弧を開きます。括弧は[whereClose](./whereclose.mdx)で閉じます。括弧の中の最初の条件には、`AND` / `OR`を付けません。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考                                               |
+| ------ | -------- | ---------- | -------------------------------------------------- |
+| $andOr | string   | 'AND'      | 括弧と前の条件とのつなぎ方（`AND`または`OR`）      |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+$model->where('category = ?', 2);
+$model->whereOpen();
+$model->where('title = ?', 'foo');
+$model->where('post_date <= ?', '2021-01-01', 'OR');
+$model->whereClose();
+
+// Select *
+// From "cms_news"
+// Where category = 2
+//   AND (title = 'foo' OR post_date <= '2021-01-01')
+//   AND cms_news.visible = '1' And "cms_news".valid = 1
+$records = $model->find();
+```

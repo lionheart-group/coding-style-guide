@@ -1,0 +1,25 @@
+---
+sidebar_position: 12
+---
+
+# Mail::logFile
+
+> デバッグ用ログファイルのパスを取得します
+
+## 説明 {#description}
+
+```php
+public string Mail::logFile()
+```
+
+[Mail::log](./log.mdx)が書き込むファイルを返します。[Mail::setDebugFlag](./setdebugflag.mdx)に渡したファイル、指定がなければログディレクトリ（`htdocs/_fegg/site/data/log`、`FEGG_LOG_DIR`を設定していればそのディレクトリ）の`mail.log`です。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Mail;
+
+$mail = new Mail();
+$mail->setDebugFlag(true);
+echo $mail->logFile(); // -> ".../htdocs/_fegg/site/data/log/mail.log"
+```

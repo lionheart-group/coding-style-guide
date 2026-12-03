@@ -1,0 +1,72 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# 概要
+
+> データベースの接続でSQLを実行します
+
+`Fegg\Database\Pdo`は、PHPのPDOを使ってSQLを組み立て、実行するクラスです。[Fegg\Model](../model/index.mdx)のクエリもすべてこのクラスで実行します。
+
+:::note
+
+通常、このクラスを直接使う必要はありません。名前のチェック、visibleフラグの適用、ページングまで行う[Fegg\Model](../model/index.mdx)を使ってください。`Pdo`は、モデルでは書けない生のSQLを実行するときに使います。
+
+:::
+
+## 使用方法 {#how-to-use}
+
+```php title="Controller"
+use Fegg\Database\Pdo;
+
+$db = new Pdo();
+
+// Raw SQL with ? placeholders
+$rows = $db->setQuery(
+    'SELECT category, count(*) AS n FROM cms_news WHERE valid = 1 GROUP BY category HAVING n > ?',
+    array(1)
+)->execute()->all();
+
+// Or build the query
+$rows = $db->setWhere('category = ?', 2)->setOrder('post_date DESC')->select('cms_news')->execute()->all();
+```
+
+クエリは、`set*`の関数で条件などを設定してから組み立て用の関数（[select](./methods/select.mdx)、[count](./methods/count.mdx)、[insert](./methods/insert.mdx)、[update](./methods/update.mdx)、[delete](./methods/delete.mdx)など）で組み立てるか、[setQuery](./methods/setquery.mdx)で直接書きます。[execute](./methods/execute.mdx)で実行し、結果は[all](./methods/all.mdx)、[one](./methods/one.mdx)、[getAffectedRow](./methods/getaffectedrow.mdx)、[getLastIndexId](./methods/getlastindexid.mdx)で読みます。`execute()`の後は組み立てたクエリが消えるので、次のクエリは何も設定されていない状態から始まります。
+
+### 自動付加クエリ {#automatic-queries}
+
+組み立て用の関数で作ったクエリには、`database_regular_use_query.php`の自動付加クエリが加わります（[設定](./configuration.mdx)を参照）。SELECTとcountには`valid = 1`、INSERTには`created`・`modified`・`valid`、UPDATEには`modified`が付きます。`setQuery()`で書いたクエリには何も加わりません。
+
+## 値とプレースホルダー {#values-and-placeholders}
+
+- 値は必ず`?`プレースホルダーにバインドします。整数と真偽値は整数として、`null`はNULLとして、それ以外は文字列としてバインドします（そのためSQLiteでも`count(*) > ?`が動きます）。
+- [setWhere](./methods/setwhere.mdx)、[setHaving](./methods/sethaving.mdx)、[setOn](./methods/seton.mdx)では、1つのプレースホルダーに配列を渡すと展開されます。`id = ?`と`id IN (?)`は`id IN (?, ?, ...)`に、`<>`・`!=`・`NOT IN`は`NOT IN`に、`LIKE ?`は`(... LIKE ? OR ... LIKE ?)`に、`NOT LIKE ?`は`(... NOT LIKE ? AND ...)`になります。空の配列は、`=`・`IN`・`LIKE`ではどの行にも一致せず、`<>`・`NOT IN`・`NOT LIKE`ではすべての行に一致します。ほかの演算子（`<`、`BETWEEN`など）に配列を渡すと`InvalidArgumentException`を投げます。
+- 引用符で囲んだ文字列リテラルの中の`?`（`'?'`）はプレースホルダーになりません。
+- `set*`の関数に渡したテーブル名、カラム名、ORDER BYの文字列は、そのままSQLに書き込まれます。ユーザーの入力は絶対に入れないでください。
+
+## エラー {#errors}
+
+接続やクエリに失敗すると`Fegg\Database\QueryException`（`RuntimeException`）を投げます。メッセージの最後には、値を埋め込んだSQLが付きます（例：`no such column: nope (SQL: SELECT nope FROM cms_news WHERE title = 'it''s')`）。`getSql()`は`?`プレースホルダーのままのSQLを、`getParameters()`は値を返します。catchしなければHTTP 500になり、PHPのエラーログと[アプリケーションログ](../../basic/logging.mdx)に書き込まれます。
+
+```php title="Controller"
+use Fegg\Database\QueryException;
+
+try {
+    $db->setQuery($sql, $params)->execute();
+} catch (QueryException $e) {
+    // e.g. a duplicate key
+    error_log($e->getMessage());
+}
+```
+
+## 接続とトランザクション {#connections-and-transactions}
+
+- 接続はDSNとユーザー名ごとに一度だけ開き、すべての`Pdo`インスタンスとすべてのモデルで共有します。
+- SELECTとPRAGMAはスレーブで、それ以外のクエリはマスターで実行します（[設定](./configuration.mdx)を参照）。次のクエリを実行するサーバーは、[masterServer](./methods/masterserver.mdx)と[slaveServer](./methods/slaveserver.mdx)で選べます。
+- [beginTransaction](./methods/begintransaction.mdx)は、マスターでトランザクションを開始します。[commit](./methods/commit.mdx)か[rollBack](./methods/rollback.mdx)を呼ぶまで、すべてのインスタンスとすべてのモデルのクエリがそのトランザクションの中で実行されます。[Model::transaction](../model/methods/transaction.mdx)を使えば、この処理を任せられます。
+
+## 関数 {#methods}
+
+<CategoryDocCardList label="関数" />

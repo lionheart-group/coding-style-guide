@@ -1,0 +1,39 @@
+---
+sidebar_position: 3
+---
+
+# JsonLd::website
+
+> サイトそのもの
+
+## 説明 {#description}
+
+```php
+public static array JsonLd::website( string $name [, string $url = '/' ] )
+```
+
+`WebSite`の項目を返します。検索エンジンは、ここで渡した名前をサイト名として表示します。トップページで設定してください。`$url`は絶対URLになります。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考 |
+| ----- | -------- | ---------- | ---- |
+| $name | string   |            | サイトの名前 |
+| $url  | string   | `'/'`      | トップページのパスまたはURL |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\JsonLd;
+
+JsonLd::website('Example Inc.');
+```
+
+```json title="Output"
+{
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Example Inc.",
+    "url": "https://www.example.com/"
+}
+```

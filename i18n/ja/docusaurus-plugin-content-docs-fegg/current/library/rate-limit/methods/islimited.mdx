@@ -1,0 +1,32 @@
+---
+sidebar_position: 3
+---
+
+# RateLimit::isLimited
+
+> 次の試行が拒否されるかを確認します
+
+## 説明 {#description}
+
+```php
+public bool RateLimit::isLimited( string $key )
+```
+
+`$key`の試行が期間内にすでに`$max`回あれば`true`を返します。試行は記録しません。
+
+訪問者がフォームに入力する前にメッセージを表示するために使います。制限を実際にかけるには[attempt()](./attempt.mdx)を使ってください。2つのリクエストが、どちらも`isLimited()`から`false`を受け取ることがあるためです。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| ---- | -------- | ---------- | ---- |
+| $key | string   |            | 数える対象 |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\RateLimit;
+
+$this->page['limited'] = (new RateLimit('contact', 5, 3600))->isLimited((string) $_SERVER['REMOTE_ADDR']);
+$this->displayPage('contact/index');
+```

@@ -1,0 +1,37 @@
+---
+sidebar_position: 1
+---
+
+# Feed::__construct
+
+> フィードを作成します
+
+## 説明 {#description}
+
+```php
+public Feed::__construct( string $title, string $link [, string $description = '' [, string $feedUrl = '' ] ] )
+```
+
+空のフィードを作成します。`$link`と`$feedUrl`は絶対URLになります。
+
+パスを`http(s)`のURLにできない場合（リクエストの外で呼んだとき）は`\InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前         | データ型 | デフォルト | 備考 |
+| ------------ | -------- | ---------- | ---- |
+| $title       | string   |            | フィードの名前 |
+| $link        | string   |            | フィードが属するページのパスまたはURL（`'/news/'`） |
+| $description | string   | `''`       | フィードの説明。`''`ならタイトルを使います |
+| $feedUrl     | string   | `''`       | フィード自体のパスまたはURL（`'/news/feed.xml'`）。`atom:link`として書き出します。`''`なら書き出しません |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Feed;
+
+$siteName = $this->config['site_info']['name'];
+$feed = new Feed('ニュース | ' . $siteName, '/news/', $siteName . 'のニュース', '/news/feed.xml');
+```
+
+フィードの検証ツールは、フィードが自分のURLを持っていることを求めるので、`$feedUrl`を渡してください。

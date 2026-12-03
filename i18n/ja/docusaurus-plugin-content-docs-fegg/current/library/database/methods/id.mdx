@@ -1,0 +1,30 @@
+---
+sidebar_position: 36
+---
+
+# Pdo::id
+
+> 最後に実行したSELECTの全行から、1つのカラムの値を取得します
+
+## 説明 {#description}
+
+```php
+public array Pdo::id( string $index )
+```
+
+最後のSELECTの全行から1つのカラムの値を取り出し、リストで返します。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考     |
+| ------ | -------- | ---------- | -------- |
+| $index | string   |            | カラム名 |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$titles = $db->setItem('title')->select('cms_news')->execute()->id('title');
+// -> array('A', 'B', 'C')
+```

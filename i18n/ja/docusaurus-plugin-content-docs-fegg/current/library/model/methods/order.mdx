@@ -1,0 +1,42 @@
+---
+sidebar_position: 24
+---
+
+# Model::order
+
+> カラムで並べ替えます
+
+## 説明 {#description}
+
+```php
+public self Model::order( string $order, [ string $duration = 'ASC' ] )
+```
+
+ORDER BYにカラムを追加します。2つ目の並べ替えのキーは、もう一度呼んで追加します。
+
+- `$order`はカラム名（`post_date`や`cms_news.post_date`）にします。`'post_date desc'`や式など、それ以外を渡すと`InvalidArgumentException`を投げます。式には[orderRaw](./orderraw.mdx)を使います。
+- `$duration`は`DESC`（大文字・小文字は区別しません）なら降順、それ以外はすべて`ASC`になります。そのため、リクエストで受け取った並び順をそのまま渡しても安全です。
+- `order('random')`はランダムな順に並べます（`ORDER BY RANDOM()`。SQLiteの関数です）。
+
+## 引数 {#arguments}
+
+| 名前      | データ型 | デフォルト | 備考                            |
+| --------- | -------- | ---------- | ------------------------------- |
+| $order    | string   |            | カラム名、または`'random'`      |
+| $duration | string   | 'ASC'      | `'ASC'`または`'DESC'`           |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+// ... Order By post_date DESC,news_id DESC
+$records = $model->order('post_date', 'desc')->order('news_id', 'desc')->find();
+
+// 3 random news
+$records = $model->order('random')->limit(3)->all();
+```

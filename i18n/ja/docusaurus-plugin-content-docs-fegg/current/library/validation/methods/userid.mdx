@@ -1,0 +1,43 @@
+---
+sidebar_position: 11
+---
+
+# Validation::userid
+
+> ユーザーIDの形式をチェックします
+
+## 説明 {#description}
+
+```php
+public boolean Validation::userid( string $name, mixed $value, [ mixed $code = '' ] )
+```
+
+値が`0-9`、`a-z`、`A-Z`、`-`、`_`、`.`だけでできている場合に有効です。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --- | --- | --- | --- |
+| $name | string | | 項目名（エラーメッセージのキー） |
+| $value | mixed | | チェックする値 |
+| $code | mixed | '' | エラーコード、エラーコードとパラメーターの配列、またはエラーメッセージ（[設定](../configuration.mdx)を参照） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Validation;
+
+$validation = new Validation();
+
+$validation->userid('success', 'john.doe_01', '<strong>User ID</strong> は登録できない形式です'); // -> true
+$validation->userid('failed', 'john doe', '<strong>User ID</strong> は登録できない形式です'); // -> false
+
+var_dump($validation->getErrorMessage());
+// -> array('failed' => '<strong>User ID</strong> は登録できない形式です')
+```
+
+:::note
+
+デフォルトの`validation_error_message.php`には`@userid`のコードがありません。エラーメッセージそのものを渡すか、`site/config/validation_error_message.php`にコードを追加してください。
+
+:::

@@ -1,0 +1,38 @@
+---
+sidebar_position: 2
+---
+
+# Application::useTicket
+
+> 使い捨てのチケットをチェックし、使用済みにします
+
+## 説明 {#description}
+
+```php
+public bool Application::useTicket( string $name )
+```
+
+[Application::setTicket](./setticket.mdx)で発行したチケットをチェックします。POSTパラメーター`ticket_{$name}`がセッションのチケットと同じ値のときだけ`true`を返します。その後、チケットをセッションから削除するので、同じフォームをもう一度送信すると`false`を返します。
+
+チケットは**POST**からだけ読みます。
+
+## 引数 {#arguments}
+
+| 名前  | データ型 | デフォルト | 備考     |
+| :---- | :-------- | :------ | :---------- |
+| $name | string    |         | チケットの名前 |
+
+## 例 {#example}
+
+```php title="Controller"
+public function result()
+{
+    if (!$this->useTicket('contact')) {
+        // Reloaded, submitted twice, or not posted from the form
+        $this->redirect('/contact/');
+    }
+
+    // send the mail ...
+    $this->displayPage('contact/result');
+}
+```

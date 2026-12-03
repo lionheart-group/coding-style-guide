@@ -1,0 +1,171 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# 概要
+
+> `?`プレースホルダーでデータベースのテーブルを読み書きします
+
+`Fegg\Model`は、[Fegg\Database\Pdo](../database/index.mdx)の上で`?`プレースホルダーを使ったSQLを組み立てます。コントローラーからデータベースを読み書きするときは、通常このクラスを使います。デフォルトのデータベースはSQLiteで、接続先は`site/config/database_config.php`で設定します（[設定](../database/configuration.mdx)を参照）。
+
+## 使用方法 {#how-to-use}
+
+```php title="Controller"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Model;
+
+class News extends Controller
+{
+    public function __init()
+    {
+        parent::__init();
+
+        $this->_model = new Model(false, array(
+            'table'   => 'cms_news',
+            'id'      => 'news_id',
+            'visible' => 'visible',
+        ));
+    }
+
+    public function index()
+    {
+        $this->page['data'] = $this->_model
+            ->where('category = ?', 'info')
+            ->order('post_date', 'desc')
+            ->listMax(20)
+            ->current($this->in('p'))
+            ->find();
+        $this->page['pager'] = $this->_model->getPager();
+
+        $this->displayPage('news');
+    }
+}
+```
+
+## テーブル {#tables}
+
+テーブルはYAMLで定義します。プロジェクトのテーブルは`htdocs/_fegg/site/config/database/*.yaml`、CMSのコアのテーブルは`htdocs/_fegg/core/config/database/*.yaml`です。`./fegg-cli migration`で、定義をデータベースに反映します。
+
+テーブルとカラムは`./fegg-cli db:schema`で確認できます（1つのテーブルだけなら`./fegg-cli db:schema cms_news`、JSONで出すなら`--json`）。YAMLファイルを読むのでデータベースは要りません。下のカラムがないテーブルには警告を出します。
+
+### 必須のカラム {#required-columns}
+
+`Fegg\Model`で使うテーブルには、次のカラムが必要です。値はモデルが自動で入れます（`core/config/database_regular_use_query.php`を参照）。
+
+| カラム     | 型         | 値を入れるタイミング                                                                                         |
+| ---------- | ---------- | ---------------------------------------------------------------------------------------------- |
+| `valid`    | `BOOLEAN`  | 挿入時に`1`、[delete](./methods/delete.mdx)で`0`。読み込みでは`valid = 1`の行だけを返します |
+| `created`  | `DATETIME` | 挿入時                                                                                         |
+| `modified` | `DATETIME` | 挿入時と更新時                                                                                 |
+
+## モデルの作成 {#creating-a-model}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',      // table name
+    'id'      => 'news_id',       // primary key
+    'visible' => 'visible',       // optional: public flag column
+    'bind'    => array('image_id' => 'INTEGER', 'post_date' => 'DATETIME'), // casts on write
+));
+```
+
+- 第1引数は`$is_admin`です。`false`にすると、読み込みでは`visible`カラムが1の行だけを返します（公開ページ向け）。CMSでは`true`にして、非公開の行も読めるようにします。[Model::\_\_construct](./methods/construct.mdx)を参照してください。
+- `bind`の型は`INTEGER`、`FLOAT`、`DATE`、`DATETIME`です（大文字・小文字は区別しません）。それ以外の型を指定すると`InvalidArgumentException`を投げます。[Model::addBindParam](./methods/addbindparam.mdx)を参照してください。
+- テーブル名とカラム名（`table`、`id`、`visible`と、`order()`、`join()`、`whereIn()`などのヘルパーに渡す名前）は、英数字と`_`だけの単純な名前にします。`table.column`の形も使えます（`news_id`、`cms_news.post_date`）。それ以外は`InvalidArgumentException`を投げます。ユーザーの入力から名前を組み立てないでください。
+
+## 読み込み {#reading}
+
+```php title="Controller"
+$rows = $model
+    ->where('category = ?', 'info')
+    ->whereLike('title', 'news')                 // contains; % and _ match literally
+    ->whereIn('news_id', array(1, 2, 3))
+    ->order('post_date', 'desc')
+    ->listMax(20)->current($this->in('p'))       // page size and page number
+    ->find();                                    // array of rows (associative arrays)
+$pager = $model->getPager();                     // current_page, last_page, number_of_records ...
+
+$rows  = $model->order('post_date', 'desc')->limit(5)->all();      // no paging
+$row   = $model->id($id);                                          // one row by primary key, or null
+$row   = $model->where('title = ?', $title)->one();                // first match, or null
+$title = $model->where('news_id = ?', $id)->value('title');        // one value, or null
+$ids   = $model->where('category = ?', 'info')->column('news_id');      // array(3, 5, ...)
+$count = $model->where('category = ?', 'info')->count();                // int
+$found = $model->where('title = ?', $title)->exists();             // bool
+```
+
+| 関数                                              | 戻り値                                                                 |
+| ------------------------------------------------- | ---------------------------------------------------------------------- |
+| [find](./methods/find.mdx)                        | 1ページ分の行。ページャーの情報は[getPager](./methods/getpager.mdx)で取得します |
+| [all](./methods/all.mdx)                          | 条件に合うすべての行（[limit](./methods/limit.mdx)で件数を制限できます） |
+| [one](./methods/one.mdx) / [id](./methods/id.mdx) | 最初の行、または`null`                                                 |
+| [value](./methods/value.mdx)                      | 最初の行の最初のカラムの値、または`null`                               |
+| [column](./methods/column.mdx)                    | すべての行の1つのカラム。別のカラムをキーにすることもできます          |
+| [count](./methods/count.mdx)                      | 行数（`group()`を使うとグループの数）                                  |
+| [exists](./methods/exists.mdx)                    | 条件に合う行があれば`true`                                             |
+| [toSql](./methods/tosql.mdx)                      | `all()`が実行するSELECT文（値を埋め込んだもの）。クエリは実行しません  |
+
+### find()とall()の使い分け {#find-or-all}
+
+`find()`はページングします。[listMax](./methods/listmax.mdx)で1ページの件数を、[current](./methods/current.mdx)でページを指定し、`getPager()`でページャーの情報を取得します。`all()`はページングせず、[limit](./methods/limit.mdx)で件数を制限します。すべての行を取るために`listMax(9999)`を使わないでください。また、`limit()`と`find()`は組み合わせられません（`LogicException`を投げます）。
+
+### 条件はクエリのたびにリセットされる {#conditions-are-reset-after-every-query}
+
+`where()`、`order()`、`select()`、`limit()`などのチェーンメソッドは、次のクエリにだけ効きます。モデルは、クエリ（`find()`、`all()`、`one()`、`count()`、`insertRow()`など）を実行するたびに、失敗した場合も含めて条件を消します。手動で同じことをするのが[Model::reset](./methods/reset.mdx)です。
+
+書き込み用のメソッド（[updateRowsWhere](./methods/updaterowswhere.mdx)、[deleteWhere](./methods/deletewhere.mdx)など）は、条件を引数で受け取ります。`where()`でつないだ条件は使われません（消去はされます）。
+
+## 書き込み {#writing}
+
+```php title="Controller"
+$id  = $model->insertRow(array('title' => $title, 'category' => 'info', 'content' => null));
+$n   = $model->updateRow(array('title' => $title), $id);                 // rows updated
+$n   = $model->updateRowsWhere(array('visible' => 0), 'category = ?', 'recruit');
+$ids = $model->insertRows(array($row1, $row2));      // one transaction: all rows or none
+$n   = $model->delete($id);                          // soft delete: valid = 0
+$n   = $model->erase($id);                           // removes the row
+```
+
+- [insertRow](./methods/insertrow.mdx)、[updateRow](./methods/updaterow.mdx)、[updateRowsWhere](./methods/updaterowswhere.mdx)は、渡したキーのカラムだけを書き込みます。`null`はNULLとして保存します。`created`、`modified`、`valid`は、上書きしたいとき以外は渡さないでください。
+- 更新と削除のメソッドは、影響した行数を返します。
+- [delete](./methods/delete.mdx)と[deleteWhere](./methods/deletewhere.mdx)は論理削除です（`valid = 0`にし、以後の読み込みではその行が返りません）。[erase](./methods/erase.mdx)と[eraseWhere](./methods/erasewhere.mdx)は行を物理削除します。
+- `updateWhere()`、`deleteWhere()`、`eraseWhere()`、`updateRowsWhere()`は、条件が空だと実行しません。本当にすべての行を対象にするときは`'1 = 1'`を渡します。
+- [insert](./methods/insert.mdx)と[update](./methods/update.mdx)は、指定したカラムのうちデータにないものに`''`を書き込み、NULLを保存できません。`insertRow()`と`updateRow()`を使ってください。
+- [transaction](./methods/transaction.mdx)を使うと、複数の書き込みを（モデルがいくつあっても）すべて成功させるか、すべて取り消すかのどちらかにできます。
+
+## エラー {#errors}
+
+クエリや接続に失敗すると、`Fegg\Database\QueryException`を投げます（[データベース](../database/index.mdx#errors)を参照）。キーの重複のように、ページ側で対処できる場合だけキャッチします。
+
+```php title="Controller"
+try {
+    $model->insertRow($row);
+} catch (\Fegg\Database\QueryException $e) {
+    // ...
+}
+```
+
+ビルダーの使い方が誤っている場合（`<`に配列をバインドした、カラム名が不正、条件のない更新など）は`InvalidArgumentException`を投げます。メッセージには、代わりにどうすればよいかが書かれています。
+
+## デバッグ {#debugging}
+
+[toSql](./methods/tosql.mdx)は、チェーンが実行するSELECT文を、実行せずに返します。[debug](./methods/debug.mdx)は、最後のクエリを出力します。どちらも、読みやすいように値を埋め込みます。
+
+```php title="Controller"
+echo $model->where('category = ?', 'info')->order('post_date', 'desc')->toSql();
+// Select * From "cms_news" Where category = 'info' AND cms_news.visible = '1' And "cms_news".valid = 1 Order By post_date DESC
+```
+
+## 生のSQL {#raw-sql}
+
+モデルで書けないクエリには、[Fegg\Database\Pdo](../database/index.mdx)を直接使います。モデルと同じ接続（開いているトランザクションも）を共有します。生のクエリでは、`valid`、`created`、`modified`は自動で扱われません。
+
+## 関数 {#methods}
+
+<CategoryDocCardList label="関数" />

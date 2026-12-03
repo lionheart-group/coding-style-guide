@@ -1,0 +1,38 @@
+---
+sidebar_position: 20
+---
+
+# Model::whereBetween
+
+> 値の範囲で絞り込みます
+
+## 説明 {#description}
+
+```php
+public self Model::whereBetween( string $column, mixed $from, mixed $to, [ string $andOr = 'AND' ] )
+```
+
+`column BETWEEN ? AND ?`を追加します。両端の値も含みます。`$column`が単純な名前でない場合は`InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考                                                 |
+| ------- | -------- | ---------- | ---------------------------------------------------- |
+| $column | string   |            | カラム名                                             |
+| $from   | mixed    |            | 最小値                                               |
+| $to     | mixed    |            | 最大値                                               |
+| $andOr  | string   | 'AND'      | 前の条件とのつなぎ方（`AND`または`OR`）              |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+// News of January 2026
+// ... Where post_date BETWEEN '2026-01-01 00:00:00' AND '2026-01-31 23:59:59' AND ...
+$records = $model->whereBetween('post_date', '2026-01-01 00:00:00', '2026-01-31 23:59:59')->find();
+```

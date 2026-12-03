@@ -1,0 +1,59 @@
+---
+sidebar_position: 1
+---
+
+import { CategoryDocCardList } from '@site/src/components/CategoryDocCardList';
+
+# はじめに
+
+> フォームのバリデーション
+
+## 使用方法 {#how-to-use}
+
+`Fegg\Tool\Validation`をインポートし、`new`で作成します。項目ごとにチェック関数を呼び、最後に[Validation::getErrorMessage](./methods/geterrormessage.mdx)で結果を取得します。
+
+```php title="Controller"
+<?php
+namespace Site\Controller;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Tool\Validation;
+
+class Contact extends Controller
+{
+    public function confirm()
+    {
+        $validation = new Validation();
+
+        $id   = 'name';
+        $name = 'お名前';
+        $validation->required($id, $this->in($id), array('@required', $name));
+        $validation->maxlength($id, $this->in($id), 50, array('@maxlength', $name, 50));
+
+        $id   = 'mail';
+        $name = 'メールアドレス';
+        $validation->required($id, $this->in($id), array('@required', $name));
+        $validation->email($id, $this->in($id), array('@email', $name));
+
+        $errorMessage = $validation->getErrorMessage();
+        if (!$errorMessage) {
+            $this->displayPage('contact/confirm');
+        } else {
+            $this->page['error'] = $errorMessage;
+            $this->displayPage('contact/input');
+        }
+    }
+}
+```
+
+## チェックの仕組み {#how-checks-work}
+
+- どのチェック関数も、最初の引数に項目名`$name`を取ります。この項目名が、[Validation::getErrorMessage](./methods/geterrormessage.mdx)が返すエラーメッセージのキーになります。
+- 1つの項目に残るエラーは最初の1つだけです。ある項目でエラーが出ると、同じ項目のそれ以降のチェックは行わずに`false`を返します。チェックは優先する順に書いてください（例：`email`より先に`required`）。
+- [Validation::required](./methods/required.mdx)と[Validation::upload](./methods/upload.mdx)以外のチェックは、空の値をチェックせずに`true`を返します。必須の項目には`required`を使います。
+- エラーメッセージは`$code`で決まります。[設定](./configuration.mdx)を参照してください。
+
+## 関数 {#methods}
+
+<CategoryDocCardList label="関数" />

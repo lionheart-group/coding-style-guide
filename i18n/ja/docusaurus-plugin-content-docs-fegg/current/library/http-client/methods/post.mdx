@@ -1,0 +1,43 @@
+---
+sidebar_position: 3
+---
+
+# Client::post
+
+> POSTリクエストを送ります
+
+## 説明 {#description}
+
+```php
+public array Client::post( string $url, array|string $body [, array $headers = array() ] )
+```
+
+`$body`が配列なら、フォーム（`application/x-www-form-urlencoded`）として送り、`Content-Type`も付けます。文字列ならそのまま送るので、JSONなどでは`Content-Type`を自分で付けてください。
+
+`array('status' => int, 'body' => string)`を返します。通信に失敗したときは`Fegg\Http\ClientException`を投げます（[エラー](../index.mdx#errors)を参照）。
+
+## 引数 {#arguments}
+
+| 名前     | データ型      | デフォルト | 備考 |
+| -------- | ------------- | ---------- | ---- |
+| $url     | string        |            | `http://`または`https://`のURL |
+| $body    | array\|string |            | フォームの項目、またはそのまま送る本文 |
+| $headers | array         | `array()`  | リクエストヘッダー。1つずつ`'Name: value'`の形で書きます |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Http\Client;
+
+$client = new Client();
+
+// A form
+$response = $client->post('https://example.com/api/entries', array('name' => $name, 'mail' => $mail));
+
+// JSON
+$response = $client->post(
+    'https://hooks.example.com/notify',
+    json_encode(array('text' => 'New entry from ' . $name)),
+    array('Content-Type: application/json')
+);
+```

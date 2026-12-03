@@ -1,0 +1,31 @@
+---
+sidebar_position: 1
+title: Pdo::__construct
+---
+
+# Pdo::\_\_construct
+
+> データベースの設定を読み込みます（接続は最初のクエリのときに開きます）
+
+## 説明 {#description}
+
+```php
+public Pdo::__construct( [ string $env = '' ] )
+```
+
+`database_config.php`と`database_regular_use_query.php`を読み込みます（[設定](../configuration.mdx)を参照）。最初のクエリを実行するまでは接続しません。接続はすべてのインスタンスで共有します。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考                                                                                                 |
+| ---- | -------- | ---------- | ---------------------------------------------------------------------------------------------------- |
+| $env | string   | ''         | 設定ファイルのサブディレクトリ。`'name'`を指定すると、`name/database_config.php`と`name/database_regular_use_query.php`を読みます |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Database\Pdo;
+
+$db = new Pdo();
+$rows = $db->setQuery('SELECT * FROM cms_news WHERE valid = 1 AND category = ?', array(2))->execute()->all();
+```

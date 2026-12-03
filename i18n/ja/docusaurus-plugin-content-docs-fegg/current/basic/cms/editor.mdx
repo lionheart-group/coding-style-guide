@@ -1,0 +1,88 @@
+---
+sidebar_position: 2
+---
+
+# リッチテキスト（FeggEditor）
+
+リッチテキストの項目には、[Tiptap](https://tiptap.dev/)（MIT）で作ったエディターFeggEditorを使います。既存のリッチテキスト（画像、YouTubeの動画、表）も、そのままの形でエディターに開きます。
+
+## CMS画面で使う {#using-it-in-a-cms-screen}
+
+textareaに`data-fegg-editor`を付け、画面の`html_head.tpl`でエディターを読み込みます。ページの準備ができると、すべての`textarea[data-fegg-editor]`がエディターになります。独自のスクリプトは要りません。
+
+```html title="site/template/cms/tpl/news/form.tpl"
+<textarea name="content" data-fegg-editor="full">{{ $page.data.content }}</textarea>
+<textarea name="summary" data-fegg-editor="simple">{{ $page.data.summary }}</textarea>
+```
+
+```html title="site/template/cms/tpl/news/html_head.tpl"
+<link rel="stylesheet" type="text/css" href="{{ $site.cms_assets }}/js/editor.css" />
+<script type="text/javascript" src="{{ $site.cms_assets }}/js/modal.js"></script>
+<script type="text/javascript" src="{{ $site.cms_assets }}/js/modal/image.js"></script>
+<script type="text/javascript" src="{{ $site.cms_assets }}/js/modal/file.js"></script>
+<script type="text/javascript" src="{{ $site.cms_assets }}/js/editor.js"></script>
+```
+
+- `full`はすべてのブロックを使えます。`simple`は文字の装飾とリンクだけです。
+- 1つのページに複数の項目があると、それぞれが独立したエディターになります（ツールバー、元に戻す操作、下書きが別々です）。
+- 後からページに追加したtextareaでは、`FeggEditor.attach(textarea, { toolbar: 'full' })`を呼び出します。
+- 入力中は、ブラウザに下書きを保存します。保存済みの内容と違う下書きがある状態でページを開くと、エディターが下書きの復元を提案します。
+
+## 保存と表示 {#saving-and-showing-it}
+
+フォームを送信すると、textareaにHTMLが入ります。**保存する前に、必ずサーバー側で項目ごとにサニタイズしてください。**
+
+```php title="site/src/Controller/Cms/News.php"
+use Fegg\Cms\HtmlSanitizer;
+
+$data['content'] = HtmlSanitizer::clean($this->in('content'));
+```
+
+`HtmlSanitizer::clean()`は、エディターが書くタグ、属性、クラス、URL（下記）だけを残します。それ以外のスクリプト、イベントハンドラー、`javascript:`のURL、ほかのiframe、ほかのクラスはすべて削除します。こうして保存したHTMLは、`.c-entry-block`の中にそのまま出力できます。
+
+```html title="site/template/main/tpl/news/detail.tpl"
+<div class="c-entry-block">
+    {{ $page.data.content|noescape }}
+</div>
+```
+
+:::danger
+
+`HtmlSanitizer::clean()`を通して保存していないリッチテキストの項目は、`noescape`で出力しないでください。プロジェクトでFeggEditorを使う前に保存した内容や、ほかのツールで書いた内容は、もう一度保存したときに初めてサニタイズされます。それまでは、コントローラーで表示する前にサニタイズできます（`$row['content'] = HtmlSanitizer::clean($row['content']);`）。
+
+:::
+
+## エディターが書くHTML {#what-the-editor-writes}
+
+| ブロック | HTML | クラス |
+| :---- | :--- | :------ |
+| 画像 | `<figure class="fegg-image aligncenter" style="width: 50%"><a href><img></a><figcaption>` | `alignleft` / `aligncenter` / `alignright`、幅1〜100%。`is-zoom`：クリックで大きく表示（このときリンクは付きません） |
+| 段組み | `<div class="fegg-columns is-1-2"><div class="fegg-column">…</div>…</div>` | `is-1-1`、`is-1-2`、`is-2-1`、`is-1-1-1` |
+| ボタンリンク | `<div class="fegg-button is-primary is-center"><a href>Text</a></div>` | `is-primary`（塗り）/ `is-secondary`（枠線）、`is-center` |
+| ギャラリー | `<div class="fegg-gallery is-cols-3 is-sp-cols-1 is-1-1 is-contain is-zoom"><figure><img></figure>…</div>` | `is-cols-2`〜`is-cols-5`。スマートフォン（本文の幅が480px未満）では`is-sp-cols-1` / `is-sp-cols-3`（なしは2列）。枠の比率は`is-16-9` / `is-1-1` / `is-3-4`（なしは4:3）。`is-contain`：画像全体を表示（なしは枠いっぱいに表示してはみ出た部分を切る）。`is-zoom` |
+| Googleマップ | `<div class="fegg-map is-16-9 aligncenter" style="width: 50%"><iframe src="https://www.google.com/maps/embed?pb=…" loading="lazy"></iframe></div>` | 比率は`is-16-9` / `is-1-1`（なしは4:3）、`aligncenter` / `alignright`、幅10〜100% |
+| ファイルへのリンク | `<a class="fegg-file is-pdf" href>Name（PDF・1.2 MB）</a>` | `is-pdf`、`is-word`、`is-excel`、`is-powerpoint`、`is-zip`、`is-other` |
+| YouTube | `<div data-youtube-video class="fegg-video is-9-16"><iframe src="https://www.youtube-nocookie.com/embed/…"></iframe></div>` | 比率は`is-9-16`（ショート動画。なしは16:9）。配置と幅は地図と同じ |
+| 表 | `<table><thead>…</thead><tbody>…</tbody></table>` | セルの結合：`colspan` / `rowspan` |
+
+このほか、段落、見出し（h2〜h4、`text-align`）、リスト、引用、区切り線、太字、斜体、下線、取り消し線、マーカー、リンクを書きます。クラス名はエディターが書くものなので、FLOCSSの名前ではありません。
+
+リストの項目と表のセルは、テキストを段落に入れます（`<li><p>Item</p></li>`、`<td><p>1</p></td>`）。Tiptapがリストと表をこの形で作るためです。HTMLとしては正しい形です。公開側のスタイルではここの段落の余白を消しているので、リストやセルに独自のスタイルを書くときは`li > p`と`td > p`になることを前提にしてください。
+
+## 本文以外のYouTubeと地図 {#youtube-and-maps-outside-the-text}
+
+YouTubeのURLやGoogleマップを入れる専用のCMSの項目は、エディターと同じブロックで出力します（引数とPHPの`Fegg\Tool\Embed`については[Embed](../../library/embed/index.mdx)を参照）。
+
+```html title="site/template/main/tpl/news/detail.tpl"
+<div class="c-entry-block">
+    {{ $page.data.youtube_url|feggYoutube|noescape }}
+    {{ $page.data.map|feggMap|noescape }}
+</div>
+```
+
+## 公開サイトでの見た目 {#its-look-on-the-public-site}
+
+公開側のスタイルは、サイトの`scss/object/component/_wysiwyg.scss`（`htdocs/_fegg/site/template/main/scss/...`、`.c-entry-block`）にあります。プロジェクトに合わせてここで変更します。サイト同士でSCSSは共有しないので、リッチテキストを表示するほかのサイトにはコピーします。
+
+- ブロックは、プロジェクトのブレイクポイントではなく、**本文自体の幅**に応じて変わります（`.c-entry-block`へのコンテナクエリ）。段組みは600px未満で縦に並びます。480px未満では、画像は幅の指定と回り込みがなくなり（大きい画像は本文の幅いっぱい、小さい画像は元のサイズ）、地図と動画は本文の幅いっぱいになり、ギャラリーは2列（`is-sp-cols-1` / `is-sp-cols-3`では1列か3列）になります。エディターも同じ値を使い、画像、地図、動画の幅の横にそのことを表示します。
+- `is-zoom`の付いた画像とギャラリーは、クリックかEnterキーで、画像をモーダル（`<dialog class="c-lightbox">`）に大きく表示します。キャプションも表示し、ギャラリーでは矢印で前後の画像に移れます。スクリプトは`site/template/main/js/common/lightbox.js`（`siteframe.tpl`が読み込みます）、スタイルは`site/template/main/scss/object/component/_lightbox.scss`です。プロジェクトでスケルトンのフレームを置き換えるときは、両方を残してください。ギャラリーを表示するほかのサイトには、両方をコピーします。

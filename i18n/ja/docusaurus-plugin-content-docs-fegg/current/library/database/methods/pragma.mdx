@@ -1,0 +1,42 @@
+---
+sidebar_position: 14
+---
+
+# Pdo::pragma
+
+> SQLiteのPRAGMAのクエリを組み立てます
+
+## 説明 {#description}
+
+```php
+public self Pdo::pragma( string $table, string $mode )
+```
+
+`$table`に対するSQLiteの`PRAGMA`を組み立てます。[execute](./execute.mdx)の後、行を[all](./all.mdx)で読みます。SQLite専用です。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考                    |
+| ------ | -------- | ---------- | ----------------------- |
+| $table | string   |            | テーブル名              |
+| $mode  | string   |            | PRAGMAのモード（下記）  |
+
+### PRAGMAのモード {#pragma-mode}
+
+| モード       | クエリ                                                     |
+| ------------ | ---------------------------------------------------------- |
+| `table`      | `PRAGMA table_info("table")`（不明なモードもこれになります） |
+| `index_list` | `PRAGMA index_list("table")`                               |
+| `index`      | `PRAGMA index_info("table")`                               |
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+// Columns of cms_news: cid, name, type, notnull, dflt_value, pk
+$columns = $db->pragma('cms_news', 'table')->execute()->all();
+
+// Indexes of cms_news: seq, name, unique, origin, partial
+$indexes = $db->pragma('cms_news', 'index_list')->execute()->all();
+```

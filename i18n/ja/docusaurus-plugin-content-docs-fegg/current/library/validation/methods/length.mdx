@@ -1,0 +1,44 @@
+---
+sidebar_position: 14
+---
+
+# Validation::length
+
+> 文字数が指定どおりかをチェックします
+
+## 説明 {#description}
+
+```php
+public boolean Validation::length( string $name, mixed $value, numeric $length, [ mixed $code = '' ] )
+```
+
+文字数（UTF-8での`mb_strlen()`）がちょうど`$length`の場合に有効です。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考 |
+| --- | --- | --- | --- |
+| $name | string | | 項目名（エラーメッセージのキー） |
+| $value | mixed | | チェックする値 |
+| $length | numeric | | 文字数 |
+| $code | mixed | '' | エラーコード、エラーコードとパラメーターの配列、またはエラーメッセージ（[設定](../configuration.mdx)を参照） |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Validation;
+
+$validation = new Validation();
+
+$validation->length('success', '1234', 4, '<strong>PIN</strong> は4桁で入力してください'); // -> true
+$validation->length('failed', '12345', 4, '<strong>PIN</strong> は4桁で入力してください'); // -> false
+
+var_dump($validation->getErrorMessage());
+// -> array('failed' => '<strong>PIN</strong> は4桁で入力してください')
+```
+
+:::note
+
+デフォルトの`validation_error_message.php`には`@length`のコードがありません。エラーメッセージそのものを渡すか、`site/config/validation_error_message.php`にコードを追加してください。
+
+:::

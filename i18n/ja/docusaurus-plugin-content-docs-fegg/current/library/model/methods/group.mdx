@@ -1,0 +1,40 @@
+---
+sidebar_position: 27
+---
+
+# Model::group
+
+> GROUP BYを設定します
+
+## 説明 {#description}
+
+```php
+public self Model::group( string $group )
+```
+
+GROUP BYを追加します。複数回呼ぶと、カンマでつなぎます。文字列はそのままSQLに書き込まれるので、ユーザーの入力を入れないでください。`group()`を使うと、[count](./count.mdx)はグループの数を数えます。
+
+## 引数 {#arguments}
+
+| 名前   | データ型 | デフォルト | 備考                   |
+| ------ | -------- | ---------- | ---------------------- |
+| $group | string   |            | グループ化するカラム   |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(false, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+
+// Select category, count(*) AS n
+// From "cms_news"
+// Where ...
+// Group By category
+$records = $model->select('category, count(*) AS n')->group('category')->all();
+
+// Number of categories that have news
+$categories = $model->group('category')->count();
+```

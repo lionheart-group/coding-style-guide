@@ -1,0 +1,35 @@
+---
+sidebar_position: 3
+---
+
+# Trim::resize
+
+> 比率を保ったまま、指定したサイズに収まるように画像をリサイズします
+
+## 説明 {#description}
+
+```php
+public void Trim::resize( int $w, int $h )
+```
+
+縦横比を保ったまま、`$w` x `$h`に収まるように画像を縮小します。そのため、出力は片方の方向で`$w` x `$h`より小さくなることがあります。指定したサイズより小さい画像は拡大しません。
+
+## 引数 {#arguments}
+
+| 名前 | データ型 | デフォルト | 備考                                           |
+| ---- | -------- | ---------- | ---------------------------------------------- |
+| $w   | int      |            | 最大の幅。`0`は元の幅                          |
+| $h   | int      |            | 最大の高さ。`0`は元の高さ                      |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Trim;
+
+$trim = new Trim();
+$trim->setImage('path/to/image.jpg', 'path/to/converted.jpg');
+
+// Width 300px at most, any height
+$trim->resize(300, 0);
+$trim->create();
+```

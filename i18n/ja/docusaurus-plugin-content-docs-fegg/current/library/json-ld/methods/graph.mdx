@@ -1,0 +1,49 @@
+---
+sidebar_position: 1
+---
+
+# JsonLd::graph
+
+> 複数の項目を1つのscriptにまとめます
+
+## 説明 {#description}
+
+```php
+public static array JsonLd::graph( array ...$items )
+```
+
+項目を渡した順に入れた`array('@context' => 'https://schema.org', '@graph' => array(...))`を返します。各項目の`@context`は取り除き（graphに1つだけ入ります）、空の項目は出力しません。
+
+## 引数 {#arguments}
+
+| 名前      | データ型 | デフォルト | 備考 |
+| --------- | -------- | ---------- | ---- |
+| ...$items | array    |            | ほかの関数の戻り値、または`@type`を持つ独自の配列 |
+
+## 例 {#example}
+
+```php title="htdocs/_fegg/site/src/Controller/Index.php"
+use Fegg\Tool\JsonLd;
+
+$siteName = $this->config['site_info']['name'];
+$this->setSiteinfo('json_ld', JsonLd::graph(
+    JsonLd::website($siteName, '/'),
+    JsonLd::organization($siteName, '/')
+));
+```
+
+独自の項目は、schema.orgの型を配列で書きます。
+
+```php title="Controller"
+$this->setSiteinfo('json_ld', JsonLd::graph(
+    JsonLd::breadcrumb(array('ホーム' => '/', '店舗' => '/shops/', $shop['name'] => '')),
+    array(
+        '@type'     => 'Store',
+        'name'      => $shop['name'],
+        'telephone' => $shop['tel'],
+        'url'       => feggAbsoluteUrl('/shops/' . $shop['shop_id'] . '/'),
+    )
+));
+```
+
+独自の配列はそのまま書き出すので、URLは`feggAbsoluteUrl()`で自分で絶対URLにしてください。

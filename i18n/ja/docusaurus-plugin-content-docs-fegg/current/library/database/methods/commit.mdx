@@ -1,0 +1,25 @@
+---
+sidebar_position: 50
+---
+
+# Pdo::commit
+
+> 開いているトランザクションをコミットします
+
+## 説明 {#description}
+
+```php
+public void Pdo::commit()
+```
+
+[beginTransaction](./begintransaction.mdx)で開始したトランザクションをコミットします。コミットはどのインスタンスからでもできます。トランザクションが開かれていないときは`LogicException`を投げます。
+
+## 例 {#example}
+
+```php title="Controller"
+$db = new \Fegg\Database\Pdo();
+
+$db->beginTransaction();
+$db->setValues(array('title' => 'A'))->insert('cms_news')->execute();
+$db->commit();
+```

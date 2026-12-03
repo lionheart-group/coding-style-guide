@@ -1,0 +1,44 @@
+---
+sidebar_position: 4
+---
+
+# Application::fetchTemplate
+
+> 渡した変数だけを使って処理したテンプレートを、文字列で返します
+
+## 説明 {#description}
+
+```php
+public string Application::fetchTemplate( string $template, [ array $assignedValue = array() ] )
+```
+
+[Application::displayTemplate](./displaytemplate.mdx)と同じですが、出力せずに文字列で返します。結果の先頭にある空行は取り除きます。
+
+名前は、別のテンプレートの処理中に`fetchTemplate`を呼んだ場合でも、常にテンプレートのルートからの相対パスです。処理に失敗したときは、途中までの出力を捨てて、例外を投げ直します。
+
+主な用途は、メールの本文や、Ajaxのレスポンスで返すHTMLの断片です。
+
+## 引数 {#arguments}
+
+| 名前           | データ型 | デフォルト | 備考 |
+| -------------- | --------- | ------- | ------- |
+| $template      | string    |         | `.tpl`を付けないテンプレート名 |
+| $assignedValue | array     | array() | テンプレートに渡す変数。キー`name`は`$name`になります |
+
+## 例 {#example}
+
+```php title="Controller"
+$body = $this->fetchTemplate('mail/notice', array(
+    'name' => $this->in('name'),
+));
+```
+
+```text title="htdocs/_fegg/site/template/main/tpl/mail/notice.tpl"
+A message from {{ $name }}.
+```
+
+:::note
+
+`$page`、`$site`、`$in`などを設定するのは[Application::fetchPage](./fetchpage.mdx)だけです。テンプレートに必要な値は`$assignedValue`で渡します。
+
+:::

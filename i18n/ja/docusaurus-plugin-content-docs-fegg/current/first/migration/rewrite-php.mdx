@@ -1,0 +1,84 @@
+---
+sidebar_position: 1
+---
+
+# PHPの書き直し
+
+各コントローラーを、`htdocs/_fegg/site/src/Controller/`に名前空間付きのクラスとして書き直します（`cms/`は`Cms/`になります）。投稿タイプは、スケルトンの`Cms/News.php`と`Cms/Lab.php`を手本にします。
+
+```php title="Fegg 4: code/application/cms/News.php"
+<?php
+class News extends MyApplication
+{
+    public function __init()
+    {
+        parent::__init();
+        $this->_lh = $this->getClass('LH_FW', 'news');
+        $this->_model = new Model(true, array('table' => 'cms_news', 'id' => 'news_id'));
+    }
+}
+```
+
+```php title="Fegg 5: htdocs/_fegg/site/src/Controller/Cms/News.php"
+<?php
+namespace Site\Controller\Cms;
+
+defined('FEGG_CORE_DIR') || exit;
+
+use Fegg\Model;
+
+class News extends Controller              // Site\Controller\Cms\Controller: the CMS base
+{
+    protected $_cmsSection = 'news';       // replaces new Helper('news') and the isAuth() check
+
+    public function __init()
+    {
+        parent::__init();
+        $this->_model = new Model(true, array('table' => 'cms_news', 'id' => 'news_id'));
+    }
+
+    public function update()
+    {
+        $this->requirePost();              // required: every action that changes data
+        // ...
+    }
+
+    public function delete($id)
+    {
+        $this->requirePost();              // deletes are POST forms with the CSRF token
+        // ...
+    }
+}
+```
+
+CMSの画面は`Site\Controller\Cms\Controller`を、公開ページは`Site\Controller\Controller`を継承します。CMSのベースのコントローラーは、ログインと、すべてのPOSTのCSRFトークンをチェックします。プロジェクトのCMSのテンプレートでは、編集と削除のフォームに`method="post"`を使います。一覧のテンプレートにある削除のリンクは、POSTのフォームにします（[コントローラー](../../basic/cms/controllers.mdx)を参照）。`MyApplication`に追加していた処理は、`site/src/Controller/Controller.php`の`__init()`か`protected`のメソッドに書きます。
+
+:::danger 必須：データを変えるすべてのアクションに`requirePost()`
+
+Fegg 4にはこのチェックがありませんでした。保存、削除、並べ替えなど、データを書き込むすべてのアクション（`update`、`create`、`delete`など）の1行目に`$this->requirePost()`を追加します。CSRFトークンはPOSTのときだけチェックされます。`requirePost()`のないアクションはGETでも実行されるので、CMSユーザーがログインしている間に、ほかのサイトのリンクや画像からデータを変えられてしまいます。`requirePost()`があれば、GETには405を返します。`grep -n "public function" htdocs/_fegg/site/src/Controller/Cms/*.php`で、すべてのアクションを確認してください。
+
+:::
+
+| v3 / v4                                    | Fegg 5                                              |
+| :----------------------------------------- | :-------------------------------------------------- |
+| `MyApplication`                            | `Site\Controller\Controller`（公開ページ）、`Site\Controller\Cms\Controller`（CMSの画面） |
+| `Model`, `ModelWhere`, `ModelOrder`, ...   | `Fegg\Model`, `Fegg\Model\Where`, `Fegg\Model\Order`, ... |
+| `DB_pdo`                                   | `Fegg\Database\Pdo`                                 |
+| `$this->getClass('LH_FW', 'news')`         | `new \Fegg\Cms\Helper('news')`（CMSの画面では`$this->_lh`で使えます） |
+| `$this->getClass('Validation')`            | `new \Fegg\Tool\Validation()`                       |
+| `$this->getClass('Tool/Upload')`, `Tool/File`, `Tool/Mail`, `Tool/RSS`, `Tool/Trim` | `new \Fegg\Tool\Upload()`など  |
+| `ReCAPTCHA`, `Turnstile`                   | `Fegg\Tool\Captcha\ReCAPTCHA`, `Fegg\Tool\Captcha\Turnstile` |
+| `Tool/Date`                                | 削除。PHPの`DateTimeImmutable`を使います（下記を参照）      |
+| `Tool/OEmbed`, `core/config/oembed_schemes.php` | 削除。`Fegg\Tool\Embed`を使います（下記を参照）       |
+| `$this->getClass('MyLib/Foo')`（`code/lib/`） | `site/src/MyLib/Foo.php`に置き、`new \Site\MyLib\Foo()` |
+| `code/lib/Modifire.php`                    | `htdocs/_fegg/site/functions/modifier.php`          |
+| `FEGG_CODE_DIR . '/config/...'`, `'/data/...'` | `FEGG_SITE_DIR . '/config/...'`, `'/data/...'`  |
+| `FEGG_DIR . '/...'`                        | 不要（オートロードします）                             |
+| `FEGG_TEST_ENVIRONMENT`                    | `FEGG_ENV !== 'production'`                         |
+
+どのファイルも、`namespace`、`defined('FEGG_CORE_DIR') || exit;`、`use`で始めます。名前空間の中では、PHP組み込みのクラスに`\`を付けます（`new \Exception`、`new \DateTime`、`\PDO::PARAM_INT`）。
+
+- **`Tool/Date`**：`addDay($d, 3)`は`(new \DateTimeImmutable($d))->modify('+3 day')->format('Y-m-d H:i:s')`、`addMinute($d, 30)`は`->modify('+30 minute')`、`getDiff()`は`->diff()`、`getTheLastday()`は`->format('t')`になります。テンプレートでの書式指定は`feggDate`を使います（[日付とタイムゾーン](../../basic/controller.mdx#dates-and-time-zone)を参照）。`addMonth()`（月末を保つ）や`getSocialTime()`が必要なプロジェクトは、Fegg 4のクラスを`site/src/`にコピーします。
+- **`Tool/OEmbed`**：`(new OEmbed($url))->media`（YouTubeに問い合わせていました）は、`Fegg\Tool\Embed::youtubeUrl($url)`（`youtube-nocookie.com`のURL。リクエストはしません）になります。テンプレートに書いていた`<iframe>`は、ブロック全体を出力する`{{ $page.data.youtube_url|feggYoutube|noescape }}` / `|feggMap|noescape`にします（[Embed](../../library/embed/index.mdx)を参照）。ほかのoEmbedのサービスには、プロジェクトで`Fegg\Http\Client`を使って問い合わせます。
+
+`grep -rn "getClass\|MyApplication\|FEGG_DIR\|FEGG_CODE_DIR\|FEGG_TEST_ENVIRONMENT" htdocs/_fegg/site`で、何も見つからない状態にしてください。

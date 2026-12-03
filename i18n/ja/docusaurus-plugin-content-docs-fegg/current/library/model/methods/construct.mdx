@@ -1,0 +1,66 @@
+---
+sidebar_position: 1
+title: Model::__construct
+---
+
+# Model::\_\_construct
+
+> テーブルのモデルを作成します
+
+## 説明 {#description}
+
+```php
+public Model::__construct( [ boolean $is_admin = false, array $options = [] ] )
+```
+
+`table`、`id`、`visible`が単純な名前でない場合や、`bind`に不明な型がある場合は`InvalidArgumentException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前      | データ型 | デフォルト | 備考                                                                                                |
+| --------- | -------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| $is_admin | boolean  | false      | `false`：読み込みでは`visible`カラムが1の行だけを返します（公開ページ向け）。`true`：すべての行を返します（CMS向け） |
+| $options  | array    | []         | モデルのオプション（下記）                                                                          |
+
+### オプション {#options}
+
+| キー      | データ型 | 備考                                                                                              |
+| --------- | -------- | ------------------------------------------------------------------------------------------------- |
+| `table`   | string   | テーブル名。[setTableName](./settablename.mdx)と同じです                                          |
+| `id`      | string   | 主キーのカラム。[setPrimary](./setprimary.mdx)と同じです                                          |
+| `visible` | string   | 公開フラグのカラム（省略可）。[setVisible](./setvisible.mdx)と同じです                           |
+| `bind`    | array    | 書き込み時に型を変換するカラム（`column => type`）。[setBindParam](./setbindparam.mdx)と同じです  |
+
+`table`、`id`、`visible`は単純な名前にします。使えるのは英数字と`_`で、`table.column`の形も使えます。ほかのキーは無視します。
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Model;
+
+// For public pages (rows whose visible column is 0 are not returned)
+$model = new Model(false, array(
+    // Operate on the `cms_news` table
+    'table'   => 'cms_news',
+
+    // Primary key is `news_id`
+    'id'      => 'news_id',
+
+    // Public flag is `visible`
+    'visible' => 'visible',
+
+    // Cast these columns on insert and update
+    'bind'    => array(
+        'image_id'  => 'INTEGER',
+        'file_id'   => 'INTEGER',
+        'post_date' => 'DATETIME',
+    ),
+));
+
+// For CMS pages (every row, visible or not)
+$admin = new Model(true, array(
+    'table'   => 'cms_news',
+    'id'      => 'news_id',
+    'visible' => 'visible',
+));
+```

@@ -1,0 +1,51 @@
+---
+sidebar_position: 54
+---
+
+# Model::create
+
+> テーブルを作成します
+
+## 説明 {#description}
+
+```php
+public void Model::create( array $fields )
+```
+
+モデルのテーブルを作成します。テーブルは通常`site/config/database/*.yaml`で定義し、`./fegg-cli migration`で作成します。このメソッドは、実行時に作るテーブルだけに使ってください。クエリに失敗すると`Fegg\Database\QueryException`を投げます。
+
+## 引数 {#arguments}
+
+| 名前    | データ型 | デフォルト | 備考                                     |
+| ------- | -------- | ---------- | ---------------------------------------- |
+| $fields | array    |            | カラムの定義のリスト（下記）             |
+
+### カラムの定義 {#column-definition}
+
+すべてのキーが必須です。
+
+| キー         | データ型 | 備考                                                        |
+| ------------ | -------- | ----------------------------------------------------------- |
+| `name`       | string   | カラム名                                                    |
+| `type`       | string   | カラムの型                                                  |
+| `notnull`    | boolean  | NOT NULLを付ける                                            |
+| `dflt_value` | mixed    | デフォルト値（`null`、`''`、`0`はデフォルト値なし）         |
+| `pk`         | boolean  | PRIMARY KEYを付ける                                         |
+| `ai`         | boolean  | AUTOINCREMENTを付ける                                       |
+
+## 例 {#example}
+
+```php title="Controller"
+$model = new Model(true, array(
+    'table' => 'sample',
+));
+
+// Create Table "sample" (sample_id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, title TEXT DEFAULT 'none', valid BOOLEAN, created DATETIME, modified DATETIME)
+$model->create(array(
+    array('name' => 'sample_id', 'type' => 'INTEGER',  'notnull' => true,  'dflt_value' => null,   'pk' => true,  'ai' => true),
+    array('name' => 'title',     'type' => 'TEXT',     'notnull' => false, 'dflt_value' => 'none', 'pk' => false, 'ai' => false),
+    array('name' => 'valid',     'type' => 'BOOLEAN',  'notnull' => false, 'dflt_value' => null,   'pk' => false, 'ai' => false),
+    array('name' => 'created',   'type' => 'DATETIME', 'notnull' => false, 'dflt_value' => null,   'pk' => false, 'ai' => false),
+    array('name' => 'modified',  'type' => 'DATETIME', 'notnull' => false, 'dflt_value' => null,   'pk' => false, 'ai' => false),
+));
+```

@@ -1,0 +1,32 @@
+---
+sidebar_position: 8
+---
+
+# Mail::pushAttached
+
+> ファイルを添付します
+
+## 説明 {#description}
+
+```php
+public self Mail::pushAttached( string $filePath, [ string $fileName = null ] )
+```
+
+`$filePath`のファイルがなければ、何も追加しません。添付ファイルは[Mail::send](./send.mdx)で一緒に送ります。
+
+## 引数 {#arguments}
+
+| 名前      | データ型 | デフォルト | 備考                                                        |
+| --------- | -------- | ---------- | ----------------------------------------------------------- |
+| $filePath | string   |            | 添付ファイルのパス                                          |
+| $fileName | string   | null       | メールに表示するファイル名。省略すると`$filePath`のファイル名 |
+
+## 例 {#example}
+
+```php title="Controller"
+use Fegg\Tool\Mail;
+
+$mail = new Mail('Mail subject', 'Mail body');
+$mail->pushAttached('path/to/file.pdf', 'document.pdf');
+$mail->send('mail@example.com', 'John Doe', 'from@example.com');
+```
