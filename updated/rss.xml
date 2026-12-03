@@ -4,10 +4,23 @@
         <title>Coding Style Guide Blog</title>
         <link>https://lionheart-group.github.io/coding-style-guide/updated</link>
         <description>Coding Style Guide Blog</description>
-        <lastBuildDate>Thu, 03 Dec 2026 12:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Thu, 03 Dec 2026 13:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
+        <item>
+            <title><![CDATA[v0.5.8]]></title>
+            <link>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/03/v0.5.8</link>
+            <guid>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/03/v0.5.8</guid>
+            <pubDate>Thu, 03 Dec 2026 13:00:00 GMT</pubDate>
+            <description><![CDATA[- The WordPress guide follows the current LH WordPress Template: pages, post types, custom fields, SEO, redirects and forms are defined in the theme's settings/ files]]></description>
+            <content:encoded><![CDATA[<ul>
+<li class="">The <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/wordpress">WordPress guide</a> follows the current <a href="https://github.com/lionheart-group/wordpress-template" target="_blank" rel="noopener noreferrer" class="">LH WordPress Template</a>: pages, post types, custom fields, SEO, redirects and forms are defined in the theme's <code>settings/</code> files</li>
+<li class="">New pages: <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/getting-started">Starting a project</a>, <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/seo">SEO</a>, <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/redirect">Redirects</a> and <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/wordpress/plugins">Plugins</a></li>
+<li class="">Contact forms use TOFU, SEO uses TONKATSU, and post types use TOBIUO; the pages for MW WP Form, Contact Form 7, Rank Math, Custom Post Type UI / Permalinks and Smart Custom Fields are removed</li>
+<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/html/methodologies/object/project#file-naming-rules">Project file naming rules</a>: the slashes of the URL become folders (<code>/product/foo/</code> → <code>object/project/product/_foo.scss</code>), as in the HTML, WordPress and Fegg templates; class names are unchanged (<code>.p-product-foo</code>)</li>
+</ul>]]></content:encoded>
+        </item>
         <item>
             <title><![CDATA[v0.5.7]]></title>
             <link>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/03/v0.5.7</link>
@@ -227,17 +240,6 @@
 <li class="">Updated Docusaurus and dependency libraries</li>
 <li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/env/pnpm">Added pnpm (corepack) instruction</a></li>
 <li class="">Fixed syntax highlighting issue</li>
-</ul>]]></content:encoded>
-        </item>
-        <item>
-            <title><![CDATA[v0.2.1]]></title>
-            <link>https://lionheart-group.github.io/coding-style-guide/updated/2024/04/16/v0.2.1</link>
-            <guid>https://lionheart-group.github.io/coding-style-guide/updated/2024/04/16/v0.2.1</guid>
-            <pubDate>Tue, 16 Apr 2024 00:00:00 GMT</pubDate>
-            <description><![CDATA[- Updated Docusaurus and dependency libraries]]></description>
-            <content:encoded><![CDATA[<ul>
-<li class="">Updated Docusaurus and dependency libraries</li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/env/git#advanced">Added Git advanced command</a></li>
 </ul>]]></content:encoded>
         </item>
     </channel>

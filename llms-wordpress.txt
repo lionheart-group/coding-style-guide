@@ -3,11 +3,11 @@
 
 # WordPress Coding Guide
 
-Basically, we're developing Website by using WordPress or [Fegg Framework](/docs/fegg). This document is written our WordPress coding rules.
+We build websites with either WordPress or the [Fegg Framework](/docs/fegg). This guide covers the rules for WordPress sites.
 
-## Skeleton Template
+## LH WordPress Template
 
-This template has some of custom function for our coding rule.
+Every WordPress site starts from the LH WordPress Template. Its theme (`htdocs/wp-content/themes/Template/`) already has the functions, sample pages and plugin settings described in this guide.
 
 :::info
 
@@ -15,153 +15,444 @@ This template has some of custom function for our coding rule.
 
 :::
 
+The template's `README.md` explains how to write each settings file, and its `CLAUDE.md` gives the same rules to coding agents such as Claude Code.
+
+## Design principles
+
+### Theme files are the single source of truth
+
+So that the test and production environments don't drift apart, **everything that defines the structure of the site is written in theme files**. Uploading the files is enough to bring any environment to the same state.
+
+- The database holds **content** only: body text and the values editors enter.
+- **Structure** is written in files: which pages exist, custom fields, post types, SEO settings, redirects and forms.
+- Avoid settings that are made on an admin screen and saved in the database. Keep this in mind when you choose a plugin too.
+
+| What | Where (under the theme) | Page |
+|---|---|---|
+| Pages | `settings/pages.php` | [Creating pages](./howto/page.mdx) |
+| Post types and taxonomies | `settings/post-types/*.php` | [Custom post types](./howto/custom-post.mdx) |
+| Custom fields | `settings/fields/*.php` | [Custom fields](./howto/custom-field.mdx) |
+| SEO | `settings/seo.php` and others | [SEO](./howto/seo.mdx) |
+| Redirects | `settings/redirects.php` | [Redirects](./howto/redirect.mdx) |
+| Forms | `settings/forms/*.php` | [Contact forms](./howto/contact-form.mdx) |
+
+### Mechanism and definitions are separate
+
+- `include/` holds the mechanism. Don't change it per project.
+- `settings/` holds the definitions. Edit these per project.
+
+### Secrets go in `wp-config.php`
+
+Never write API keys or other secrets in the theme. Define them as constants in `wp-config.php` (e.g. `TOFU_RECAPTCHA_SITE_KEY`).
+
 
 --- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/structure ---
 
 
 # Template Structure
 
+## Repository
+
 ```bash
-- Template/  # Template directory root
-  ├ data/  # Assets files, Please check HTML coding rule
-  ├ include/
-  │   ├ acf.php  # Advanced Custom Fields plugin extension
-  │   ├ admin.php  # Admin page extension
-  │   ├ cf7.php  # Contact Form 7 plugin extension
-  │   ├ functions.php  # Additional template method
-  │   ├ init.php  # Template initialize
-  │   ├ mw-wp-form.php  # MW WP Form plugin extension
-  │   ├ pagenavi.php  # WP-PageNavi plugin extension
-  │   ├ query.php  # pre_get_posts hook
-  │   ├ rewrite.php  # Arrange WordPress permalink setting
-  │   ├ scf.php  # Smart Custom Fields plugin extension
-  │   └ template.php  # WordPress template extension
-  ├ templates/  # Re-usable template files
-  ├ 404.php  # Not found page template
-  ├ archive.php  # Basic post type archive page template
-  ├ config.php  # Configuration file of the template
-  ├ footer.php  # Footer template
-  ├ functions.php  # Will include /include/ directory files
-  ├ header.php  # Header template
-  ├ home.php  # Top page template
-  ├ page-sample.php  # Sample file for static page
-  ├ page-sample__child.php  # Sample file for static page
-  ├ page.php  # Sample file for static page (by updating Admin page)
-  ├ single.php  # Basic post type detail page template
-  └ style.css  # No need to update
+- wordpress-template/
+  ├ htdocs/  # WordPress (core, plugins and the theme)
+  ├ .husky/  # Git hooks (converts images to WebP on commit)
+  ├ .nvmrc / mise.toml  # Node version
+  ├ CLAUDE.md  # Rules for coding agents
+  ├ README.md  # How to write the settings files
+  └ package.json  # SCSS build, image conversion and lint
 ```
+
+## Theme
+
+All paths in this guide are relative to the theme, `htdocs/wp-content/themes/Template/`.
+
+```bash
+- Template/
+  ├ data/  # Assets (SCSS, CSS, JavaScript and images). See the HTML coding rules
+  ├ form/  # Form parts (mail bodies and error messages)
+  ├ include/  # Mechanism. Not changed per project
+  │   ├ acf.php  # Custom field helpers (_get_field() and others)
+  │   ├ admin.php  # Admin screen adjustments (menus hidden from editors)
+  │   ├ comments.php  # Disables comments site-wide
+  │   ├ fields.php  # Registers settings/fields/
+  │   ├ forms.php  # Registers settings/forms/ (TOFU)
+  │   ├ functions.php  # Template functions (loadScript() and others)
+  │   ├ init.php  # Theme supports and image sizes
+  │   ├ pagenavi.php  # WP-PageNavi classes
+  │   ├ pages.php  # Creates the pages in settings/pages.php
+  │   ├ post-types.php  # Registers settings/post-types/ (TOBIUO)
+  │   ├ query.php  # pre_get_posts hook
+  │   ├ search.php  # Disables site search
+  │   ├ seo.php  # Passes settings/seo.php and others to TONKATSU
+  │   ├ template.php  # Common CSS / JS and the page-parent__child.php templates
+  │   └ webp.php  # Writes the WebP rules into .htaccess
+  ├ settings/  # Definitions. Edited per project
+  │   ├ fields/  # Custom fields (one field group per file)
+  │   ├ forms/  # Forms (one form per file, _common.php for shared values)
+  │   ├ post-types/  # Post types and taxonomies (one post type per file)
+  │   ├ pages.php  # Pages
+  │   ├ redirects.php  # Redirects
+  │   └ seo.php  # Site-wide SEO settings
+  ├ templates/  # Reusable template parts
+  ├ 404.php  # Not found page
+  ├ archive.php  # News archive
+  ├ archive-case.php  # Case study archive (sample custom post type)
+  ├ config.php  # Version number for the asset URLs
+  ├ footer.php / header.php
+  ├ functions.php  # Loads the files in include/
+  ├ home.php  # Front page
+  ├ page.php  # Pages without a template of their own
+  ├ page-contact.php  # Contact form (input, confirm and result)
+  ├ page-contact__confirm.php
+  ├ page-contact__result.php
+  ├ page-sample.php  # Sample page and its child page
+  ├ page-sample__child.php
+  ├ single.php  # News post
+  ├ single-case.php  # Case study post
+  ├ style.css  # Theme header only. No need to edit
+  └ taxonomy-case_category.php  # Case study category archive
+```
+
+Files in `settings/` whose names start with `_` (e.g. `settings/forms/_common.php`) are skipped when a directory is loaded. Use them for shared values and parts.
+
+## Other features
+
+These work without any settings.
+
+| File | What it does |
+|---|---|
+| `include/webp.php` | Writes the rules that serve the `.webp` images into `.htaccess`. Writes happen in the admin only |
+| `include/search.php` | Redirects site search (`?s=`) to the front page with a 301 |
+| `include/comments.php` | Disables comments site-wide |
+| `include/admin.php` | Hides menus such as Pages, Tools and Settings from editors |
+
+
+--- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/plugins ---
+
+
+# Plugins
+
+## In-house plugins
+
+TOFU, TONKATSU and TOBIUO are our own plugins, built on the same idea as the template: settings are registered from theme PHP, and nothing is configured on an admin screen.
+
+| Plugin | Purpose | Used in the theme by | Documentation |
+|---|---|---|---|
+| [TOFU](https://wordpress.org/plugins/template-oriented-form-utilities/) | Forms | `settings/forms/`, `page-contact*.php`, `form/` | [Docs](https://github.com/lionheart-group/wp-template-oriented-plugins/tree/master/plugins/template-oriented-form-utilities/docs) |
+| [TONKATSU](https://wordpress.org/plugins/tonkatsu-seo/) | SEO (meta, OGP, JSON-LD, sitemap, redirects) | `settings/seo.php`, `settings/redirects.php` | [Docs](https://github.com/lionheart-group/wp-template-oriented-plugins/tree/master/plugins/tonkatsu-seo/docs) |
+| [TOBIUO](https://wordpress.org/plugins/tobiuo-content-structure/) | Post types, taxonomies, permalinks and archives | `settings/post-types/` | [Docs](https://github.com/lionheart-group/wp-template-oriented-plugins/tree/master/plugins/tobiuo-content-structure/docs) |
+
+- Check the documentation for the settings, hooks and template functions instead of guessing.
+- Don't edit these plugins in a project. Fix them in [their repository](https://github.com/lionheart-group/wp-template-oriented-plugins) and update them in the project.
+- The theme keeps working when one of them is inactive. Check with `class_exists()` or `function_exists()` before calling them, as the template does.
+
+## Bundled plugins
+
+| Plugin | Purpose |
+|---|---|
+| [Secure Custom Fields](https://wordpress.org/plugins/secure-custom-fields/) | Custom fields, registered from `settings/fields/` |
+| [All-In-One Security](https://wordpress.org/plugins/all-in-one-wp-security-and-firewall/) | Security |
+| [EWWW Image Optimizer](https://wordpress.org/plugins/ewww-image-optimizer/) / [Imsanity](https://wordpress.org/plugins/imsanity/) | Compressing and resizing uploaded images |
+| [Post Types Order](https://wordpress.org/plugins/post-types-order/) / [Category Order and Taxonomy Terms Order](https://wordpress.org/plugins/taxonomy-terms-order/) | Ordering posts and terms by drag and drop |
+| [WP-PageNavi](https://wordpress.org/plugins/wp-pagenavi/) | Pagination |
+| [Duplicate Page](https://wordpress.org/plugins/duplicate-page/) | Copying posts and pages |
+| [Duplicator](https://wordpress.org/plugins/duplicator/) | Moving and backing up the site |
+| [WP Multibyte Patch](https://wordpress.org/plugins/wp-multibyte-patch/) | Japanese text handling |
+
+## Plugins we no longer use
+
+| Plugin | Use instead |
+|---|---|
+| MW WP Form, Contact Form 7 | TOFU |
+| Rank Math SEO | TONKATSU |
+| Custom Post Type UI, Custom Post Type Permalinks | TOBIUO |
+| Smart Custom Fields, field groups made on the Advanced Custom Fields admin screens | Secure Custom Fields with `settings/fields/` |
+
+## Choosing a new plugin
+
+Before adding a plugin, check whether its settings can be written in code. A plugin whose settings live only in the database makes the environments drift apart. When a plugin reads a setting from the database but also accepts it from code, set it in code.
 
 
 --- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/functions ---
 
 
-# Additional functions
+# Additional Functions
 
-## is_new
+Functions the template adds, in `include/functions.php` and `include/acf.php`.
 
-```php
-is_new(number|WP_Post $post = null, number $gap = 2): boolean
-```
+## Assets {#assets}
 
-Checking the specified post is published within `$gap` days. If `$post` is null, the specified post is assigned current post in the loop.
-
-## get_page_slug
+### loadScript
 
 ```php
-get_page_slug(number|WP_Post $page_id = null): string
+loadScript(string $name, string $path, array $dependencies = [], ?string $version = null, array|bool $args = []): void
 ```
 
-Returning the specified post slug and parent post slug separated by hyphen `-`. e.g. if the page has `child` slug, and it has the parent page that has `parent` slug, this function returns `parent-child`.
+A wrapper of [`wp_enqueue_script()`](https://developer.wordpress.org/reference/functions/wp_enqueue_script/). A relative `$path` is resolved from the theme directory. When `$version` is empty, the version from `config.php` is used.
 
-## remove_line_break
+`$args` is the `$args` of `wp_enqueue_script()` (e.g. `['strategy' => 'defer']`); `true` / `false` is treated as the in-footer flag. Call it before `get_header()`. See [Loading assets](./howto/loading-assets.mdx).
+
+### loadStyle
+
+```php
+loadStyle(string $name, string $path, array $dependencies = [], ?string $version = null): void
+```
+
+A wrapper of [`wp_enqueue_style()`](https://developer.wordpress.org/reference/functions/wp_enqueue_style/). `$path` and `$version` work the same way as in `loadScript()`.
+
+### get_asset_url
+
+```php
+get_asset_url(string $path, ?string $version = null): string
+```
+
+Returns the escaped URL of a file in the theme with `?v={version}` added. When `$version` is empty, the version from `config.php` is used.
+
+### the_asset_url
+
+```php
+the_asset_url(string $path, ?string $version = null): void
+```
+
+Prints the result of `get_asset_url()`.
+
+### get_file_version
+
+```php
+get_file_version(): string
+```
+
+Returns the version number added to the asset URLs. Defined in `config.php`; raise it when you release changes to the assets.
+
+## Custom fields {#custom-fields}
+
+These work the same way when the custom field plugin is inactive: they return nothing instead of failing.
+
+### _get_field / _the_field
+
+```php
+_get_field(string $selector, mixed $post_id = false, bool $format_value = true): mixed
+_the_field(string $selector, mixed $post_id = false, bool $format_value = true): void
+```
+
+Safe versions of `get_field()` and `the_field()`.
+
+### the_simple_field
+
+```php
+the_simple_field(string $key, mixed $post = null, string $default = ''): void
+```
+
+Prints a field's value escaped, with line breaks converted to `<br>`. Prints `$default` when the value is empty.
+
+### YouTube
+
+```php
+get_youtube_url(string $key, mixed $post = null): ?string
+get_youtube_id(string $key, mixed $post = null): ?string
+get_youtube_loop(string $key, mixed $post = null): ?string
+```
+
+Read an oEmbed field holding a YouTube video and return its embed URL, its video ID, or its embed URL with the loop parameters added. `the_youtube_url()` and `the_youtube_loop()` print the result.
+
+## Others {#others}
+
+### get_page_slug
+
+```php
+get_page_slug(int|WP_Post|null $page_id = null): string
+```
+
+Returns the page's slug joined with its parents' slugs by `-`. For `/company/access/` it returns `company-access`, and on the front page `index`. Use it to name the [Project](/docs/html/methodologies/object/project) class of the page.
+
+### is_new
+
+```php
+is_new(int|WP_Post|null $post = null, int $gap = 2): bool
+```
+
+Returns whether the post was published within `$gap` days. Without `$post`, the current post in the loop is checked.
+
+### is_mobile
+
+```php
+is_mobile(): bool
+```
+
+Returns whether the user agent is a smartphone (iPad is not included). Use media queries for layout; use this only when the output itself must differ.
+
+### remove_line_break
 
 ```php
 remove_line_break(string $text): string
 ```
 
-Removing line breaks and spacing each rows.
+Removes the line breaks, and the spaces at the start and end of each line.
 
-## loadScript
-
-```php
-loadScript(string $name, string $path, string[] $dependencies = [], string $version = null, boolean $isFoot = false): void
-```
-
-This function is wrapper of [wp_enqueue_script](https://developer.wordpress.org/reference/functions/wp_enqueue_script/) that is WordPress standard function. `loadScript` will be prefixed template path to `$path` if it's not absolute path, and appended `$version` to `$path`.
-If `$version` is empty, it's assigned from the value specified on `config.php`.
-
-## loadStyle
+### get_setting_files
 
 ```php
-loadStyle(string $name, string $path, string[] $dependencies = [], string $version = null): void
+get_setting_files(string $dir): string[]
 ```
 
-This function is wrapper of [wp_enqueue_style](https://developer.wordpress.org/reference/functions/wp_enqueue_style/) that is WordPress standard function. `loadStyle` will be prefixed template path to `$path` if it's not absolute path, and appended `$version` to `$path`.
-If `$version` is empty, it's assigned from the value specified on `config.php`.
+Returns the PHP files in `settings/{$dir}/`, skipping those whose names start with `_`. Used to load a directory of definitions in `include/`.
 
-## get_asset_url
+## Shortcode {#shortcode}
+
+### include_template
+
+```
+[include_template slug="templates/contact-banner"]
+```
+
+Shows a template part inside the content, using `get_template_part()`. See [Components](./howto/component.mdx).
+
+
+--- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/getting-started ---
+
+
+# Starting a Project
+
+## 1. Create the repository
+
+The [LH WordPress Template](https://github.com/lionheart-group/wordpress-template) is a GitHub template repository. Create the project's repository with **Use this template**.
+
+## 2. Install the packages
+
+Use the Node version in `.nvmrc` / `mise.toml`, then install the packages.
+
+```bash
+mise install  # or nvm use
+npm ci
+```
+
+## 3. Set up `wp-config.php`
+
+Set the environment type. Without it, the site is treated as production: the custom field admin screens are hidden, and form mail subjects lose the "【TEST】" prefix even on the test environment.
 
 ```php
-get_asset_url(string $path, string $version = null): string
+define('WP_ENVIRONMENT_TYPE', 'local'); // 'staging' for the test environment, 'production' for production
 ```
 
-Returns url that is prefixed template path and appended `$version` to `$path`.
-If `$version` is empty, it's assigned from the value specified on `config.php`.
-
-## the_asset_url
+If the forms use reCAPTCHA, define the keys here too. Never write them in the theme.
 
 ```php
-the_asset_url(string $path, string $version = null): string
+define('TOFU_RECAPTCHA_SITE_KEY', '...');
+define('TOFU_RECAPTCHA_SECRET_KEY', '...');
 ```
 
-Displaying the result of `get_asset_url`.
+## 4. Edit the settings files
+
+Edit the files in `settings/` for the project. Delete the samples you don't need: the `sample` pages, the case study post type and its templates.
+
+- [Creating pages](./page.mdx)
+- [News (built-in posts)](./basic-post.mdx)
+- [Custom post types](./custom-post.mdx)
+- [Custom fields](./custom-field.mdx)
+- [SEO](./seo.mdx) and [Redirects](./redirect.mdx)
+- [Contact forms](./contact-form.mdx)
+
+## 5. Open the admin screens
+
+Log in to the admin screens as an administrator. The missing pages are created, and the news URL structure is written to **Settings → Permalinks**.
+
+Then open **Settings → Permalinks** once to regenerate the rewrite rules. Opening the screen is enough; you don't need to save. Do the same on the test and production environments after uploading the files.
+
+## Development commands
+
+```bash
+npm run watch          # Watch and build the SCSS
+npm run build          # Build the SCSS
+npm run lint           # ESLint / Stylelint
+npm run convert:webp   # Convert the images to WebP
+```
+
+- The SCSS lives in `data/scss/` and is built into `data/css/`, which git doesn't track. Follow the [CSS methodologies](/docs/html/methodologies).
+- On every commit, a Git hook converts the JPG and PNG images in `data/img/` to WebP and commits them with the change.
+
+## Before you finish
+
+- Run `php -l` on every PHP file you changed.
+- Open the pages your change affects on the local site.
+- After changing a form, go through input → confirm → result and check the mail. Mail from local and test environments is caught by Mailpit and is never delivered.
+- After changing post types or permalinks, open **Settings → Permalinks** before checking the URLs.
 
 
 --- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/page ---
 
 
-# Creating Page
+# Creating Pages
 
-When you create a static page, please create `page` by WordPress admin page, and prepare page-`{slug}`.php template file.
+Don't create pages on the admin screens. Define them in `settings/pages.php` and add a template for each.
 
-## Sub page template
+## Defining pages
 
-LH WordPress Template has function to support nested page template like the following.
+```php
+// settings/pages.php
+return [
+    'company' => [
+        'title' => '会社案内',
+        'seo'   => ['description' => '会社概要とアクセス'],
+    ],
+    'company/access' => ['title' => 'アクセス'],
+    'contact/result' => [
+        'title' => '送信完了',
+        'seo'   => ['noindex' => true],
+    ],
+    'old-page' => ['status' => 'trash'],
+];
+```
+
+- Keys are page paths. Write a child page as `parent/child`.
+- `title`, `menu_order` and `template` are used only when the page is created.
+- `status => 'trash'` moves the page to the trash. It is never deleted permanently.
+- `seo` holds the page's SEO settings (`title` / `description` / `ogImage` / `noindex` / `nofollow` / `canonical`). See [SEO](./seo.mdx).
+
+The next time an administrator opens the admin screens, **only the pages that don't exist yet** are created.
+
+- The title and content of existing pages are never changed, so editors can update them freely.
+- A page removed from the definitions is not deleted. The Pages screen shows a notice instead, and has a re-sync button (「再同期」).
+
+## Page templates
+
+Name the template after the page path: `page-{slug}.php`. For a child page, join the parent and child slugs with `__`.
 
 ```
-http://example.com/parent/child/
- -> page-parent__child.php
-```
+http://example.com/company/
+ -> page-company.php
 
-so, if you need to create sub pages, please follow the above template file name.
+http://example.com/company/access/
+ -> page-company__access.php
+```
 
 :::warning
 
-In case of the above url, `page-child.php` is also valid. but, please use the file name that is included parent slug name e.g. `page-parent__child.php`, because easier to find the page template from the url structure, and if you need to use same slug name to different parent, it's able to separate template file.
+WordPress also uses `page-access.php` for `/company/access/`, but always include the parent slug (`page-company__access.php`). It's easier to find the template from the URL, and two pages with the same slug under different parents get separate templates.
 
 :::
 
-## CSS Methodologies
+Pages without a template of their own use `page.php`, which shows the content entered on the admin screens.
 
-Even wordpress template, please follow [CSS Methodologies](/docs/html/methodologies). so, page template and scss file relation is like the below.
+## CSS
 
-```
-http://example.com/foo/
- -> page-foo.php
- -> data/scss/object/project/_foo.scss
- -> `.p-foo` class
-```
+Follow the [CSS methodologies](/docs/html/methodologies) in WordPress templates too. Name the project file and class after the page path.
 
 ```
-http://example.com/parent/child/
- -> page-parent__child.php
- -> data/scss/object/project/_parent-child.scss
- -> `.p-parent-child` class
+http://example.com/company/
+ -> page-company.php
+ -> data/scss/object/project/company/_index.scss
+ -> .p-company
+
+http://example.com/company/access/
+ -> page-company__access.php
+ -> data/scss/object/project/company/_access.scss
+ -> .p-company-access
 ```
 
 :::info
 
-Please check CSS Methodologies [Project file naming rules](/docs/html/methodologies/object/project#file-naming-rules) also.
+See also the [Project file naming rules](/docs/html/methodologies/object/project#file-naming-rules). [`get_page_slug()`](../functions.mdx#get_page_slug) returns the page path joined with `-` (`company-access`).
 
 :::
 
@@ -169,185 +460,574 @@ Please check CSS Methodologies [Project file naming rules](/docs/html/methodolog
 --- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/component ---
 
 
-# Component
+# Components
 
-If there is the same contents element, you can create component template file `templates/c-{component name}.php`.
+Put a part used on several pages in `templates/` and load it with [`get_template_part()`](https://developer.wordpress.org/reference/functions/get_template_part/).
 
-When you create component template file, please put the same file name with the component class name.
+Name the file after the component class, without the `c-` prefix.
+
+```
+templates/contact-banner.php
+ -> .c-contact-banner
+ -> data/scss/object/component/_contact-banner.scss
+```
 
 ```php
-// templates/c-component.php
-<?php
-<div class="c-component">
-    // Something
-</div>
+// templates/contact-banner.php
+<section class="c-contact-banner">
+    <!-- ... -->
+</section>
+```
+
+```php
+// page-company.php
+<?php get_template_part('templates/contact-banner'); ?>
+```
+
+Values can be passed with the third argument and read from `$args` in the part.
+
+```php
+<?php get_template_part('templates/contact-banner', null, ['title' => 'お問い合わせ']); ?>
+```
+
+## In the content
+
+To show a part inside the content entered on the admin screens, use the `[include_template]` shortcode. `slug` and `name` are passed to `get_template_part()`.
+
+```
+[include_template slug="templates/contact-banner"]
 ```
 
 
 --- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/loading-assets ---
 
 
-# Loading assets in a theme
+# Loading Assets
 
-LH WordPress template provides a way to load assets such as CSS, JavaScript, and Images files in a theme.
-
-## CSS
-
-[`loadStyle` function](../functions#loadstyle) is used to load CSS files in a theme. This function must call before `getHeader` function.
+The template has functions to load the CSS, JavaScript and images in the theme. Each adds `?ver=` (or `?v=`) with the version number from `config.php`, so raise that number when you release changes to the assets.
 
 ```php
-<?php
-// load style.css
-loadStyle('style', 'data/css/style.css');
-
-getHeader();
+// config.php
+function get_file_version() {
+    return '1.0.0';
+}
 ```
 
-## JavaScript
+## Common CSS / JavaScript
 
-[`loadScript` function](../functions#loadscript) is used to load JavaScript files in a theme. This function must call before `getHeader` function.
+`data/css/style.css` and `data/js/script.js` are loaded on every page by `include/template.php`. Add other files used on every page there too.
+
+```php
+// include/template.php
+add_action('wp_enqueue_scripts', function () {
+    loadStyle('common-style', 'data/css/style.css');
+    loadScript('common-script', 'data/js/script.js', array('jquery'), null, array('strategy' => 'defer'));
+});
+```
+
+## CSS for one page
+
+Call [`loadStyle()`](../functions.mdx#loadstyle) in the page template, before `get_header()`.
 
 ```php
 <?php
-// load script.js after jQuery loaded
-loadScript('script', 'data/js/script.js', array('jquery'));
+loadStyle('company', 'data/css/company.css');
 
-getHeader();
+get_header();
+```
+
+## JavaScript for one page
+
+Call [`loadScript()`](../functions.mdx#loadscript) in the page template, before `get_header()`. The fifth argument is the `$args` of [`wp_enqueue_script()`](https://developer.wordpress.org/reference/functions/wp_enqueue_script/).
+
+```php
+<?php
+// Load slider.js after jQuery, with defer
+loadScript('slider', 'data/js/slider.js', array('jquery'), null, array('strategy' => 'defer'));
+
+get_header();
 ```
 
 ## Images
 
-[`get_asset_url` function](../functions#get_asset_url) or [`the_asset_url` function](../functions#the_asset_url) are used to get the URL of the asset files in a theme.
+Get the URL of an image in the theme with [`get_asset_url()`](../functions.mdx#get_asset_url), or print it with [`the_asset_url()`](../functions.mdx#the_asset_url).
 
 ```php
-<?php
-// get the URL of the image file
-$image_url = get_asset_url('data/images/image.jpg');
-?>
+<img src="<?php the_asset_url('data/img/company/photo.jpg'); ?>" alt="">
+```
 
-<!-- display the URL of the image file -->
-<img src="<?php the_asset_url('data/images/image.jpg'); ?>" alt="">
+Write the `.jpg` / `.png` path. The WebP version created on commit is served automatically to browsers that support it.
+
+In the content entered on the admin screens, `"data/img/...` is replaced with the theme's URL and `%home%` with the site URL.
+
+```html
+<img src="data/img/company/photo.jpg" alt="">
+<a href="%home%company/">会社案内</a>
 ```
 
 
 --- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/basic-post ---
 
 
-# Basic post type
+# News (Built-in Posts)
 
-When you use WordPress Basic Post type, please update `archive.php` and `single.php` template file.
-
-## How to change archive page url
-
-LH WordPress template is able to change basic post type archive url. When you need to change basic post type archive url, please check `config.php`.
-
-After changin the following function's value,
+WordPress's built-in posts are used for the news. They are set up in `settings/post-types/post.php`.
 
 ```php
-<?php
-
-/**
- * 投稿アーカイブのスラッグ
- * Slug of post archive URL
- */
-function get_post_slug() {
-    return 'news';
-}
+// settings/post-types/post.php
+return [
+    'post_type' => 'post',                          // Keep it as 'post'
+    'archive'   => 'news',                          // /news/ (with /news/page/2/ and /news/feed/)
+    'permalink' => ['structure' => '/%postname%/'], // /news/sample-post/
+    'seo'       => ['title' => 'ニュース'],
+];
 ```
 
-you need to display `settings` -> `permalinks` page of WordPress admin page. (When you show this page, WordPress apply permalink setting from template also)
+- `archive` is the slug of the archive. [TOBIUO](../plugins.mdx) creates the archive at `/news/`.
+- `permalink` is the post URL structure under the archive. To include the date, write `'/%year%/%monthnum%/%postname%/'` (`/news/2026/10/sample-post/`).
+- `seo` holds the archive's SEO settings (`title` / `description` / `noindex`). See [SEO](./seo.mdx).
 
-## How to change detail page url
+## Permalinks
 
-You can change basic post type detail page url by `settings` -> `permalinks` page of WordPress admin page.
+The post URL structure (`/news/%postname%/`, the archive followed by `permalink`) is written to **Settings → Permalinks** when an administrator opens the admin screens.
+
+- Don't change the structure on the **Settings → Permalinks** screen. A different structure is put back the next time the admin screens are opened, and the screen says so.
+- After changing `archive` or `permalink`, open **Settings → Permalinks** once to regenerate the rewrite rules.
+- **Tools → Content Structure (TOBIUO)** shows whether the stored structure matches the theme.
+
+## Templates
+
+| Page | URL | Template |
+|---|---|---|
+| Archive | `/news/` | `archive.php` |
+| Category / tag / date archive | `/news/category/info/`, `/news/2026/` | `archive.php` |
+| Post | `/news/sample-post/` | `single.php` |
+
+Link to the archive with `get_post_type_archive_link('post')`.
+
+:::warning
+
+The category, tag and date archives are placed under `/news/`. Keep `'with_front' => false` in the `rewrite` of other post types and taxonomies; otherwise `/news/` is put in front of their URLs too.
+
+:::
 
 
 --- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/custom-post ---
 
 
-# Custom Post Type / Taxonomy
+# Custom Post Types / Taxonomies
 
-In many cases, our website project is not only news/blog function. so, we need to prepare another management page by adding Custom Post Type or Custom Taxonomy.
-
-Mostly, we're using plugins for managing custom post type, so please check the following plugins pages.
-
-- [Custom Post Type UI](/docs/wordpress/plugins/custom-post/custom-post-type-ui)
-- [Custom Post Type Permalinks](/docs/wordpress/plugins/custom-post/custom-post-type-permalinks)
-
-## Template file structure
-
-WordPress provides template naming rules for Custom Post Type and Custom Taxonomy. Basically, we're using the following template naming rule:
-
-- Custom Post Type
-  - `archive-{slug}.php` : Archive page
-  - `single-{slug}.php` : Detail page
-- Custom Taxonomy
-  - `taxonomy-{taxonomy}.php` : Taxonomy archive page
-
-:::info
-
-If you need to implement same layout to custom post type archive and cust om taxonomy archive, please prepare another template file and import from the above template file.
-
-e.g.) Prepared `foo` post type and `bar` taxonomy, and same layout for these pages
+When a site needs more than the news, add a custom post type. Define one post type per file in `settings/post-types/`; [TOBIUO](../plugins.mdx) registers it. The case studies (`settings/post-types/case.php`) are the sample.
 
 ```php
-// archive-foo.php and taxonomy-bar.php
+// settings/post-types/case.php
+return [
+    'post_type' => 'case',
+    'args' => [
+        'label'       => '事例紹介',
+        'public'      => true,
+        'has_archive' => true,
+        'rewrite'     => ['slug' => 'case', 'with_front' => false],
+        'supports'    => ['title', 'editor', 'thumbnail', 'excerpt', 'revisions'],
+        'show_in_rest' => true,
+    ],
+    'taxonomies' => [
+        'case_category' => [
+            'label'        => '事例カテゴリー',
+            'hierarchical' => true,
+            'rewrite'      => ['slug' => 'case/category', 'with_front' => false],
+            'seo'          => ['description' => '事例紹介のカテゴリー別の一覧です。'],
+        ],
+    ],
+    'permalink' => ['structure' => '/%postname%/'],
+    'seo' => ['title' => '事例紹介', 'description' => '事例紹介の一覧です。'],
+];
+```
+
+- `args` is passed to [`register_post_type()`](https://developer.wordpress.org/reference/functions/register_post_type/).
+- `taxonomies` maps each taxonomy name to the arguments for [`register_taxonomy()`](https://developer.wordpress.org/reference/functions/register_taxonomy/).
+  - Its `seo` applies to every term of the taxonomy and is not passed to `register_taxonomy()`. Leave out `title`; each term's name is its title.
+- `permalink` is the post URL structure. Without it, the post type keeps WordPress's default URLs (`/case/test-case-1/`).
+- `seo` holds the archive's SEO settings. See [SEO](./seo.mdx).
+- Keep `'with_front' => false` in every `rewrite`; otherwise `/news/` is put in front of the URLs.
+
+After adding or changing a definition, open **Settings → Permalinks** once to regenerate the rewrite rules. **Tools → Content Structure (TOBIUO)** shows a warning while rules are missing.
+
+## Permalinks
+
+```php
+// /case/test-case-1/
+'permalink' => ['structure' => '/%postname%/'],
+
+// /case/sample/test-case-1/ (includes the category)
+'permalink' => ['structure' => '/%case_category%/%postname%/'],
+
+// /case/2026/10/test-case-1/ (includes the date, with date archives at /case/2026/10/)
+'permalink' => ['structure' => '/%year%/%monthnum%/%postname%/', 'dateArchive' => true],
+```
+
+- `structure` must contain `%postname%` or `%post_id%`. It also accepts the date tags, `%author%` and the taxonomies of the same post type (`%case_category%`).
+- `dateArchive` and `authorArchive` add `/case/2026/10/` and `/case/author/name/`. Link to them with `tobiuo_get_year_link()`, `tobiuo_get_month_link()`, `tobiuo_get_day_link()` and `tobiuo_get_author_link()`.
+- A URL with the wrong category (`/case/other/test-case-1/`) is redirected to the right one with a 301.
+
+See the [TOBIUO documentation](https://github.com/lionheart-group/wp-template-oriented-plugins/tree/master/plugins/tobiuo-content-structure/docs) for the details.
+
+## Category URLs
+
+The usual shape puts the post type slug in front of the taxonomy slug.
+
+```php
+// /case/category/sample/
+'rewrite' => ['slug' => 'case/category', 'with_front' => false],
+
+// /case-category/sample/ (without the post type slug)
+'rewrite' => ['slug' => 'case-category', 'with_front' => false],
+```
+
+:::warning
+
+Don't create a post or term whose slug is the last part of the taxonomy slug (`category` in this example). Their URLs would overlap.
+
+:::
+
+## Templates
+
+| Page | Template |
+|---|---|
+| Archive | `archive-{post type}.php` |
+| Post | `single-{post type}.php` |
+| Taxonomy archive | `taxonomy-{taxonomy}.php` |
+
+When the post type archive and the taxonomy archive share a layout, load one from the other.
+
+```php
+// taxonomy-case_category.php
 <?php
-get_template_file('templates/foo/archive');
+get_template_part('archive', 'case');
 ```
 
 ```php
-// templates/foo/archive.php
+// archive-case.php
 <?php
 get_header();
 
-while(have_posts()): the_post();
-  // will be shown `foo` post type list,
-  // or filtered `bar` taxonomy automatically
+// The term being shown, or null on the post type archive
+$current_term = is_tax('case_category') ? get_queried_object() : null;
+
+while (have_posts()) : the_post();
+    // Every case study, or only those in $current_term
 endwhile;
 ```
-
-:::
 
 
 --- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/custom-field ---
 
 
-# Custom Field
+# Custom Fields
 
-WordPress is prepared only one WYSIWYG field, but mostly our WordPress project is needed to prepare other input fields for easier to updating the website by using WordPress. so, we need to prepare additional input fields by adding Custom Field.
+WordPress has only one content field. When editors need more input fields, add custom fields with [Secure Custom Fields](https://wordpress.org/plugins/secure-custom-fields/) (SCF, compatible with Advanced Custom Fields).
 
-Mostly, we're using plugins for managing custom field, so please check the following plugin pages.
+Don't create field groups on the admin screens. Define one field group per file in `settings/fields/`. Each file returns the array passed to [`acf_add_local_field_group()`](https://www.advancedcustomfields.com/resources/register-fields-via-php/), and nothing is stored in the database.
 
-- [Smart Custom Fields](/docs/wordpress/plugins/custom-field/smart-custom-fields)
-- [Advanced Custom Fields](/docs/wordpress/plugins/custom-field/advanced-custom-fields)
+```php
+// settings/fields/company.php
+return [
+    'key'    => 'group_company',
+    'title'  => '会社情報',
+    'fields' => [
+        [
+            'key'   => 'field_company_tel',
+            'label' => '電話番号',
+            'name'  => 'company_tel',
+            'type'  => 'text',
+        ],
+    ],
+    'location' => [
+        [['param' => 'post_type', 'operator' => '==', 'value' => 'page']],
+    ],
+];
+```
+
+- `key` must be unique across the site. Start group keys with `group_` and field keys with `field_`.
+- The samples are `settings/fields/seo.php` (the SEO fields) and `settings/fields/case.php` (text, select, date, URL, repeater and gallery fields).
+- On production (`WP_ENVIRONMENT_TYPE` is `production`), the field group admin screens are hidden.
+
+## In templates
+
+Read the values with `_get_field()` and print them with `_the_field()`. They work like `get_field()` / `the_field()`, but return nothing instead of failing when the plugin is inactive.
+
+```php
+<?php $tel = _get_field('company_tel'); ?>
+<?php if ($tel): ?>
+<p>TEL <?php echo esc_html($tel); ?></p>
+<?php endif; ?>
+```
+
+Always escape the output. See [Additional functions](../functions.mdx#custom-fields) for the other helpers.
+
+
+--- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/seo ---
+
+
+# SEO
+
+The title, meta description, OGP, JSON-LD and sitemap are output by [TONKATSU](../plugins.mdx). Don't install another SEO plugin such as Rank Math.
+
+## Site-wide settings
+
+Write the site-wide settings in `settings/seo.php`, which returns a `SiteConfig`.
+
+```php
+// settings/seo.php
+return new SiteConfig(
+    separator: '|',
+    includeParentTitles: true,          // Include parent page titles in child page titles
+    defaultDescription: 'サイトの説明文',
+    defaultOgImage: get_theme_file_uri('data/img/ogp.png'),
+    sitemap: new SitemapConfig(excludeProviders: ['users']),
+);
+```
+
+## Per page and per post
+
+| Settings | Where | Applies to |
+|---|---|---|
+| Per post | The **SEO 設定** fields on the edit screen | That page or post |
+| Per page | `seo` in `settings/pages.php` | That page |
+| Per archive | `seo` in `settings/post-types/*.php` | The archive, or every term of a taxonomy |
+| Site-wide | `settings/seo.php` | Every page |
+
+A setting higher in the table takes priority. Editors can override the title, description, OGP image and noindex of each page and post on its edit screen (`settings/fields/seo.php`).
+
+```php
+// settings/pages.php
+'contact/result' => [
+    'title' => '送信完了',
+    'seo'   => ['noindex' => true],
+],
+```
+
+## Checking the settings
+
+- **Tools → SEO (TONKATSU)** shows the settings in effect, and the Pages screen has SEO columns.
+- While **Settings → Reading → Discourage search engines from indexing this site** is on, those screens show a warning. Check it before the site goes live.
+
+See the [TONKATSU documentation](https://github.com/lionheart-group/wp-template-oriented-plugins/tree/master/plugins/tonkatsu-seo/docs) for the details.
+
+
+--- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/redirect ---
+
+
+# Redirects
+
+Write redirects in `settings/redirects.php`, one array per redirect. [TONKATSU](../plugins.mdx) runs them, and nothing is stored in the database. Don't use a redirect plugin or write them in `.htaccess`.
+
+```php
+// settings/redirects.php
+return [
+    ['from' => '/old-page/', 'to' => '/new-page/'],                          // Exact match, 301
+    ['from' => '/old-dir/', 'to' => '/new-dir/', 'type' => 'prefix'],        // /old-dir/a/ → /new-dir/a/
+    ['from' => '^blog/(\d+)$', 'to' => '/news/$1/', 'type' => 'regex'],      // Regular expression
+    ['from' => '/campaign/', 'to' => 'https://example.com/', 'status' => 302],
+    ['from' => '/closed/', 'status' => 410],                                 // Gone, shown with the 404 template
+];
+```
+
+- `status` is 301 (default), 302, 307, 308 or 410.
+- They are matched in this order: exact → prefix (longest first) → regular expression (in the order written). The query string is carried over.
+- A regular expression is matched against the path without its leading and trailing slashes. Check that it doesn't also match existing pages: `^news/(\d+)$` would catch posts whose slug is a number.
+- Redirects stop while another SEO plugin such as Rank Math is active.
+
+## Checking the redirects
+
+**Redirects** in **Tools → SEO (TONKATSU)** lists them. It warns about a redirect that hides a page in `settings/pages.php` and about chained redirects.
+
+To log the redirect hits, set `logRedirects: true` in `settings/seo.php` (off by default). The hit counts and the log then appear on the same screen. Each hit is kept for `redirectLogDays` days (90 by default); no IP address or user agent is stored.
+
+See the [RedirectConfig documentation](https://github.com/lionheart-group/wp-template-oriented-plugins/blob/master/plugins/tonkatsu-seo/docs/settings/redirectconfig.md) for the details.
+
+
+--- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/contact-form ---
+
+
+# Contact Forms
+
+Build forms with [TOFU](../plugins.mdx). The form is defined in a settings file, and its input, confirm and result screens are ordinary page templates, so the markup is written like any other page. The contact form (`/contact/`) is the sample.
+
+Adding a form takes four steps. The example below adds a recruitment form at `/recruit/entry/`.
+
+## 1. Add the pages
+
+Add the input, confirm and result pages to `settings/pages.php`. Keep the confirm and result pages out of search engines.
+
+```php
+// settings/pages.php
+'recruit/entry' => ['title' => '採用応募'],
+'recruit/entry/confirm' => ['title' => '入力内容の確認', 'seo' => ['noindex' => true]],
+'recruit/entry/result' => ['title' => '送信完了', 'seo' => ['noindex' => true]],
+```
+
+## 2. Define the form
+
+Add one file per form to `settings/forms/`. It returns a `FormConfig`. The values shared by every form (sender, admin address, subject prefix) are in `settings/forms/_common.php` and are available as `$common`.
+
+```php
+// settings/forms/recruit.php
+return new FormConfig(
+    key: 'recruit',
+    name: '採用応募',
+    template: new TemplateConfig(
+        inputPath: '/recruit/entry/',
+        confirmPath: '/recruit/entry/confirm/',
+        resultPath: '/recruit/entry/result/',
+    ),
+    mail: new MailConfig(
+        fromEmail: $common['fromEmail'],
+        fromName: $common['fromName'],
+        recipients: new MailRecipientsCollection([
+            new MailRecipientsConfig(
+                recipientEmail: $common['adminEmail'],
+                subject: $common['subjectPrefix'] . '採用応募がありました',
+                mailBodyPath: 'form/recruit/admin-body',
+            ),
+        ]),
+    ),
+    validation: new ValidationConfig(
+        allows: ['name', 'email'],
+        rules: ['name' => 'required', 'email' => 'required|email'],
+    ),
+    recaptchaEnabled: defined('TOFU_RECAPTCHA_SITE_KEY'),
+    confirmStep: true,
+);
+```
+
+- Only the fields in `allows` are accepted.
+- Write the production addresses from the start. Mail sent from local and test environments is caught by Mailpit and never delivered, and its subject gets the "【TEST】" prefix.
+- The reCAPTCHA keys go in `wp-config.php`, not in the theme.
+
+## 3. Write the templates
+
+Copy `page-contact.php`, `page-contact__confirm.php` and `page-contact__result.php`, rename them after the new pages (`page-recruit__entry.php` and so on), and change `$form_key`.
+
+```php
+// page-recruit__entry.php
+<?php
+use TofuPlugin\Helpers\Form;
+
+// Show as a regular page when TOFU is inactive
+if (!class_exists(Form::class)) {
+    require get_theme_file_path('page.php');
+    return;
+}
+
+$form_key = 'recruit';
+$form_action = 'input';
+
+// Load reCAPTCHA and other scripts before get_header()
+Form::embedScript($form_key);
+
+get_header();
+?>
+<?php echo Form::formOpen($form_key, $form_action, ['class' => 'c-form']); ?>
+    <input type="text" name="name" value="<?php echo Form::value($form_key, 'name'); ?>" required>
+    <?php get_template_part('form/error', null, ['key' => $form_key, 'field' => 'name']); ?>
+
+    <button type="submit" class="c-button">確認画面へ</button>
+<?php echo Form::formClose($form_key, $form_action); ?>
+<?php get_footer(); ?>
+```
+
+- The confirm page checks `Form::verifySession()` and the result page `Form::verifySubmit()`, and send visitors who skipped a step back to the input page.
+- `form/error.php` prints a field's error messages.
+
+## 4. Write the mail bodies
+
+Put the mail bodies in `form/{form key}/`, using `form/contact/admin-body.php` and `form/contact/auto-reply-body.php` as the model. Mail is plain text, so print the values with `Form::value($form_key, 'name', true)` (unescaped).
+
+## Testing
+
+Go through input → confirm → result on the local site and check the mail in Mailpit. See the [TOFU documentation](https://github.com/lionheart-group/wp-template-oriented-plugins/tree/master/plugins/template-oriented-form-utilities/docs) for the validation rules and the other options.
+
+
+--- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/uploaded-media ---
+
+
+# Uploaded Images
+
+WordPress creates resized copies of each uploaded image. When you show uploaded images in a list or a slider, add an image size of the right dimensions so visitors don't download the full-size image.
+
+## Adding an image size
+
+Add [`add_image_size()`](https://developer.wordpress.org/reference/functions/add_image_size/) in `include/init.php`. The template already has a commented-out line for it.
+
+```php
+// include/init.php
+add_action('init', function() {
+    // ...
+
+    // アイキャッチ画像のサイズ追加
+    // Adding image size for post thumbnail
+    add_image_size('news-thumb', 600, 400, true);
+});
+```
+
+```php
+add_image_size(
+    'news-thumb', // Name of the image size
+    600,          // Width
+    400,          // Height
+    true          // true: crop to exactly this size from the center
+                  // false (default): scale down, keeping the aspect ratio
+);
+```
+
+The new size is created only for images uploaded after you add it. To create it for existing images too, regenerate the thumbnails with WP-CLI (`wp media regenerate`).
+
+## In templates
+
+Pass the size name to [`the_post_thumbnail()`](https://developer.wordpress.org/reference/functions/the_post_thumbnail/). The second argument adds attributes to the `<img>` tag.
+
+```php
+<?php if (has_post_thumbnail()): ?>
+    <?php the_post_thumbnail('news-thumb', ['class' => 'c-post-list__thumb__image']); ?>
+<?php else: ?>
+    <img src="<?php the_asset_url('data/img/common/noimage.jpg'); ?>" class="c-post-list__thumb__image" alt="">
+<?php endif; ?>
+```
+
+For an image in a custom field, use [`wp_get_attachment_image()`](https://developer.wordpress.org/reference/functions/wp_get_attachment_image/) with the attachment ID.
+
+```php
+<?php echo wp_get_attachment_image($image['ID'], 'medium_large', false, ['class' => 'p-case-detail__gallery__image']); ?>
+```
 
 
 --- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/custom-block ---
 
 
-# Custom Block
+# Custom Blocks
 
-Sometimes we need to implement Custom layout into WYSIWYG part, and we can implement these requirements by using Custom Block function of WordPress.
+Sometimes editors need a custom layout inside the content. Custom blocks for the block editor cover this.
 
-Basically, we're using the following plugin to implement Custom Block, so please check plugin page.
+:::note
 
-- [Lazy Blocks](/docs/wordpress/plugins/custom-block/lazy-blocks)
+The template doesn't include a custom block plugin. When a project needs custom blocks, we use [Lazy Blocks](https://wordpress.org/plugins/lazy-blocks/).
 
-## Template structure
+:::
 
-If you use Lazy Blocks plugin, please match block slug and HTML classes, and SCSS files.
+## Naming
 
-- Block Template file
-  - blocks/lazyblock-`{slug}`/block.php
-- Block Template HTML classes
-  - .c-block-`{slug}`
-- Block Template scss file
-  - data/scss/object/component/\_block-`{slug}`.scss
+Match the block slug with the template file, the HTML class and the SCSS file.
+
+| | Name |
+|---|---|
+| Block template | `blocks/lazyblock-{slug}/block.php` |
+| HTML class | `.c-block-{slug}` |
+| SCSS file | `data/scss/object/component/_block-{slug}.scss` |
 
 ### Example
 
-If you prepare `foo` custom block by using LazyBlocks.
+A `foo` block:
 
 ```php
 // blocks/lazyblock-foo/block.php
@@ -366,193 +1046,3 @@ If you prepare `foo` custom block by using LazyBlocks.
     }
 }
 ```
-
-
---- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/contact-form ---
-
-
-# Contact Form
-
-When we need to implement a contact form by using WordPress, mostly we're using either one of the following 2 plugins. Please check detail information at those plugin page.
-
-- [MW WP Form](/docs/wordpress/plugins/contact-form/mw-wp-form) : Basically, please use this contact form plugin
-- [Contact Form 7](/docs/wordpress/plugins/contact-form/contact-form-7)
-
-## Underimplemented
-
-- [Template Oriented Form Utilities](https://github.com/lionheart-group/template-oriented-form-utilities) : This is a library for creating contact forms in WordPress templates. It is not implemented yet, but it will be implemented in the future.
-
-
---- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/uploaded-media ---
-
-
-# Uploaded media
-
-WordPress has the function that is able to trim/resize images that you upload, but it's needed to update setting on theme files to use this function. so, when you need to display thumbnail images for archive pages or something sliders, please check the following instruction to avoid downloading big resouces for viewer.
-
-## Settings
-
-For enable to trim/resize specific size, you need to add [add_image_size](https://developer.wordpress.org/reference/functions/add_image_size/) function into the theme.
-
-On our theme template, you can find the place that you should put `add_image_size` function in `include/init.php`.
-
-```php
-<?php
-
-add_action('init', function() {
-    // タイトルの有効化
-    // Enable Title
-    add_theme_support('title-tag');
-
-    // アイキャッチ画像の有効化
-    // Enable Post Thumbnail
-    add_theme_support('post-thumbnails');
-
-    // アイキャッチ画像のサイズ追加
-    // Adding image size for post thumbnail
-    add_image_size('name', 100, 100, true);
-
-    // Pタグを自動挿入させない
-    // Disable automatically adding <p> tags
-    remove_filter('the_excerpt', 'wpautop');
-    remove_filter('the_content', 'wpautop');
-});
-```
-
-`add_image_size` parameter is like this:
-
-```php
-add_image_size(
-    'foo_image_size', // Image size identifier.
-    100, // Image width
-    100, // Image height
-    true // Image cropping behavior.
-         // If false, the image will be scaled (default),
-         // If true, image will be cropped to the specified dimensions
-         // using center positions.
-);
-```
-
-## In Template
-
-You can display thumbnail image by the specified size by the following function.
-
-```php
-<?php
-    if (has_post_thumbnail()):
-        the_post_thumbnail('foo_image_size');
-    else:
-?>
-        <img src="<?php the_asset_url('data/path/to/noimage.jpg') ?>">
-<?php
-    endif;
-?>
-```
-
-and, if you need to add specified class to thumbnaiil image `<img>` tag, you can put attribute parameter to second argument.
-
-```php
-<?php
-    if (has_post_thumbnail()):
-        the_post_thumbnail('foo_image_size', ['class' => 'c-image']);
-    else:
-?>
-        <img src="<?php the_asset_url('data/path/to/noimage.jpg') ?>" class="c-image">
-<?php
-    endif;
-?>
-```
-
-
---- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/plugins/contact-form/contact-form-7 ---
-
-# Contact Form 7
-
-:::warning
-
-Please don't use this plugin, if you need to implement confirmation page
-
-:::
-
-:::danger Under construction
-
-Please wait for the further notice
-
-:::
-
-
---- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/plugins/contact-form/mw-wp-form ---
-
-# MW WP Form
-
-:::danger Under construction
-
-Please wait for the further notice
-
-:::
-
-
---- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/plugins/custom-block/lazy-blocks ---
-
-# Lazy Blocks
-
-:::danger Under construction
-
-Please wait for the further notice
-
-:::
-
-
---- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/plugins/custom-field/advanced-custom-fields ---
-
-# Advanced Custom Fields
-
-:::danger Under construction
-
-Please wait for the further notice
-
-:::
-
-
---- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/plugins/custom-field/smart-custom-fields ---
-
-# Smart Custom Fields
-
-:::danger Under construction
-
-Please wait for the further notice
-
-:::
-
-
---- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/plugins/custom-post/custom-post-type-permalinks ---
-
-# Custom Post Type Permalinks
-
-:::danger Under construction
-
-Please wait for the further notice
-
-:::
-
-
---- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/plugins/custom-post/custom-post-type-ui ---
-
-# Custom Post Type UI
-
-:::danger Under construction
-
-Please wait for the further notice
-
-:::
-
-
---- https://lionheart-group.github.io/coding-style-guide/docs/wordpress/plugins/general/rank-math-seo ---
-
-# Rank Math SEO
-
-:::danger Under construction
-
-Please wait for the further notice
-
-:::
