@@ -2,11 +2,23 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://lionheart-group.github.io/coding-style-guide/updated</id>
     <title>Coding Style Guide Blog</title>
-    <updated>2026-12-03T13:00:00.000Z</updated>
+    <updated>2026-12-03T15:00:00.000Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <link rel="alternate" href="https://lionheart-group.github.io/coding-style-guide/updated"/>
     <subtitle>Coding Style Guide Blog</subtitle>
     <icon>https://lionheart-group.github.io/coding-style-guide/img/favicon.ico</icon>
+    <entry>
+        <title type="html"><![CDATA[v0.6.0]]></title>
+        <id>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/03/v0.6.0</id>
+        <link href="https://lionheart-group.github.io/coding-style-guide/updated/2026/12/03/v0.6.0"/>
+        <updated>2026-12-03T15:00:00.000Z</updated>
+        <summary type="html"><![CDATA[- Fegg 5 is released (skeleton v5.0.0): /docs/fegg is now the Fegg 5 guide, in English and Japanese]]></summary>
+        <content type="html"><![CDATA[<ul>
+<li class="">Fegg 5 is released (skeleton <code>v5.0.0</code>): <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg">/docs/fegg</a> is now the Fegg 5 guide, in English and Japanese</li>
+<li class="">The Fegg 4 guide moves to <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/4.x">/docs/fegg/4.x</a> and is no longer maintained. Choose the version in the navbar</li>
+<li class=""><code>llms-fegg.txt</code> is the Fegg 5 guide (and part of <code>llms-full.txt</code>); Fegg 4 is <code>llms-fegg-4.x.txt</code></li>
+</ul>]]></content>
+    </entry>
     <entry>
         <title type="html"><![CDATA[v0.5.8]]></title>
         <id>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/03/v0.5.8</id>
@@ -25,10 +37,10 @@
         <id>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/03/v0.5.7</id>
         <link href="https://lionheart-group.github.io/coding-style-guide/updated/2026/12/03/v0.5.7"/>
         <updated>2026-12-03T12:00:00.000Z</updated>
-        <summary type="html"><![CDATA[- The Fegg 5 docs (/docs/fegg/next) are available in Japanese]]></summary>
+        <summary type="html"><![CDATA[- The Fegg 5 docs (/docs/fegg) are available in Japanese]]></summary>
         <content type="html"><![CDATA[<ul>
-<li class="">The Fegg 5 docs (<a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next">/docs/fegg/next</a>) are available in Japanese</li>
-<li class="">New page <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/validation/methods/datetime">Validation::datetime</a>: checks a date and time such as the value of <code>&lt;input type="datetime-local"&gt;</code>, and <code>Validation::toDatetime()</code> converts it for the database</li>
+<li class="">The Fegg 5 docs (<a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg">/docs/fegg</a>) are available in Japanese</li>
+<li class="">New page <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/library/validation/methods/datetime">Validation::datetime</a>: checks a date and time such as the value of <code>&lt;input type="datetime-local"&gt;</code>, and <code>Validation::toDatetime()</code> converts it for the database</li>
 <li class="">Fegg 5 method summaries carried over from Fegg 4 are rewritten in plain English, and repeated sentences are removed</li>
 </ul>]]></content>
     </entry>
@@ -39,7 +51,7 @@
         <updated>2026-12-03T09:00:00.000Z</updated>
         <summary type="html"><![CDATA[- Fegg 5 on MySQL see Configuration, addBindParam and the behaviour changes]]></summary>
         <content type="html"><![CDATA[<ul>
-<li class="">Fegg 5 on MySQL: outside production the connection is strict, so <code>''</code> or text in an <code>INT</code> column, more than 255 characters in a <code>CHAR</code> or an impossible date is an error on the develop server instead of a silent <code>0</code>, cut text or zero date. Bind the number and date columns a form can leave out: see <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/database/configuration">Configuration</a>, <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/model/methods/addbindparam">addBindParam</a> and the <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/first/migration/behaviour-changes">behaviour changes</a></li>
+<li class="">Fegg 5 on MySQL: outside production the connection is strict, so <code>''</code> or text in an <code>INT</code> column, more than 255 characters in a <code>CHAR</code> or an impossible date is an error on the develop server instead of a silent <code>0</code>, cut text or zero date. Bind the number and date columns a form can leave out: see <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/library/database/configuration">Configuration</a>, <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/library/model/methods/addbindparam">addBindParam</a> and the <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/first/migration/behaviour-changes">behaviour changes</a></li>
 <li class="">Dependencies updated (Docusaurus 3.10.2); <code>npm audit</code> reports no vulnerabilities</li>
 </ul>]]></content>
     </entry>
@@ -50,8 +62,8 @@
         <updated>2026-12-02T09:00:00.000Z</updated>
         <summary type="html"><![CDATA[- New page Bulk delete: check rows of a CMS list and delete them at once (Fegg\Cms\BulkActions)]]></summary>
         <content type="html"><![CDATA[<ul>
-<li class="">New page <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/basic/cms/bulk-delete">Bulk delete</a>: check rows of a CMS list and delete them at once (<code>Fegg\Cms\BulkActions</code>)</li>
-<li class=""><code>cms_news.category</code> is <code>CHAR</code> in Fegg 5: it holds the keys of <code>$category_info['news']</code> (<code>info</code>, <code>recruit</code>). The <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/first/migration">migration guide</a> says how to check a v3 / v4 MySQL database, where the keys were saved as <code>0</code>. The <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/model">Model</a> examples no longer cast <code>category</code> to <code>INTEGER</code></li>
+<li class="">New page <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/basic/cms/bulk-delete">Bulk delete</a>: check rows of a CMS list and delete them at once (<code>Fegg\Cms\BulkActions</code>)</li>
+<li class=""><code>cms_news.category</code> is <code>CHAR</code> in Fegg 5: it holds the keys of <code>$category_info['news']</code> (<code>info</code>, <code>recruit</code>). The <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/first/migration">migration guide</a> says how to check a v3 / v4 MySQL database, where the keys were saved as <code>0</code>. The <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/library/model">Model</a> examples no longer cast <code>category</code> to <code>INTEGER</code></li>
 </ul>]]></content>
     </entry>
     <entry>
@@ -59,11 +71,11 @@
         <id>https://lionheart-group.github.io/coding-style-guide/updated/2026/11/23/v0.5.4</id>
         <link href="https://lionheart-group.github.io/coding-style-guide/updated/2026/11/23/v0.5.4"/>
         <updated>2026-11-23T09:00:00.000Z</updated>
-        <summary type="html"><![CDATA[- Fegg 5.x docs (/docs/fegg/next/): every class is under src/ now, at the path of its namespace. The project's controllers are in site/src/Controller/, and the core's controllers and fegg-cli commands are in core/src/Controller/ and core/src/Command/ (Directory structure)]]></summary>
+        <summary type="html"><![CDATA[- Fegg 5.x docs (/docs/fegg/): every class is under src/ now, at the path of its namespace. The project's controllers are in site/src/Controller/, and the core's controllers and fegg-cli commands are in core/src/Controller/ and core/src/Command/ (Directory structure)]]></summary>
         <content type="html"><![CDATA[<ul>
-<li class="">Fegg 5.x docs (<a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next">/docs/fegg/next/</a>): every class is under <code>src/</code> now, at the path of its namespace. The project's controllers are in <code>site/src/Controller/</code>, and the core's controllers and fegg-cli commands are in <code>core/src/Controller/</code> and <code>core/src/Command/</code> (<a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/first/cont">Directory structure</a>)</li>
-<li class="">New page <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/basic/cms/dummy">Dummy content</a>: fill a CMS post type with dummy posts outside production, from the CMS screen or with <code>fegg-cli dummy:*</code></li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/basic/cms/editor">Rich text (FeggEditor)</a>: galleries take 2 to 5 columns, and 1 to 3 columns on a phone (<code>is-sp-cols-*</code>). List items and table cells hold their text in a <code>&lt;p&gt;</code>, and the public styles remove its margins</li>
+<li class="">Fegg 5.x docs (<a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg">/docs/fegg/</a>): every class is under <code>src/</code> now, at the path of its namespace. The project's controllers are in <code>site/src/Controller/</code>, and the core's controllers and fegg-cli commands are in <code>core/src/Controller/</code> and <code>core/src/Command/</code> (<a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/first/cont">Directory structure</a>)</li>
+<li class="">New page <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/basic/cms/dummy">Dummy content</a>: fill a CMS post type with dummy posts outside production, from the CMS screen or with <code>fegg-cli dummy:*</code></li>
+<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/basic/cms/editor">Rich text (FeggEditor)</a>: galleries take 2 to 5 columns, and 1 to 3 columns on a phone (<code>is-sp-cols-*</code>). List items and table cells hold their text in a <code>&lt;p&gt;</code>, and the public styles remove its margins</li>
 </ul>]]></content>
     </entry>
     <entry>
@@ -71,9 +83,9 @@
         <id>https://lionheart-group.github.io/coding-style-guide/updated/2026/11/16/v0.5.3</id>
         <link href="https://lionheart-group.github.io/coding-style-guide/updated/2026/11/16/v0.5.3"/>
         <updated>2026-11-16T10:00:00.000Z</updated>
-        <summary type="html"><![CDATA[- Fegg 5.x docs (/docs/fegg/next/): long pages split into shorter ones. Moving a Fegg 3 / 4 project now has its own pages for rewriting the PHP and for the behaviour changes (grouped by area); Settings has a page for environments and secrets; CMS screens has pages for the CMS controllers and the editor. The pages keep their URLs]]></summary>
+        <summary type="html"><![CDATA[- Fegg 5.x docs (/docs/fegg/): long pages split into shorter ones. Moving a Fegg 3 / 4 project now has its own pages for rewriting the PHP and for the behaviour changes (grouped by area); Settings has a page for environments and secrets; CMS screens has pages for the CMS controllers and the editor. The pages keep their URLs]]></summary>
         <content type="html"><![CDATA[<ul>
-<li class="">Fegg 5.x docs (<a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next">/docs/fegg/next/</a>): long pages split into shorter ones. Moving a Fegg 3 / 4 project now has its own pages for rewriting the PHP and for the behaviour changes (grouped by area); Settings has a page for environments and secrets; CMS screens has pages for the CMS controllers and the editor. The pages keep their URLs</li>
+<li class="">Fegg 5.x docs (<a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg">/docs/fegg/</a>): long pages split into shorter ones. Moving a Fegg 3 / 4 project now has its own pages for rewriting the PHP and for the behaviour changes (grouped by area); Settings has a page for environments and secrets; CMS screens has pages for the CMS controllers and the editor. The pages keep their URLs</li>
 </ul>]]></content>
     </entry>
     <entry>
@@ -81,9 +93,9 @@
         <id>https://lionheart-group.github.io/coding-style-guide/updated/2026/11/16/v0.5.2</id>
         <link href="https://lionheart-group.github.io/coding-style-guide/updated/2026/11/16/v0.5.2"/>
         <updated>2026-11-16T09:00:00.000Z</updated>
-        <summary type="html"><![CDATA[- Fegg 5.x docs (/docs/fegg/next/)create; $settings['cms'] = false for a site without the CMS; uploaded files moved to fegg/site/updir/]]></summary>
+        <summary type="html"><![CDATA[- Fegg 5.x docs (/docs/fegg/)create; $settings['cms'] = false for a site without the CMS; uploaded files moved to fegg/site/updir/]]></summary>
         <content type="html"><![CDATA[<ul>
-<li class="">Fegg 5.x docs (<a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next">/docs/fegg/next/</a>): several sites in one project (the corporate site at <code>/</code>, a recruiting site at <code>/recruit/</code>, landing pages), each with its own folder <code>site/template/&lt;site&gt;/</code> holding its templates, SCSS, JS and images; <code>fegg-cli site:create</code>; <code>$settings['cms'] = false</code> for a site without the CMS; uploaded files moved to <code>_fegg/site/up_dir/</code></li>
+<li class="">Fegg 5.x docs (<a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg">/docs/fegg/</a>): several sites in one project (the corporate site at <code>/</code>, a recruiting site at <code>/recruit/</code>, landing pages), each with its own folder <code>site/template/&lt;site&gt;/</code> holding its templates, SCSS, JS and images; <code>fegg-cli site:create</code>; <code>$settings['cms'] = false</code> for a site without the CMS; uploaded files moved to <code>_fegg/site/up_dir/</code></li>
 <li class="">Fegg 5.x docs: new libraries in <code>Fegg\Tool</code>: Cache, CSV export and import, RateLimit, Sitemap, JSON-LD and RSS feed, plus <code>displayJson()</code> for JSON responses</li>
 <li class="">Fegg 5.x docs: the CMS screens and editor, <code>_fegg/assets</code>, HTTPS, the libraries moved to <code>Fegg\Tool</code> (Validation, Embed, Yaml, Captcha) and removed ones (Date, OEmbed); v3 / v4 projects are rebuilt on Fegg 5 without a compatibility layer</li>
 </ul>]]></content>
@@ -93,9 +105,9 @@
         <id>https://lionheart-group.github.io/coding-style-guide/updated/2026/11/10/v0.5.1</id>
         <link href="https://lionheart-group.github.io/coding-style-guide/updated/2026/11/10/v0.5.1"/>
         <updated>2026-11-10T10:00:00.000Z</updated>
-        <summary type="html"><![CDATA[- Fegg 5.x docs (/docs/fegg/next/): every CMS action that changes data must call requirePost() first; this is new in Fegg 5, so CMS controllers copied from Fegg 4 need it added (see the migration guide)]]></summary>
+        <summary type="html"><![CDATA[- Fegg 5.x docs (/docs/fegg/): every CMS action that changes data must call requirePost() first; this is new in Fegg 5, so CMS controllers copied from Fegg 4 need it added (see the migration guide)]]></summary>
         <content type="html"><![CDATA[<ul>
-<li class="">Fegg 5.x docs (<a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next">/docs/fegg/next/</a>): every CMS action that changes data must call <code>requirePost()</code> first; this is new in Fegg 5, so CMS controllers copied from Fegg 4 need it added (see the migration guide)</li>
+<li class="">Fegg 5.x docs (<a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg">/docs/fegg/</a>): every CMS action that changes data must call <code>requirePost()</code> first; this is new in Fegg 5, so CMS controllers copied from Fegg 4 need it added (see the migration guide)</li>
 <li class="">Fegg 5.x docs: which controller methods can be called from a URL, Basic authentication checked before the controller runs, CMS sessions of deleted users, and the first CMS user created only while <code>cms_user</code> is empty</li>
 </ul>]]></content>
     </entry>
@@ -107,7 +119,7 @@
         <summary type="html"><![CDATA[- The Fegg docs are now versioned. Fegg 4.x stays the default; switch versions with the version menu in the navigation bar]]></summary>
         <content type="html"><![CDATA[<ul>
 <li class="">The <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg">Fegg</a> docs are now versioned. Fegg 4.x stays the default; switch versions with the version menu in the navigation bar</li>
-<li class="">Added the Fegg 5.x docs as the version in development (<a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next">/docs/fegg/next/</a>, English only for now): directory layout and the separated core, base controllers for public pages and the CMS, security (env.php, test server settings, security headers), MySQL, logging and the command line</li>
+<li class="">Added the Fegg 5.x docs as the version in development (<a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg">/docs/fegg/</a>, English only for now): directory layout and the separated core, base controllers for public pages and the CMS, security (env.php, test server settings, security headers), MySQL, logging and the command line</li>
 </ul>]]></content>
     </entry>
     <entry>
@@ -227,18 +239,6 @@
         <summary type="html"><![CDATA[- Updated CSS methodologies utility class instruction]]></summary>
         <content type="html"><![CDATA[<ul>
 <li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/html/methodologies/object/utility">Updated CSS methodologies utility class instruction</a></li>
-</ul>]]></content>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[v0.3.0]]></title>
-        <id>https://lionheart-group.github.io/coding-style-guide/updated/2024/08/12/v0.3.0</id>
-        <link href="https://lionheart-group.github.io/coding-style-guide/updated/2024/08/12/v0.3.0"/>
-        <updated>2024-08-12T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[- Updated Docusaurus and dependency libraries]]></summary>
-        <content type="html"><![CDATA[<ul>
-<li class="">Updated Docusaurus and dependency libraries</li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/env/pnpm">Added pnpm (corepack) instruction</a></li>
-<li class="">Fixed syntax highlighting issue</li>
 </ul>]]></content>
     </entry>
 </feed>

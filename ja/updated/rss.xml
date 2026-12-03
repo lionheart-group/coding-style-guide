@@ -4,10 +4,22 @@
         <title>Coding Style Guide Blog</title>
         <link>https://lionheart-group.github.io/coding-style-guide/ja/updated</link>
         <description>Coding Style Guide Blog</description>
-        <lastBuildDate>Thu, 03 Dec 2026 13:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Thu, 03 Dec 2026 15:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>ja</language>
+        <item>
+            <title><![CDATA[v0.6.0]]></title>
+            <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/03/v0.6.0</link>
+            <guid>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/03/v0.6.0</guid>
+            <pubDate>Thu, 03 Dec 2026 15:00:00 GMT</pubDate>
+            <description><![CDATA[- Fegg 5をリリースしました（スケルトンのv5.0.0）。/docs/feggはFegg 5のガイドになりました（英語・日本語）]]></description>
+            <content:encoded><![CDATA[<ul>
+<li class="">Fegg 5をリリースしました（スケルトンの<code>v5.0.0</code>）。<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg">/docs/fegg</a>はFegg 5のガイドになりました（英語・日本語）</li>
+<li class="">Fegg 4のガイドは<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/4.x">/docs/fegg/4.x</a>に移り、今後は更新しません。バージョンはナビゲーションバーで切り替えられます</li>
+<li class=""><code>llms-fegg.txt</code>はFegg 5のガイドになり、<code>llms-full.txt</code>にも含まれます。Fegg 4は<code>llms-fegg-4.x.txt</code>です</li>
+</ul>]]></content:encoded>
+        </item>
         <item>
             <title><![CDATA[v0.5.8]]></title>
             <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/03/v0.5.8</link>
@@ -26,10 +38,10 @@
             <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/03/v0.5.7</link>
             <guid>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/03/v0.5.7</guid>
             <pubDate>Thu, 03 Dec 2026 12:00:00 GMT</pubDate>
-            <description><![CDATA[- Fegg 5のドキュメント（/docs/fegg/next）を日本語でも読めるようにしました]]></description>
+            <description><![CDATA[- Fegg 5のドキュメント（/docs/fegg）を日本語でも読めるようにしました]]></description>
             <content:encoded><![CDATA[<ul>
-<li class="">Fegg 5のドキュメント（<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next">/docs/fegg/next</a>）を日本語でも読めるようにしました</li>
-<li class="">新しいページ「<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/library/validation/methods/datetime">Validation::datetime</a>」：<code>&lt;input type="datetime-local"&gt;</code>の値などの日時をチェックします。<code>Validation::toDatetime()</code>でデータベースに保存する形に変換できます</li>
+<li class="">Fegg 5のドキュメント（<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg">/docs/fegg</a>）を日本語でも読めるようにしました</li>
+<li class="">新しいページ「<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/library/validation/methods/datetime">Validation::datetime</a>」：<code>&lt;input type="datetime-local"&gt;</code>の値などの日時をチェックします。<code>Validation::toDatetime()</code>でデータベースに保存する形に変換できます</li>
 <li class="">Fegg 4から引き継いだFegg 5の関数の要約を分かりやすい英語に書き直し、重複した文を削除しました</li>
 </ul>]]></content:encoded>
         </item>
@@ -40,7 +52,7 @@
             <pubDate>Thu, 03 Dec 2026 09:00:00 GMT</pubDate>
             <description><![CDATA[- Fegg 5 の MySQL：本番以外では接続を strict モードにしました。INT の列への '' や文字列、255 文字を超える CHAR、ありえない日付は、黙って 0 や切り詰めた文字列、ゼロの日付で保存されるのではなく、開発サーバーでエラーになります。フォームが送らないことのある数値と日付の列には bind を指定してください。設定、addBindParam、動作の変更点を参照してください]]></description>
             <content:encoded><![CDATA[<ul>
-<li class="">Fegg 5 の MySQL：本番以外では接続を strict モードにしました。<code>INT</code> の列への <code>''</code> や文字列、255 文字を超える <code>CHAR</code>、ありえない日付は、黙って <code>0</code> や切り詰めた文字列、ゼロの日付で保存されるのではなく、開発サーバーでエラーになります。フォームが送らないことのある数値と日付の列には bind を指定してください。<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/library/database/configuration">設定</a>、<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/library/model/methods/addbindparam">addBindParam</a>、<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/first/migration/behaviour-changes">動作の変更点</a>を参照してください</li>
+<li class="">Fegg 5 の MySQL：本番以外では接続を strict モードにしました。<code>INT</code> の列への <code>''</code> や文字列、255 文字を超える <code>CHAR</code>、ありえない日付は、黙って <code>0</code> や切り詰めた文字列、ゼロの日付で保存されるのではなく、開発サーバーでエラーになります。フォームが送らないことのある数値と日付の列には bind を指定してください。<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/library/database/configuration">設定</a>、<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/library/model/methods/addbindparam">addBindParam</a>、<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/first/migration/behaviour-changes">動作の変更点</a>を参照してください</li>
 <li class="">依存パッケージを更新しました（Docusaurus 3.10.2）。<code>npm audit</code> の指摘は 0 件です</li>
 </ul>]]></content:encoded>
         </item>
@@ -51,8 +63,8 @@
             <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
             <description><![CDATA[- 新しいページ「一括削除」：CMS の一覧で行にチェックを入れて、まとめて削除します（Fegg\Cms\BulkActions）]]></description>
             <content:encoded><![CDATA[<ul>
-<li class="">新しいページ「<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/basic/cms/bulk-delete">一括削除</a>」：CMS の一覧で行にチェックを入れて、まとめて削除します（<code>Fegg\Cms\BulkActions</code>）</li>
-<li class="">Fegg 5 では <code>cms_news.category</code> を <code>CHAR</code> にしました。<code>$category_info['news']</code> のキー（<code>info</code>、<code>recruit</code>）を保存します。v3 / v4 の MySQL のデータベースではキーが <code>0</code> で保存されているので、その確かめ方を<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/first/migration">移行ガイド</a>に書きました。<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/library/model">Model</a> の例では、<code>category</code> を <code>INTEGER</code> に変換しないようにしました</li>
+<li class="">新しいページ「<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/basic/cms/bulk-delete">一括削除</a>」：CMS の一覧で行にチェックを入れて、まとめて削除します（<code>Fegg\Cms\BulkActions</code>）</li>
+<li class="">Fegg 5 では <code>cms_news.category</code> を <code>CHAR</code> にしました。<code>$category_info['news']</code> のキー（<code>info</code>、<code>recruit</code>）を保存します。v3 / v4 の MySQL のデータベースではキーが <code>0</code> で保存されているので、その確かめ方を<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/first/migration">移行ガイド</a>に書きました。<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/library/model">Model</a> の例では、<code>category</code> を <code>INTEGER</code> に変換しないようにしました</li>
 </ul>]]></content:encoded>
         </item>
         <item>
@@ -60,11 +72,11 @@
             <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/11/23/v0.5.4</link>
             <guid>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/11/23/v0.5.4</guid>
             <pubDate>Mon, 23 Nov 2026 09:00:00 GMT</pubDate>
-            <description><![CDATA[- Fegg 5.x のドキュメント（/docs/fegg/next/）：クラスをすべて src/ の下に、名前空間のとおりのパスで置くようにしました。プロジェクトのコントローラは site/src/Controller/、コアのコントローラと fegg-cli のコマンドは core/src/Controller/ と core/src/Command/ です（ディレクトリ構成）]]></description>
+            <description><![CDATA[- Fegg 5.x のドキュメント（/docs/fegg/）：クラスをすべて src/ の下に、名前空間のとおりのパスで置くようにしました。プロジェクトのコントローラは site/src/Controller/、コアのコントローラと fegg-cli のコマンドは core/src/Controller/ と core/src/Command/ です（ディレクトリ構成）]]></description>
             <content:encoded><![CDATA[<ul>
-<li class="">Fegg 5.x のドキュメント（<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next">/docs/fegg/next/</a>）：クラスをすべて <code>src/</code> の下に、名前空間のとおりのパスで置くようにしました。プロジェクトのコントローラは <code>site/src/Controller/</code>、コアのコントローラと fegg-cli のコマンドは <code>core/src/Controller/</code> と <code>core/src/Command/</code> です（<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/first/cont">ディレクトリ構成</a>）</li>
-<li class="">新しいページ「<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/basic/cms/dummy">ダミーデータ</a>」：本番以外で、CMS の投稿タイプにダミーの記事を入れます。CMS の画面か <code>fegg-cli dummy:*</code> で使います</li>
-<li class="">「<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/basic/cms/editor">リッチテキスト（FeggEditor）</a>」：ギャラリーは 2〜5 列、スマホでは 1〜3 列（<code>is-sp-cols-*</code>）を選べます。リストの項目と表のセルは文字を <code>&lt;p&gt;</code> に入れて書き、公開側のスタイルでその余白を消しています</li>
+<li class="">Fegg 5.x のドキュメント（<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg">/docs/fegg/</a>）：クラスをすべて <code>src/</code> の下に、名前空間のとおりのパスで置くようにしました。プロジェクトのコントローラは <code>site/src/Controller/</code>、コアのコントローラと fegg-cli のコマンドは <code>core/src/Controller/</code> と <code>core/src/Command/</code> です（<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/first/cont">ディレクトリ構成</a>）</li>
+<li class="">新しいページ「<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/basic/cms/dummy">ダミーデータ</a>」：本番以外で、CMS の投稿タイプにダミーの記事を入れます。CMS の画面か <code>fegg-cli dummy:*</code> で使います</li>
+<li class="">「<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/basic/cms/editor">リッチテキスト（FeggEditor）</a>」：ギャラリーは 2〜5 列、スマホでは 1〜3 列（<code>is-sp-cols-*</code>）を選べます。リストの項目と表のセルは文字を <code>&lt;p&gt;</code> に入れて書き、公開側のスタイルでその余白を消しています</li>
 </ul>]]></content:encoded>
         </item>
         <item>
@@ -72,9 +84,9 @@
             <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/11/16/v0.5.3</link>
             <guid>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/11/16/v0.5.3</guid>
             <pubDate>Mon, 16 Nov 2026 10:00:00 GMT</pubDate>
-            <description><![CDATA[- Fegg 5.x のドキュメント（/docs/fegg/next/）：長いページを分けました。「Fegg 3 / 4 のプロジェクトの移行」は、PHP の書き直しと動作の変更（分野ごとにまとめ直しました）を別のページにしました。「設定」は環境と秘密情報のページを、「CMS の画面」は CMS のコントローラとエディタのページを分けました。ページの URL は変わりません]]></description>
+            <description><![CDATA[- Fegg 5.x のドキュメント（/docs/fegg/）：長いページを分けました。「Fegg 3 / 4 のプロジェクトの移行」は、PHP の書き直しと動作の変更（分野ごとにまとめ直しました）を別のページにしました。「設定」は環境と秘密情報のページを、「CMS の画面」は CMS のコントローラとエディタのページを分けました。ページの URL は変わりません]]></description>
             <content:encoded><![CDATA[<ul>
-<li class="">Fegg 5.x のドキュメント（<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next">/docs/fegg/next/</a>）：長いページを分けました。「Fegg 3 / 4 のプロジェクトの移行」は、PHP の書き直しと動作の変更（分野ごとにまとめ直しました）を別のページにしました。「設定」は環境と秘密情報のページを、「CMS の画面」は CMS のコントローラとエディタのページを分けました。ページの URL は変わりません</li>
+<li class="">Fegg 5.x のドキュメント（<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg">/docs/fegg/</a>）：長いページを分けました。「Fegg 3 / 4 のプロジェクトの移行」は、PHP の書き直しと動作の変更（分野ごとにまとめ直しました）を別のページにしました。「設定」は環境と秘密情報のページを、「CMS の画面」は CMS のコントローラとエディタのページを分けました。ページの URL は変わりません</li>
 </ul>]]></content:encoded>
         </item>
         <item>
@@ -82,9 +94,9 @@
             <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/11/16/v0.5.2</link>
             <guid>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/11/16/v0.5.2</guid>
             <pubDate>Mon, 16 Nov 2026 09:00:00 GMT</pubDate>
-            <description><![CDATA[- Fegg 5.x のドキュメント（/docs/fegg/next/）：1 つのプロジェクトに複数のサイト（/ の企業サイト、/recruit/ の採用サイト、LP など）を置けるようにしました。サイトごとに site/template// を持ち、テンプレート、SCSS、JS、画像をその中に置きます。fegg-cli site:create、CMS を使わないサイトのための $settings['cms'] = false、アップロードしたファイルの置き場所が fegg/site/updir/ に変わったことを書き加えました]]></description>
+            <description><![CDATA[- Fegg 5.x のドキュメント（/docs/fegg/）：1 つのプロジェクトに複数のサイト（/ の企業サイト、/recruit/ の採用サイト、LP など）を置けるようにしました。サイトごとに site/template// を持ち、テンプレート、SCSS、JS、画像をその中に置きます。fegg-cli site:create、CMS を使わないサイトのための $settings['cms'] = false、アップロードしたファイルの置き場所が fegg/site/updir/ に変わったことを書き加えました]]></description>
             <content:encoded><![CDATA[<ul>
-<li class="">Fegg 5.x のドキュメント（<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next">/docs/fegg/next/</a>）：1 つのプロジェクトに複数のサイト（<code>/</code> の企業サイト、<code>/recruit/</code> の採用サイト、LP など）を置けるようにしました。サイトごとに <code>site/template/&lt;サイト&gt;/</code> を持ち、テンプレート、SCSS、JS、画像をその中に置きます。<code>fegg-cli site:create</code>、CMS を使わないサイトのための <code>$settings['cms'] = false</code>、アップロードしたファイルの置き場所が <code>_fegg/site/up_dir/</code> に変わったことを書き加えました</li>
+<li class="">Fegg 5.x のドキュメント（<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg">/docs/fegg/</a>）：1 つのプロジェクトに複数のサイト（<code>/</code> の企業サイト、<code>/recruit/</code> の採用サイト、LP など）を置けるようにしました。サイトごとに <code>site/template/&lt;サイト&gt;/</code> を持ち、テンプレート、SCSS、JS、画像をその中に置きます。<code>fegg-cli site:create</code>、CMS を使わないサイトのための <code>$settings['cms'] = false</code>、アップロードしたファイルの置き場所が <code>_fegg/site/up_dir/</code> に変わったことを書き加えました</li>
 <li class="">Fegg 5.x のドキュメント：<code>Fegg\Tool</code> の新しいライブラリ（Cache、CSV の書き出しと取り込み、RateLimit、Sitemap、JSON-LD、RSS フィード）と、JSON を返す <code>displayJson()</code> を書き加えました</li>
 <li class="">Fegg 5.x のドキュメント：CMS の画面とエディタ、<code>_fegg/assets</code>、HTTPS、<code>Fegg\Tool</code> に移したライブラリ（Validation、Embed、Yaml、Captcha）となくなったもの（Date、OEmbed）を書き直しました。v3 / v4 のプロジェクトは、互換レイヤーなしで Fegg 5 に作り直します</li>
 </ul>]]></content:encoded>
@@ -94,9 +106,9 @@
             <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/11/10/v0.5.1</link>
             <guid>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/11/10/v0.5.1</guid>
             <pubDate>Tue, 10 Nov 2026 10:00:00 GMT</pubDate>
-            <description><![CDATA[- Fegg 5.x のドキュメント（/docs/fegg/next/）：データを変える CMS のアクションは、最初に必ず requirePost() を呼ぶことにしました。Fegg 5 で加わった決まりなので、Fegg 4 からコピーした CMS コントローラには追加が必要です（移行ガイドを参照）]]></description>
+            <description><![CDATA[- Fegg 5.x のドキュメント（/docs/fegg/）：データを変える CMS のアクションは、最初に必ず requirePost() を呼ぶことにしました。Fegg 5 で加わった決まりなので、Fegg 4 からコピーした CMS コントローラには追加が必要です（移行ガイドを参照）]]></description>
             <content:encoded><![CDATA[<ul>
-<li class="">Fegg 5.x のドキュメント（<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next">/docs/fegg/next/</a>）：データを変える CMS のアクションは、最初に必ず <code>requirePost()</code> を呼ぶことにしました。Fegg 5 で加わった決まりなので、Fegg 4 からコピーした CMS コントローラには追加が必要です（移行ガイドを参照）</li>
+<li class="">Fegg 5.x のドキュメント（<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg">/docs/fegg/</a>）：データを変える CMS のアクションは、最初に必ず <code>requirePost()</code> を呼ぶことにしました。Fegg 5 で加わった決まりなので、Fegg 4 からコピーした CMS コントローラには追加が必要です（移行ガイドを参照）</li>
 <li class="">Fegg 5.x のドキュメント：URL から呼べるコントローラのメソッドの条件、Basic 認証をコントローラの処理より前に確かめること、削除した CMS ユーザーのセッション、最初の CMS ユーザーは <code>cms_user</code> が空のときだけ作られることを書き加えました</li>
 </ul>]]></content:encoded>
         </item>
@@ -108,7 +120,7 @@
             <description><![CDATA[- Fegg のドキュメントを版ごとに分けました。既定は Fegg 4.x のままです。ナビゲーションバーのメニューで版を切り替えられます]]></description>
             <content:encoded><![CDATA[<ul>
 <li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg">Fegg</a> のドキュメントを版ごとに分けました。既定は Fegg 4.x のままです。ナビゲーションバーのメニューで版を切り替えられます</li>
-<li class="">開発中の Fegg 5.x のドキュメントを追加しました（<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next">/docs/fegg/next/</a>、今は英語のみ）。ディレクトリ構成とコアの分離、公開ページと CMS の基底コントローラ、セキュリティ（env.php、テスト環境の設定、セキュリティヘッダ）、MySQL、ログ、コマンドラインについて説明しています</li>
+<li class="">開発中の Fegg 5.x のドキュメントを追加しました（<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg">/docs/fegg/</a>、今は英語のみ）。ディレクトリ構成とコアの分離、公開ページと CMS の基底コントローラ、セキュリティ（env.php、テスト環境の設定、セキュリティヘッダ）、MySQL、ログ、コマンドラインについて説明しています</li>
 </ul>]]></content:encoded>
         </item>
         <item>
@@ -238,18 +250,6 @@
             <description><![CDATA[- CSS構成案のUtilityクラスの内容を更新しました]]></description>
             <content:encoded><![CDATA[<ul>
 <li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/html/methodologies/object/utility">CSS構成案のUtilityクラスの内容を更新しました</a></li>
-</ul>]]></content:encoded>
-        </item>
-        <item>
-            <title><![CDATA[v0.3.0]]></title>
-            <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2024/08/12/v0.3.0</link>
-            <guid>https://lionheart-group.github.io/coding-style-guide/ja/updated/2024/08/12/v0.3.0</guid>
-            <pubDate>Mon, 12 Aug 2024 00:00:00 GMT</pubDate>
-            <description><![CDATA[- Docusaurusと依存ライブラリを更新しました]]></description>
-            <content:encoded><![CDATA[<ul>
-<li class="">Docusaurusと依存ライブラリを更新しました</li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/env/pnpm">pnpm (corepack) ページを追加しました</a></li>
-<li class="">syntax highlighting の問題を修正しました</li>
 </ul>]]></content:encoded>
         </item>
     </channel>
