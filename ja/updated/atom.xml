@@ -2,11 +2,22 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://lionheart-group.github.io/coding-style-guide/ja/updated</id>
     <title>Coding Style Guide Blog</title>
-    <updated>2026-12-02T09:00:00.000Z</updated>
+    <updated>2026-12-03T09:00:00.000Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <link rel="alternate" href="https://lionheart-group.github.io/coding-style-guide/ja/updated"/>
     <subtitle>Coding Style Guide Blog</subtitle>
     <icon>https://lionheart-group.github.io/coding-style-guide/ja/img/favicon.ico</icon>
+    <entry>
+        <title type="html"><![CDATA[v0.5.6]]></title>
+        <id>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/03/v0.5.6</id>
+        <link href="https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/03/v0.5.6"/>
+        <updated>2026-12-03T09:00:00.000Z</updated>
+        <summary type="html"><![CDATA[- Fegg 5 の MySQL：本番以外では接続を strict モードにしました。INT の列への '' や文字列、255 文字を超える CHAR、ありえない日付は、黙って 0 や切り詰めた文字列、ゼロの日付で保存されるのではなく、開発サーバーでエラーになります。フォームが送らないことのある数値と日付の列には bind を指定してください。設定、addBindParam、動作の変更点を参照してください]]></summary>
+        <content type="html"><![CDATA[<ul>
+<li class="">Fegg 5 の MySQL：本番以外では接続を strict モードにしました。<code>INT</code> の列への <code>''</code> や文字列、255 文字を超える <code>CHAR</code>、ありえない日付は、黙って <code>0</code> や切り詰めた文字列、ゼロの日付で保存されるのではなく、開発サーバーでエラーになります。フォームが送らないことのある数値と日付の列には bind を指定してください。<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/library/database/configuration">設定</a>、<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/library/model/methods/addbindparam">addBindParam</a>、<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/next/first/migration/behaviour-changes">動作の変更点</a>を参照してください</li>
+<li class="">依存パッケージを更新しました（Docusaurus 3.10.2）。<code>npm audit</code> の指摘は 0 件です</li>
+</ul>]]></content>
+    </entry>
     <entry>
         <title type="html"><![CDATA[v0.5.5]]></title>
         <id>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/02/v0.5.5</id>
@@ -242,16 +253,6 @@
 <li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/html/task-runner/scripts/convert-webp"><code>convert:webp</code>のタスクランナーの説明を更新しました</a></li>
 </ul>
 </li>
-</ul>]]></content>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[v0.1.1]]></title>
-        <id>https://lionheart-group.github.io/coding-style-guide/ja/updated/2023/08/28/v0.1.1</id>
-        <link href="https://lionheart-group.github.io/coding-style-guide/ja/updated/2023/08/28/v0.1.1"/>
-        <updated>2023-08-28T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[- Docker環境の説明を更新しました]]></summary>
-        <content type="html"><![CDATA[<ul>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/env/docker">Docker環境の説明を更新しました</a></li>
 </ul>]]></content>
     </entry>
 </feed>

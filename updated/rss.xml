@@ -4,10 +4,21 @@
         <title>Coding Style Guide Blog</title>
         <link>https://lionheart-group.github.io/coding-style-guide/updated</link>
         <description>Coding Style Guide Blog</description>
-        <lastBuildDate>Wed, 02 Dec 2026 09:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Thu, 03 Dec 2026 09:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
+        <item>
+            <title><![CDATA[v0.5.6]]></title>
+            <link>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/03/v0.5.6</link>
+            <guid>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/03/v0.5.6</guid>
+            <pubDate>Thu, 03 Dec 2026 09:00:00 GMT</pubDate>
+            <description><![CDATA[- Fegg 5 on MySQL see Configuration, addBindParam and the behaviour changes]]></description>
+            <content:encoded><![CDATA[<ul>
+<li class="">Fegg 5 on MySQL: outside production the connection is strict, so <code>''</code> or text in an <code>INT</code> column, more than 255 characters in a <code>CHAR</code> or an impossible date is an error on the develop server instead of a silent <code>0</code>, cut text or zero date. Bind the number and date columns a form can leave out: see <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/database/configuration">Configuration</a>, <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/library/model/methods/addbindparam">addBindParam</a> and the <a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/fegg/next/first/migration/behaviour-changes">behaviour changes</a></li>
+<li class="">Dependencies updated (Docusaurus 3.10.2); <code>npm audit</code> reports no vulnerabilities</li>
+</ul>]]></content:encoded>
+        </item>
         <item>
             <title><![CDATA[v0.5.5]]></title>
             <link>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/02/v0.5.5</link>
@@ -233,16 +244,6 @@
 <li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/html/task-runner/scripts/convert-webp">Updated <code>convert:webp</code> task runner instruction</a></li>
 </ul>
 </li>
-</ul>]]></content:encoded>
-        </item>
-        <item>
-            <title><![CDATA[v0.1.1]]></title>
-            <link>https://lionheart-group.github.io/coding-style-guide/updated/2023/08/28/v0.1.1</link>
-            <guid>https://lionheart-group.github.io/coding-style-guide/updated/2023/08/28/v0.1.1</guid>
-            <pubDate>Mon, 28 Aug 2023 00:00:00 GMT</pubDate>
-            <description><![CDATA[- Updated Docker Environment instruction]]></description>
-            <content:encoded><![CDATA[<ul>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/env/docker">Updated Docker Environment instruction</a></li>
 </ul>]]></content:encoded>
         </item>
     </channel>
