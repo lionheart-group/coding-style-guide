@@ -1,6 +1,6 @@
 {
   "name": "lionheart-coding-style-guide",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
@@ -40,15 +40,25 @@
     ]
   },
   "devDependencies": {
+    "@11ty/gray-matter": "^1.0.0",
     "@docusaurus/faster": "^3.10.1",
     "@docusaurus/module-type-aliases": "^3.10.1",
     "@docusaurus/tsconfig": "^3.10.1",
     "@types/uuid": "^11.0.0",
+    "mdast-util-from-markdown": "^2.1.0",
     "prettier": "^3.8.3",
     "sass-embedded": "^1.100.0",
     "typescript": "^5.9.3"
   },
   "volta": {
     "node": "20.19.5"
+  },
+  "overrides": {
+    "serialize-javascript": "^7.1.4",
+    "tinypool": "^2.2.0",
+    "websocket-driver": "^0.8.3",
+    "sockjs": {
+      "uuid": "^11.1.1"
+    }
   }
 }

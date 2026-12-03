@@ -40,6 +40,7 @@ SQLite is the default. For MySQL (5.7 / 8.x) or MariaDB, set the connection in `
 
 - Always add **`charset=utf8mb4`** to the DSN, or emoji and other 4-byte characters are lost.
 - The connection runs with `sql_mode = ANSI_QUOTES`: Fegg quotes names with `"`, so in raw SQL write string literals with **single quotes** (`WHERE title = 'foo'`, not `"foo"`, which is a column name). Queries are buffered.
+- **Outside production the connection is strict** (`FEGG_ENV` development or staging, see [Settings](../../first/config/environments.mdx)): a value the column cannot hold throws `QueryException`, such as `''` or text in an `INT` column (`Incorrect integer value: '' for column 'image_id'`), more than 255 characters in a `CHAR`, or an impossible date. In production the mode stays lenient, and MySQL stores `0`, a cut text or a zero date without an error: such mistakes show on the develop server instead of losing data on the live site. Give the number and date columns a form can leave out a bind type (see [addBindParam](../model/methods/addbindparam.mdx)).
 - `./fegg-cli migration`, `migration:db2schema` and `/cms/migrate/` work on MySQL as on SQLite. Tables are created as InnoDB with `utf8mb4_unicode_ci`, and changed tables are altered in place (`ADD` / `MODIFY` / `DROP COLUMN`).
 
 The YAML types are mapped like this (a size written in the YAML, such as `VARCHAR(100)`, is used as written):
