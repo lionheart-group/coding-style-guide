@@ -22,11 +22,13 @@ sidebar_position: 2
 
 ```bash
 - Template/
+  ├ blocks/  # カスタムブロック（1フォルダ1ブロック：block.json と render.php）
   ├ data/  # アセット（SCSS・CSS・JavaScript・画像）。HTMLコーディングルールに従う
   ├ form/  # フォームの部品（メール本文、エラーメッセージ）
   ├ include/  # 仕組み。案件ごとには変えない
   │   ├ acf.php  # カスタムフィールド用の関数（_get_field()など）
-  │   ├ admin.php  # 管理画面の調整（編集者にはメニューの一部を隠す）
+  │   ├ admin.php  # 管理画面の調整（編集画面のスタイル、編集者にはメニューの一部を隠す）
+  │   ├ blocks.php  # blocks/ を登録する（SCF）
   │   ├ comments.php  # サイト全体でコメントを無効にする
   │   ├ fields.php  # settings/fields/ を登録する
   │   ├ forms.php  # settings/forms/ を登録する（TOFU）

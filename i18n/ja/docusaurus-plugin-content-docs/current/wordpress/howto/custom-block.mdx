@@ -4,42 +4,106 @@ sidebar_position: 12
 
 # カスタムブロック
 
-本文の中に独自のレイアウトが必要になることがあります。その場合は、ブロックエディター用のカスタムブロックを作ります。
+本文の中に独自のレイアウトが必要なときは、カスタムブロックを追加します。
 
-:::note
+カスタムブロックは、[Secure Custom Fields](../plugins.mdx)のブロック機能（ACF Blocksと同じもの）で登録します。`blocks/`の下に1ブロック1フォルダで置くと、`include/blocks.php`がすべて登録します。ブロックもフィールドもファイルに書くので、データベースには何も保存されません。カードのブロック（`blocks/card/`）がサンプルです。
 
-テンプレートには、カスタムブロック用のプラグインは入っていません。カスタムブロックが必要な案件では、[Lazy Blocks](https://wordpress.org/plugins/lazy-blocks/)を使います。
-
-:::
-
-## 名前の付け方
-
-ブロックのスラッグと、テンプレートファイル、HTMLのクラス、SCSSファイルの名前をそろえます。
-
-| | 名前 |
-|---|---|
-| ブロックのテンプレート | `blocks/lazyblock-{slug}/block.php` |
-| HTMLのクラス | `.c-block-{slug}` |
-| SCSSファイル | `data/scss/object/component/_block-{slug}.scss` |
-
-### 例
-
-`foo`ブロックの場合：
-
-```php
-// blocks/lazyblock-foo/block.php
-<div class="c-block-foo">
-    <div class="c-block-foo__child">
-        <?php /** Something actions */ ?>
-    </div>
-</div>
+```
+blocks/card/
+  ├ block.json  # 名前、タイトル、フィールド
+  └ render.php  # 出力（フロントと編集画面のプレビュー）
 ```
 
-```scss
-// data/scss/object/component/_block-foo.scss
-.c-block-foo {
-    &__child {
-        // Something styles
+## block.json
+
+```json
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "theme/card",
+    "title": "カード",
+    "category": "theme",
+    "icon": "id-alt",
+    "supports": {
+        "align": false,
+        "anchor": true
+    },
+    "acf": {
+        "mode": "preview",
+        "renderTemplate": "render.php",
+        "fields": [
+            { "label": "画像", "name": "image", "type": "image", "return_format": "id" },
+            { "label": "見出し", "name": "title", "type": "text" },
+            { "label": "リンク", "name": "link", "type": "link" }
+        ]
     }
 }
 ```
+
+- ブロック名は`theme/{フォルダ名}`にします。投稿の本文にこの名前で保存されるので、使い始めたら変えないでください。
+- `category: theme`にすると、ブロックの一覧の**テーマ**に表示されます。
+- `mode: preview`にすると、編集画面にはブロックの表示がそのまま出て、項目はサイドバーで入力します。`autoInlineEditing`は有効にしないでください。テキストの項目はプレビューの上、それ以外はサイドバーと、入力する場所が分かれてしまいます。
+- `acf.fields`には、[`settings/fields/`](./custom-field.mdx)と同じ設定を`key`なしで書きます。キーはブロック名とフィールド名から作られます（`field_theme_card_title`）。
+
+## render.php
+
+`render.php`は、フロントと編集画面のプレビューの両方でブロックを出力します。値は`get_field()`で取得し、エスケープして出力します。
+
+```php
+<?php
+// blocks/card/render.php
+$image = get_field('image');
+$title = get_field('title');
+$link = get_field('link');
+
+$image_html = $image ? wp_get_attachment_image($image, 'medium_large') : '';
+
+// 何も入力されていない場合、編集画面では入力を促し、フロントでは何も出力しない
+if (!$image_html && !$title && empty($link['url'])) {
+    if ($is_preview) {
+        echo '<p class="c-block-card__empty">カードの内容を右側のパネルで入力してください。</p>';
+    }
+    return;
+}
+
+// 編集画面で入力された HTML アンカーと追加 CSS クラス
+$classes = trim('c-block-card ' . ($block['className'] ?? ''));
+$anchor = $block['anchor'] ?? '';
+?>
+<div class="<?php echo esc_attr($classes); ?>"<?php if ($anchor): ?> id="<?php echo esc_attr($anchor); ?>"<?php endif; ?>>
+    <?php echo $image_html; ?>
+    <?php if ($title): ?>
+    <p class="c-block-card__title"><?php echo esc_html($title); ?></p>
+    <?php endif; ?>
+    <?php if (!empty($link['url'])): ?>
+    <a class="c-button" href="<?php echo esc_url($link['url']); ?>"><?php echo esc_html($link['title']); ?></a>
+    <?php endif; ?>
+</div>
+```
+
+- 編集画面では`$is_preview`がtrueになります。何も入力されていないときに入力を促すのに使います。
+- `$block['anchor']`と`$block['className']`には、編集画面で入力されたHTMLアンカーと追加CSSクラスが入ります。
+
+## 名前の付け方とスタイル
+
+フォルダ名と、HTMLのクラス、SCSSファイルの名前をそろえます。
+
+| | 名前 |
+|---|---|
+| フォルダ | `blocks/{slug}/` |
+| ブロック名 | `theme/{slug}` |
+| HTMLのクラス | `.c-block-{slug}` |
+| SCSSファイル | `data/scss/object/component/_block-{slug}.scss` |
+
+SCSSファイルは`style.scss`と`editor-style.scss`の両方で読み込みます。編集画面には`data/css/editor-style.css`が読み込まれるので、プレビューもフロントと同じ見た目になります。
+
+```scss
+// style.scss と editor-style.scss
+@import "object/component/block-card";
+```
+
+:::note
+
+Secure Custom Fieldsが無効なあいだは、ブロックは登録されません。Lazy Blocksは、ブロックを管理画面で作ってデータベースに保存するため、使わなくなりました。
+
+:::
