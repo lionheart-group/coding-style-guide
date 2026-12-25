@@ -25,7 +25,7 @@ The template's `README.md` explains how to write each settings file, and its `CL
 So that the test and production environments don't drift apart, **everything that defines the structure of the site is written in theme files**. Uploading the files is enough to bring any environment to the same state.
 
 - The database holds **content** only: body text and the values editors enter.
-- **Structure** is written in files: which pages exist, custom fields, post types, SEO settings, redirects and forms.
+- **Structure** is written in files: which pages exist, custom fields, post types, SEO settings, redirects, forms and custom blocks.
 - Avoid settings that are made on an admin screen and saved in the database. Keep this in mind when you choose a plugin too.
 
 | What | Where (under the theme) | Page |
@@ -36,6 +36,7 @@ So that the test and production environments don't drift apart, **everything tha
 | SEO | `settings/seo.php` and others | [SEO](./howto/seo.mdx) |
 | Redirects | `settings/redirects.php` | [Redirects](./howto/redirect.mdx) |
 | Forms | `settings/forms/*.php` | [Contact forms](./howto/contact-form.mdx) |
+| Custom blocks | `blocks/*/block.json` | [Custom blocks](./howto/custom-block.mdx) |
 
 ### Mechanism and definitions are separate
 
