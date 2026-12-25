@@ -1,0 +1,83 @@
+---
+sidebar_position: 1
+---
+
+# Postal codes
+
+> Filling a form's address from the postal code, with the site's own data
+
+The contact form's 「郵便番号から検索」 fills the prefecture and the address from the postal code. The data is the site's own, made from Japan Post's files: no outside service such as ajaxzip3 is asked.
+
+## In a form
+
+Name the fields on the button and load the script:
+
+```html title="site/template/main/tpl/contact/input.tpl"
+<input name="zip1" type="text"> - <input name="zip2" type="text">
+<button type="button" data-fegg-zipcode="zip1,zip2" data-pref="pref" data-address="address1">郵便番号から検索</button>
+
+<select name="pref">…</select>
+<input name="address1" type="text">
+
+<script src="{{ base }}/_fegg/assets/js/zipcode.js"></script>
+```
+
+| Attribute | Field |
+| --- | --- |
+| `data-fegg-zipcode` | The postal code: `"zip"` for one field, `"zip1,zip2"` for two. Full-width digits and `-` are read too |
+| `data-pref` | The prefecture: a `select` or an `input` |
+| `data-address` | The city and town |
+
+- When one code covers several towns (`068-0546` is 南部青葉町 and 南部菊水町), only the city is filled: the visitor writes the town.
+- A large office's own code (jigyosyo.zip) fills its town and street too, not the office's name.
+- 「以下に掲載がない場合」, 「〜一円」 and 「〜の次に番地がくる場合」 give no town, and 「（…）」 (floors, numbers) is left out.
+- When nothing is found, the code is not 7 digits, or there is no data yet, a short message follows the button (`.fegg-zipcode-message`, styled by the site).
+
+The script asks `GET /zipcode/search/<7 digits>/`, which answers with every address of the code as JSON (404 unknown, 503 no data yet):
+
+```json
+{"results": [{"pref": "東京都", "city": "千代田区", "town": "千代田", "street": "", "office": ""}]}
+```
+
+## The data
+
+The data is made on each server from Japan Post's two files: the addresses (`utf_ken_all.zip`) and the large offices' own codes (`jigyosyo.zip`). It is kept in `site/data/zipcode.sqlite` (not in git, not served; `$settings['zipcode_file']`, or the environment variable `FEGG_ZIPCODE_FILE`). Japan Post updates the files every month, so make the data again now and then.
+
+### With fegg-cli
+
+```bash
+./fegg-cli zipcode:update                              # download both from Japan Post
+./fegg-cli zipcode:update utf_ken_all.zip jigyosyo.zip # from files you have
+./fegg-cli zipcode:status                              # when it was made, from what, its rows
+```
+
+The server must reach www.post.japanpost.jp. If Japan Post moves the files, set `$settings['zipcode_urls']` (`'address' => ...`, `'office' => ...`).
+
+### On the CMS
+
+`/cms/zipcode/` is linked at the bottom of the CMS top page (it is not in the side menu). It shows when the data was made and its rows, and makes it again:
+
+- 「取得して更新」 downloads both files from Japan Post.
+- 「アップロードして更新」 takes the files saved from Japan Post's site, when the server cannot reach it: either or both, zipped or the CSV. A file sent alone keeps the other one's rows. `utf_ken_all.zip` is about 2 MB, so a server that accepts smaller uploads (`upload_max_filesize`) needs the command.
+
+The new data is written beside the old one and replaces it at once: a search never sees it half made, and a file that cannot be read leaves the data as it was. It needs PHP's `pdo_sqlite`.
+
+## In PHP
+
+`Fegg\Tool\Zipcode` reads the data:
+
+```php title="Controller"
+use Fegg\Tool\Zipcode;
+
+$addresses = Zipcode::open()->lookup('100-0001');
+// array(array('pref' => '東京都', 'city' => '千代田区', 'town' => '千代田', 'street' => '', 'office' => '', 'kind' => 'address'))
+```
+
+| Method | Description |
+| --- | --- |
+| `Zipcode::open()` | The site's data (`$settings['zipcode_file']`) |
+| `lookup($zip)` | Every address of the code (addresses before offices); `array()` for an unknown code or without data |
+| `exists()` / `status()` | Whether the data is there; when it was made, from what, and its rows (`null` without it) |
+| `Zipcode::normalize($zip)` | The 7 digits of a code (`"100-0001"`, full-width digits), or `null` |
+| `build($files, $source)` | Make the data from Japan Post's files (zip or CSV); the kinds not given keep their rows |
+| `Zipcode::download()` | Download Japan Post's files into temporary files |

@@ -64,10 +64,33 @@ $data['content'] = HtmlSanitizer::clean($this->in('content'));
 | ファイルへのリンク | `<a class="fegg-file is-pdf" href>Name（PDF・1.2 MB）</a>` | `is-pdf`、`is-word`、`is-excel`、`is-powerpoint`、`is-zip`、`is-other` |
 | YouTube | `<div data-youtube-video class="fegg-video is-9-16"><iframe src="https://www.youtube-nocookie.com/embed/…"></iframe></div>` | 比率は`is-9-16`（ショート動画。なしは16:9）。配置と幅は地図と同じ |
 | 表 | `<table><thead>…</thead><tbody>…</tbody></table>` | セルの結合：`colspan` / `rowspan` |
+| 定型ブロック | `<div class="fegg-block is-faq">…</div>`（中はエディターのブロック） | `site/config/editor_blocks.php`の`is-<name>`（[定型ブロック](#project-blocks)を参照） |
 
 このほか、段落、見出し（h2〜h4、`text-align`）、リスト、引用、区切り線、太字、斜体、下線、取り消し線、マーカー、リンクを書きます。クラス名はエディターが書くものなので、FLOCSSの名前ではありません。
 
 リストの項目と表のセルは、テキストを段落に入れます（`<li><p>Item</p></li>`、`<td><p>1</p></td>`）。Tiptapがリストと表をこの形で作るためです。HTMLとしては正しい形です。公開側のスタイルではここの段落の余白を消しているので、リストやセルに独自のスタイルを書くときは`li > p`と`td > p`になることを前提にしてください。
+
+## 定型ブロック {#project-blocks}
+
+「よくある質問」「お問い合わせ枠」のような案件独自のブロックは、`site/config/editor_blocks.php`で追加します。JavaScriptもビルドも必要ありません。
+
+```php title="site/config/editor_blocks.php"
+$editor_blocks = array(
+    'faq' => array(
+        'label' => 'よくある質問',             // the menus and the frame in the editor
+        'icon'  => 'ti-help',                  // Tabler Icons (default ti-box)
+        'html'  => '<h3>質問</h3><p>答え</p>', // what a new block starts with
+    ),
+);
+```
+
+- full のエディターでは、ツールバーの「定型ブロック」ボタンと「/」メニューに出ます。ブロックは枠で、中身はほかの本文と同じように編集します。段組みと同じく、本文の最上位にだけ置けます。
+- 保存すると`<div class="fegg-block is-faq">…</div>`になり、開き直すと同じブロックとして、ラベル付きの枠で表示されます。`html`は新しいブロックの最初の中身です。後から変えても既存の記事は変わりませんが、見た目はスタイルの変更に合わせて変わります。
+- 見た目は、公開サイトは`_wysiwyg.scss`（`.c-entry-block .fegg-block.is-faq`）、エディターは`site/template/cms/scss/unique.scss`（`.fegg-editor .tiptap .fegg-block.is-faq`）で付けます。枠とラベルはエディターが描きます。スケルトンの`point`と`faq`が、この3つのファイルの例です。
+- 名前は英小文字で始め、英小文字・数字・`-`で40文字まで使えます。記事で使っている間は名前を変えないでください。設定から消したブロックも消えずに残り、名前をラベルにして表示します。
+- `ti-box`、`ti-template`、`ti-bulb`、`ti-help`、`ti-info-circle`、`ti-alert-triangle`、`ti-message`、`ti-quote`、`ti-star`、`ti-mail`、`ti-phone`、`ti-list-check`、`ti-user`、`ti-calendar`のアイコンは、そのまま使えます。ほかのアイコンは`unique.scss`に足します。
+- `<textarea data-fegg-editor="full" data-fegg-blocks="faq">`のように書くと、その項目には一部のブロックだけを出せます（`""`なら何も出しません）。出さないブロックも、開き直せば同じブロックとして表示されます。
+- 設定の誤り（名前の形が違う、ラベルがない）は、本番以外ではCMS画面のエラーになります。本番ではログに残し、エディターは定型ブロックなしで動きます。
 
 ## 本文以外のYouTubeと地図 {#youtube-and-maps-outside-the-text}
 
