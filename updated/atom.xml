@@ -2,11 +2,21 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://lionheart-group.github.io/coding-style-guide/updated</id>
     <title>Coding Style Guide Blog</title>
-    <updated>2026-12-25T09:00:00.000Z</updated>
+    <updated>2026-12-25T10:00:00.000Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <link rel="alternate" href="https://lionheart-group.github.io/coding-style-guide/updated"/>
     <subtitle>Coding Style Guide Blog</subtitle>
     <icon>https://lionheart-group.github.io/coding-style-guide/img/favicon.ico</icon>
+    <entry>
+        <title type="html"><![CDATA[v0.6.2]]></title>
+        <id>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/25/v0.6.2</id>
+        <link href="https://lionheart-group.github.io/coding-style-guide/updated/2026/12/25/v0.6.2"/>
+        <updated>2026-12-25T10:00:00.000Z</updated>
+        <summary type="html"><![CDATA[- Custom blocks: blocks are made with the block feature of Secure Custom Fields, one folder per block (blocks//block.json and render.php), with the fields in block.json. Lazy Blocks is no longer used]]></summary>
+        <content type="html"><![CDATA[<ul>
+<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/custom-block">Custom blocks</a>: blocks are made with the block feature of Secure Custom Fields, one folder per block (<code>blocks/{name}/block.json</code> and <code>render.php</code>), with the fields in <code>block.json</code>. Lazy Blocks is no longer used</li>
+</ul>]]></content>
+    </entry>
     <entry>
         <title type="html"><![CDATA[v0.6.1]]></title>
         <id>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/25/v0.6.1</id>
@@ -224,23 +234,6 @@
         <summary type="html"><![CDATA[- Prepared merged markdown files for importing to NotebookLM]]></summary>
         <content type="html"><![CDATA[<ul>
 <li class="">Prepared merged markdown files for importing to NotebookLM</li>
-</ul>]]></content>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[v0.3.2]]></title>
-        <id>https://lionheart-group.github.io/coding-style-guide/updated/2025/02/13/v0.3.2</id>
-        <link href="https://lionheart-group.github.io/coding-style-guide/updated/2025/02/13/v0.3.2"/>
-        <updated>2025-02-13T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[- Updated Docusaurus and dependency libraries]]></summary>
-        <content type="html"><![CDATA[<ul>
-<li class="">Updated Docusaurus and dependency libraries</li>
-<li class="">Added HTML Basic Important instructions<!-- -->
-<ul>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/html/basic/important/alt">Alt attribute of img tag</a></li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/html/basic/important/headline">Headline tags (hx tags)</a></li>
-</ul>
-</li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/loading-assets">Added WordPress Loading assets in a theme instruction</a></li>
 </ul>]]></content>
     </entry>
 </feed>

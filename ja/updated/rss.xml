@@ -4,10 +4,20 @@
         <title>Coding Style Guide Blog</title>
         <link>https://lionheart-group.github.io/coding-style-guide/ja/updated</link>
         <description>Coding Style Guide Blog</description>
-        <lastBuildDate>Fri, 25 Dec 2026 09:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Fri, 25 Dec 2026 10:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>ja</language>
+        <item>
+            <title><![CDATA[v0.6.2]]></title>
+            <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/25/v0.6.2</link>
+            <guid>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/25/v0.6.2</guid>
+            <pubDate>Fri, 25 Dec 2026 10:00:00 GMT</pubDate>
+            <description><![CDATA[- 「カスタムブロック」：Secure Custom Fieldsのブロック機能で作るようにしました。1ブロック1フォルダ（blocks/{名前}/block.jsonとrender.php）で、フィールドもblock.jsonに書きます。Lazy Blocksは使わなくなりました]]></description>
+            <content:encoded><![CDATA[<ul>
+<li class="">「<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/wordpress/howto/custom-block">カスタムブロック</a>」：Secure Custom Fieldsのブロック機能で作るようにしました。1ブロック1フォルダ（<code>blocks/{名前}/block.json</code>と<code>render.php</code>）で、フィールドも<code>block.json</code>に書きます。Lazy Blocksは使わなくなりました</li>
+</ul>]]></content:encoded>
+        </item>
         <item>
             <title><![CDATA[v0.6.1]]></title>
             <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/25/v0.6.1</link>
@@ -235,23 +245,6 @@
             <description><![CDATA[- NotebookLM用のMarkdownファイルを結合したファイルを準備しました]]></description>
             <content:encoded><![CDATA[<ul>
 <li class="">NotebookLM用のMarkdownファイルを結合したファイルを準備しました</li>
-</ul>]]></content:encoded>
-        </item>
-        <item>
-            <title><![CDATA[v0.3.2]]></title>
-            <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2025/02/13/v0.3.2</link>
-            <guid>https://lionheart-group.github.io/coding-style-guide/ja/updated/2025/02/13/v0.3.2</guid>
-            <pubDate>Thu, 13 Feb 2025 00:00:00 GMT</pubDate>
-            <description><![CDATA[- Docusaurusと依存ライブラリを更新しました]]></description>
-            <content:encoded><![CDATA[<ul>
-<li class="">Docusaurusと依存ライブラリを更新しました</li>
-<li class="">HTMLの重要事項を追加しました<!-- -->
-<ul>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/html/basic/important/alt">imgタグのalt属性</a></li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/html/basic/important/headline">見出しタグ (hx タグ)</a></li>
-</ul>
-</li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/wordpress/howto/loading-assets">WordPressのアセットファイルの読み込みページを追加しました</a></li>
 </ul>]]></content:encoded>
         </item>
     </channel>

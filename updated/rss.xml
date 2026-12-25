@@ -4,10 +4,20 @@
         <title>Coding Style Guide Blog</title>
         <link>https://lionheart-group.github.io/coding-style-guide/updated</link>
         <description>Coding Style Guide Blog</description>
-        <lastBuildDate>Fri, 25 Dec 2026 09:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Fri, 25 Dec 2026 10:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
+        <item>
+            <title><![CDATA[v0.6.2]]></title>
+            <link>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/25/v0.6.2</link>
+            <guid>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/25/v0.6.2</guid>
+            <pubDate>Fri, 25 Dec 2026 10:00:00 GMT</pubDate>
+            <description><![CDATA[- Custom blocks: blocks are made with the block feature of Secure Custom Fields, one folder per block (blocks//block.json and render.php), with the fields in block.json. Lazy Blocks is no longer used]]></description>
+            <content:encoded><![CDATA[<ul>
+<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/custom-block">Custom blocks</a>: blocks are made with the block feature of Secure Custom Fields, one folder per block (<code>blocks/{name}/block.json</code> and <code>render.php</code>), with the fields in <code>block.json</code>. Lazy Blocks is no longer used</li>
+</ul>]]></content:encoded>
+        </item>
         <item>
             <title><![CDATA[v0.6.1]]></title>
             <link>https://lionheart-group.github.io/coding-style-guide/updated/2026/12/25/v0.6.1</link>
@@ -225,23 +235,6 @@
             <description><![CDATA[- Prepared merged markdown files for importing to NotebookLM]]></description>
             <content:encoded><![CDATA[<ul>
 <li class="">Prepared merged markdown files for importing to NotebookLM</li>
-</ul>]]></content:encoded>
-        </item>
-        <item>
-            <title><![CDATA[v0.3.2]]></title>
-            <link>https://lionheart-group.github.io/coding-style-guide/updated/2025/02/13/v0.3.2</link>
-            <guid>https://lionheart-group.github.io/coding-style-guide/updated/2025/02/13/v0.3.2</guid>
-            <pubDate>Thu, 13 Feb 2025 00:00:00 GMT</pubDate>
-            <description><![CDATA[- Updated Docusaurus and dependency libraries]]></description>
-            <content:encoded><![CDATA[<ul>
-<li class="">Updated Docusaurus and dependency libraries</li>
-<li class="">Added HTML Basic Important instructions<!-- -->
-<ul>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/html/basic/important/alt">Alt attribute of img tag</a></li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/html/basic/important/headline">Headline tags (hx tags)</a></li>
-</ul>
-</li>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/docs/wordpress/howto/loading-assets">Added WordPress Loading assets in a theme instruction</a></li>
 </ul>]]></content:encoded>
         </item>
     </channel>

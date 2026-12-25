@@ -2724,7 +2724,7 @@ The template's `README.md` explains how to write each settings file, and its `CL
 So that the test and production environments don't drift apart, **everything that defines the structure of the site is written in theme files**. Uploading the files is enough to bring any environment to the same state.
 
 - The database holds **content** only: body text and the values editors enter.
-- **Structure** is written in files: which pages exist, custom fields, post types, SEO settings, redirects and forms.
+- **Structure** is written in files: which pages exist, custom fields, post types, SEO settings, redirects, forms and custom blocks.
 - Avoid settings that are made on an admin screen and saved in the database. Keep this in mind when you choose a plugin too.
 
 | What | Where (under the theme) | Page |
@@ -2735,6 +2735,7 @@ So that the test and production environments don't drift apart, **everything tha
 | SEO | `settings/seo.php` and others | [SEO](./howto/seo.mdx) |
 | Redirects | `settings/redirects.php` | [Redirects](./howto/redirect.mdx) |
 | Forms | `settings/forms/*.php` | [Contact forms](./howto/contact-form.mdx) |
+| Custom blocks | `blocks/*/block.json` | [Custom blocks](./howto/custom-block.mdx) |
 
 ### Mechanism and definitions are separate
 
@@ -2769,11 +2770,13 @@ All paths in this guide are relative to the theme, `htdocs/wp-content/themes/Tem
 
 ```bash
 - Template/
+  ├ blocks/  # Custom blocks (one block per folder: block.json and render.php)
   ├ data/  # Assets (SCSS, CSS, JavaScript and images). See the HTML coding rules
   ├ form/  # Form parts (mail bodies and error messages)
   ├ include/  # Mechanism. Not changed per project
   │   ├ acf.php  # Custom field helpers (_get_field() and others)
-  │   ├ admin.php  # Admin screen adjustments (menus hidden from editors)
+  │   ├ admin.php  # Admin screen adjustments (editor styles, menus hidden from editors)
+  │   ├ blocks.php  # Registers blocks/ (SCF)
   │   ├ comments.php  # Disables comments site-wide
   │   ├ fields.php  # Registers settings/fields/
   │   ├ forms.php  # Registers settings/forms/ (TOFU)
@@ -2851,7 +2854,7 @@ TOFU, TONKATSU and TOBIUO are our own plugins, built on the same idea as the tem
 
 | Plugin | Purpose |
 |---|---|
-| [Secure Custom Fields](https://wordpress.org/plugins/secure-custom-fields/) | Custom fields, registered from `settings/fields/` |
+| [Secure Custom Fields](https://wordpress.org/plugins/secure-custom-fields/) | Custom fields (`settings/fields/`) and custom blocks (`blocks/`) |
 | [All-In-One Security](https://wordpress.org/plugins/all-in-one-wp-security-and-firewall/) | Security |
 | [EWWW Image Optimizer](https://wordpress.org/plugins/ewww-image-optimizer/) / [Imsanity](https://wordpress.org/plugins/imsanity/) | Compressing and resizing uploaded images |
 | [Post Types Order](https://wordpress.org/plugins/post-types-order/) / [Category Order and Taxonomy Terms Order](https://wordpress.org/plugins/taxonomy-terms-order/) | Ordering posts and terms by drag and drop |
@@ -2868,6 +2871,7 @@ TOFU, TONKATSU and TOBIUO are our own plugins, built on the same idea as the tem
 | Rank Math SEO | TONKATSU |
 | Custom Post Type UI, Custom Post Type Permalinks | TOBIUO |
 | Smart Custom Fields, field groups made on the Advanced Custom Fields admin screens | Secure Custom Fields with `settings/fields/` |
+| Lazy Blocks | Secure Custom Fields with `blocks/*/block.json` ([Custom blocks](./howto/custom-block.mdx)) |
 
 ## Choosing a new plugin
 
@@ -3707,45 +3711,109 @@ For an image in a custom field, use [`wp_get_attachment_image()`](https://develo
 
 # Custom Blocks
 
-Sometimes editors need a custom layout inside the content. Custom blocks for the block editor cover this.
+Sometimes editors need a custom layout inside the content. Add a custom block for it.
 
-:::note
+Custom blocks are registered with the block feature of [Secure Custom Fields](../plugins.mdx) (the same as ACF Blocks). Put one block in one folder under `blocks/`; `include/blocks.php` registers every folder. The block and its fields are written in files, and nothing is stored in the database. The card block (`blocks/card/`) is the sample.
 
-The template doesn't include a custom block plugin. When a project needs custom blocks, we use [Lazy Blocks](https://wordpress.org/plugins/lazy-blocks/).
-
-:::
-
-## Naming
-
-Match the block slug with the template file, the HTML class and the SCSS file.
-
-| | Name |
-|---|---|
-| Block template | `blocks/lazyblock-{slug}/block.php` |
-| HTML class | `.c-block-{slug}` |
-| SCSS file | `data/scss/object/component/_block-{slug}.scss` |
-
-### Example
-
-A `foo` block:
-
-```php
-// blocks/lazyblock-foo/block.php
-<div class="c-block-foo">
-    <div class="c-block-foo__child">
-        <?php /** Something actions */ ?>
-    </div>
-</div>
+```
+blocks/card/
+  ├ block.json  # Name, title and fields
+  └ render.php  # Output (front end and editor preview)
 ```
 
-```scss
-// data/scss/object/component/_block-foo.scss
-.c-block-foo {
-    &__child {
-        // Something styles
+## block.json
+
+```json
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "theme/card",
+    "title": "カード",
+    "category": "theme",
+    "icon": "id-alt",
+    "supports": {
+        "align": false,
+        "anchor": true
+    },
+    "acf": {
+        "mode": "preview",
+        "renderTemplate": "render.php",
+        "fields": [
+            { "label": "画像", "name": "image", "type": "image", "return_format": "id" },
+            { "label": "見出し", "name": "title", "type": "text" },
+            { "label": "リンク", "name": "link", "type": "link" }
+        ]
     }
 }
 ```
+
+- Name the block `theme/{folder name}`. Posts store this name, so don't change it once the block is in use.
+- `category: theme` puts the block under **Theme** in the block inserter.
+- With `mode: preview`, the editor shows the block's output, and the fields are entered in the sidebar. Don't enable `autoInlineEditing`: it splits the input between the preview (text fields) and the sidebar (the others).
+- `acf.fields` takes the same settings as [`settings/fields/`](./custom-field.mdx), without `key`. The keys are generated from the block and field names (`field_theme_card_title`).
+
+## render.php
+
+`render.php` outputs the block, both on the front end and in the editor preview. Read the values with `get_field()` and escape them.
+
+```php
+<?php
+// blocks/card/render.php
+$image = get_field('image');
+$title = get_field('title');
+$link = get_field('link');
+
+$image_html = $image ? wp_get_attachment_image($image, 'medium_large') : '';
+
+// With no values, prompt for input in the editor and output nothing on the front end
+if (!$image_html && !$title && empty($link['url'])) {
+    if ($is_preview) {
+        echo '<p class="c-block-card__empty">カードの内容を右側のパネルで入力してください。</p>';
+    }
+    return;
+}
+
+// The HTML anchor and additional CSS classes entered in the editor
+$classes = trim('c-block-card ' . ($block['className'] ?? ''));
+$anchor = $block['anchor'] ?? '';
+?>
+<div class="<?php echo esc_attr($classes); ?>"<?php if ($anchor): ?> id="<?php echo esc_attr($anchor); ?>"<?php endif; ?>>
+    <?php echo $image_html; ?>
+    <?php if ($title): ?>
+    <p class="c-block-card__title"><?php echo esc_html($title); ?></p>
+    <?php endif; ?>
+    <?php if (!empty($link['url'])): ?>
+    <a class="c-button" href="<?php echo esc_url($link['url']); ?>"><?php echo esc_html($link['title']); ?></a>
+    <?php endif; ?>
+</div>
+```
+
+- `$is_preview` is true in the editor. Use it to prompt for input while nothing is entered.
+- `$block['anchor']` and `$block['className']` hold the HTML anchor and the additional CSS classes entered in the editor.
+
+## Naming and styles
+
+Match the folder name with the HTML class and the SCSS file.
+
+| | Name |
+|---|---|
+| Folder | `blocks/{slug}/` |
+| Block name | `theme/{slug}` |
+| HTML class | `.c-block-{slug}` |
+| SCSS file | `data/scss/object/component/_block-{slug}.scss` |
+
+Import the SCSS file in both `style.scss` and `editor-style.scss`. The editor loads `data/css/editor-style.css`, so the preview looks like the front end.
+
+```scss
+// style.scss and editor-style.scss
+@import "object/component/block-card";
+```
+
+:::note
+
+Blocks are not registered while Secure Custom Fields is inactive. We no longer use Lazy Blocks: its blocks are made on an admin screen and stored in the database.
+
+:::
 
 
 --- https://lionheart-group.github.io/coding-style-guide/docs/fegg ---
