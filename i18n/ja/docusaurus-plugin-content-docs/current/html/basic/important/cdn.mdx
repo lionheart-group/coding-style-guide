@@ -1,0 +1,43 @@
+# 外部のCDNを使わない
+
+- ライブラリのJavaScriptやCSSは、**外部のCDNから読み込まず、サイト内に置いて読み込んでください**
+  - ファイルは`data/js/vendor/`に置きます（[ディレクトリ構造](../directory.mdx)を参照）
+  - `integrity`属性（SRI）を付けても、外部のCDNは使用できません
+
+次のものは、このルールの対象外です。
+
+- サイトが独自に持っているCDN（例：自社やクライアントが契約、管理しているCloudFront）
+- ウェブフォント（例：Google Fonts、Adobe Fonts）
+- 提供元から読み込む前提の外部サービス（例：GA/GTM、reCAPTCHA、Google Maps、YouTube）
+- ライセンスや利用規約で、提供元の配信からの読み込みしか認められていないもの
+
+:::info 理由
+
+- **セキュリティ**: 配信元のファイルが書き換えられると、サイト上で不正なスクリプトが実行されるおそれがあります。2024年には`polyfill.io`で実際に起きました。
+- **高速化にならない**: 現在のブラウザはキャッシュをサイトごとに分けるため、他のサイトで読み込んだファイルは再利用されません。外部ドメインへの接続が増える分、遅くなることもあります。
+
+:::
+
+## Example
+
+:::danger BAD
+
+外部のCDNからライブラリを読み込んでいる
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+```
+
+:::
+
+:::tip GOOD
+
+サイト内に置いたライブラリを読み込んでいる
+
+```html
+<link rel="stylesheet" href="/data/js/vendor/swiper/swiper-bundle.min.css">
+<script src="/data/js/vendor/swiper/swiper-bundle.min.js"></script>
+```
+
+:::
