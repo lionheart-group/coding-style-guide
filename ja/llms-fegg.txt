@@ -875,10 +875,33 @@ Never print a rich text field with `noescape` unless it was saved through `HtmlS
 | Link to a file | `<a class="fegg-file is-pdf" href>Name（PDF・1.2 MB）</a>` | `is-pdf`, `is-word`, `is-excel`, `is-powerpoint`, `is-zip`, `is-other` |
 | YouTube | `<div data-youtube-video class="fegg-video is-9-16"><iframe src="https://www.youtube-nocookie.com/embed/…"></iframe></div>` | ratio `is-9-16` (a short; 16:9 without), alignment and width as maps |
 | Table | `<table><thead>…</thead><tbody>…</tbody></table>` | merged cells: `colspan` / `rowspan` |
+| Project block | `<div class="fegg-block is-faq">…</div>` (the editor's own blocks inside) | `is-<name>` of `site/config/editor_blocks.php` (see [Project blocks](#project-blocks)) |
 
 Plus paragraphs, headings (h2–h4, `text-align`), lists, quotes, lines, bold, italic, underline, strike, mark and links. The class names are written by the editor, so they are not FLOCSS names.
 
 List items and table cells hold their text in a paragraph (`<li><p>Item</p></li>`, `<td><p>1</p></td>`), as Tiptap makes lists and tables. It is valid HTML; the public styles remove the paragraph margins there, so styles of your own for lists and cells count on `li > p` and `td > p`.
+
+## Project blocks
+
+A project adds blocks of its own, such as 「よくある質問」 or 「お問い合わせ枠」, in `site/config/editor_blocks.php`. They need no JavaScript and no build:
+
+```php title="site/config/editor_blocks.php"
+$editor_blocks = array(
+    'faq' => array(
+        'label' => 'よくある質問',             // the menus and the frame in the editor
+        'icon'  => 'ti-help',                  // Tabler Icons (default ti-box)
+        'html'  => '<h3>質問</h3><p>答え</p>', // what a new block starts with
+    ),
+);
+```
+
+- A full editor offers them under the toolbar's 「定型ブロック」 button and in the "/" menu. A block is a frame whose contents are edited like the rest of the text. Like columns, it only goes at the top level of the text.
+- It is saved as `<div class="fegg-block is-faq">…</div>` and opens again as the same block, with its label on the frame. `html` is only what a new block starts with: changing it later does not change the posts, while their look follows the styles.
+- Style each block in `_wysiwyg.scss` for the public site (`.c-entry-block .fegg-block.is-faq`) and in `site/template/cms/scss/unique.scss` for the editor (`.fegg-editor .tiptap .fegg-block.is-faq`). The editor draws the frame and its label itself. The skeleton's blocks `point` and `faq` are examples of all three files.
+- Names start with a-z, then a-z, 0-9 and `-` (up to 40). Keep a name while posts use it: a block removed from the configuration is kept, with its name as the label.
+- These icons are ready: `ti-box`, `ti-template`, `ti-bulb`, `ti-help`, `ti-info-circle`, `ti-alert-triangle`, `ti-message`, `ti-quote`, `ti-star`, `ti-mail`, `ti-phone`, `ti-list-check`, `ti-user`, `ti-calendar`. Another one is added in `unique.scss`.
+- One field can offer only some of them: `<textarea data-fegg-editor="full" data-fegg-blocks="faq">` (`""`: none). A block it does not offer still opens as itself.
+- A mistake in the file (a bad name, no label) is an error on the CMS screens outside production; in production it is logged and the editor goes without the blocks.
 
 ## YouTube and maps outside the text
 
@@ -4426,6 +4449,7 @@ The libraries are in the `Fegg\Tool\` namespace. `Fegg\Model`, `Fegg\Database\Pd
 | [Rate limit](./rate-limit/index.mdx) | `Fegg\Tool\RateLimit` | Limiting how often one visitor can do something |
 | [Sitemap](./sitemap/index.mdx) | `Fegg\Tool\Sitemap` | Writing sitemap.xml |
 | [JSON-LD](./json-ld/index.mdx) | `Fegg\Tool\JsonLd` | Structured data for search engines |
+| [Postal codes](./zipcode/index.mdx) | `Fegg\Tool\Zipcode` | Filling a form's address from the postal code, with the site's own data |
 | [Feed](./feed/index.mdx) | `Fegg\Tool\Feed` | Writing an RSS 2.0 feed of the site's posts |
 
 ## Project libraries
@@ -15638,3 +15662,87 @@ body: |-
   line 1
   line 2
 ```
+
+
+--- https://lionheart-group.github.io/coding-style-guide/docs/fegg/library/zipcode ---
+
+
+# Postal codes
+
+> Filling a form's address from the postal code, with the site's own data
+
+The contact form's 「郵便番号から検索」 fills the prefecture and the address from the postal code. The data is the site's own, made from Japan Post's files: no outside service such as ajaxzip3 is asked.
+
+## In a form
+
+Name the fields on the button and load the script:
+
+```html title="site/template/main/tpl/contact/input.tpl"
+<input name="zip1" type="text"> - <input name="zip2" type="text">
+<button type="button" data-fegg-zipcode="zip1,zip2" data-pref="pref" data-address="address1">郵便番号から検索</button>
+
+<select name="pref">…</select>
+<input name="address1" type="text">
+
+<script src="{{ base }}/_fegg/assets/js/zipcode.js"></script>
+```
+
+| Attribute | Field |
+| --- | --- |
+| `data-fegg-zipcode` | The postal code: `"zip"` for one field, `"zip1,zip2"` for two. Full-width digits and `-` are read too |
+| `data-pref` | The prefecture: a `select` or an `input` |
+| `data-address` | The city and town |
+
+- When one code covers several towns (`068-0546` is 南部青葉町 and 南部菊水町), only the city is filled: the visitor writes the town.
+- A large office's own code (jigyosyo.zip) fills its town and street too, not the office's name.
+- 「以下に掲載がない場合」, 「〜一円」 and 「〜の次に番地がくる場合」 give no town, and 「（…）」 (floors, numbers) is left out.
+- When nothing is found, the code is not 7 digits, or there is no data yet, a short message follows the button (`.fegg-zipcode-message`, styled by the site).
+
+The script asks `GET /zipcode/search/<7 digits>/`, which answers with every address of the code as JSON (404 unknown, 503 no data yet):
+
+```json
+{"results": [{"pref": "東京都", "city": "千代田区", "town": "千代田", "street": "", "office": ""}]}
+```
+
+## The data
+
+The data is made on each server from Japan Post's two files: the addresses (`utf_ken_all.zip`) and the large offices' own codes (`jigyosyo.zip`). It is kept in `site/data/zipcode.sqlite` (not in git, not served; `$settings['zipcode_file']`, or the environment variable `FEGG_ZIPCODE_FILE`). Japan Post updates the files every month, so make the data again now and then.
+
+### With fegg-cli
+
+```bash
+./fegg-cli zipcode:update                              # download both from Japan Post
+./fegg-cli zipcode:update utf_ken_all.zip jigyosyo.zip # from files you have
+./fegg-cli zipcode:status                              # when it was made, from what, its rows
+```
+
+The server must reach www.post.japanpost.jp. If Japan Post moves the files, set `$settings['zipcode_urls']` (`'address' => ...`, `'office' => ...`).
+
+### On the CMS
+
+`/cms/zipcode/` is linked at the bottom of the CMS top page (it is not in the side menu). It shows when the data was made and its rows, and makes it again:
+
+- 「取得して更新」 downloads both files from Japan Post.
+- 「アップロードして更新」 takes the files saved from Japan Post's site, when the server cannot reach it: either or both, zipped or the CSV. A file sent alone keeps the other one's rows. `utf_ken_all.zip` is about 2 MB, so a server that accepts smaller uploads (`upload_max_filesize`) needs the command.
+
+The new data is written beside the old one and replaces it at once: a search never sees it half made, and a file that cannot be read leaves the data as it was. It needs PHP's `pdo_sqlite`.
+
+## In PHP
+
+`Fegg\Tool\Zipcode` reads the data:
+
+```php title="Controller"
+use Fegg\Tool\Zipcode;
+
+$addresses = Zipcode::open()->lookup('100-0001');
+// array(array('pref' => '東京都', 'city' => '千代田区', 'town' => '千代田', 'street' => '', 'office' => '', 'kind' => 'address'))
+```
+
+| Method | Description |
+| --- | --- |
+| `Zipcode::open()` | The site's data (`$settings['zipcode_file']`) |
+| `lookup($zip)` | Every address of the code (addresses before offices); `array()` for an unknown code or without data |
+| `exists()` / `status()` | Whether the data is there; when it was made, from what, and its rows (`null` without it) |
+| `Zipcode::normalize($zip)` | The 7 digits of a code (`"100-0001"`, full-width digits), or `null` |
+| `build($files, $source)` | Make the data from Japan Post's files (zip or CSV); the kinds not given keep their rows |
+| `Zipcode::download()` | Download Japan Post's files into temporary files |

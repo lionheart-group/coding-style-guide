@@ -4,10 +4,22 @@
         <title>Coding Style Guide Blog</title>
         <link>https://lionheart-group.github.io/coding-style-guide/ja/updated</link>
         <description>Coding Style Guide Blog</description>
-        <lastBuildDate>Thu, 03 Dec 2026 15:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Fri, 25 Dec 2026 09:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>ja</language>
+        <item>
+            <title><![CDATA[v0.6.1]]></title>
+            <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/25/v0.6.1</link>
+            <guid>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/25/v0.6.1</guid>
+            <pubDate>Fri, 25 Dec 2026 09:00:00 GMT</pubDate>
+            <description><![CDATA[- 新しいページ「郵便番号」：ajaxzip3の代わりに、サイト自身のデータ（Fegg\Tool\Zipcode）で、郵便番号からフォームの住所を入れます。データはfegg-cli zipcode:updateか/cms/zipcode/で各サーバーに作ります]]></description>
+            <content:encoded><![CDATA[<ul>
+<li class="">新しいページ「<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/library/zipcode">郵便番号</a>」：ajaxzip3の代わりに、サイト自身のデータ（<code>Fegg\Tool\Zipcode</code>）で、郵便番号からフォームの住所を入れます。データは<code>fegg-cli zipcode:update</code>か<code>/cms/zipcode/</code>で各サーバーに作ります</li>
+<li class="">「<a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/fegg/basic/cms/editor#project-blocks">リッチテキスト</a>」に定型ブロックを追加しました。<code>site/config/editor_blocks.php</code>で、最初の中身を決めた枠を定義します</li>
+<li class="">GitHub ActionsをBlacksmithのランナーで動かすようにしました</li>
+</ul>]]></content:encoded>
+        </item>
         <item>
             <title><![CDATA[v0.6.0]]></title>
             <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2026/12/03/v0.6.0</link>
@@ -240,16 +252,6 @@
 </ul>
 </li>
 <li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/wordpress/howto/loading-assets">WordPressのアセットファイルの読み込みページを追加しました</a></li>
-</ul>]]></content:encoded>
-        </item>
-        <item>
-            <title><![CDATA[v0.3.1]]></title>
-            <link>https://lionheart-group.github.io/coding-style-guide/ja/updated/2024/09/16/v0.3.1</link>
-            <guid>https://lionheart-group.github.io/coding-style-guide/ja/updated/2024/09/16/v0.3.1</guid>
-            <pubDate>Mon, 16 Sep 2024 00:00:00 GMT</pubDate>
-            <description><![CDATA[- CSS構成案のUtilityクラスの内容を更新しました]]></description>
-            <content:encoded><![CDATA[<ul>
-<li class=""><a class="" href="https://lionheart-group.github.io/coding-style-guide/ja/docs/html/methodologies/object/utility">CSS構成案のUtilityクラスの内容を更新しました</a></li>
 </ul>]]></content:encoded>
         </item>
     </channel>

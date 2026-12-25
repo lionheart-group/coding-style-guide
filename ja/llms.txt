@@ -414,6 +414,7 @@ LionHeart Group Coding Style Guide
       - [Yaml::parseFile](https://lionheart-group.github.io/coding-style-guide/docs/fegg/library/yaml/methods/parsefile)
       - [Yaml::parse](https://lionheart-group.github.io/coding-style-guide/docs/fegg/library/yaml/methods/parse)
       - [Yaml::dump](https://lionheart-group.github.io/coding-style-guide/docs/fegg/library/yaml/methods/dump)
+    - [Postal codes](https://lionheart-group.github.io/coding-style-guide/docs/fegg/library/zipcode)
 
 
 ## Fegg 4.x
