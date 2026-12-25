@@ -226,5 +226,9 @@
   "sidebar.fegg.category.Redirect": {
     "message": "リダイレクト",
     "description": "The label for category 'Redirect' in sidebar 'fegg'"
+  },
+  "sidebar.fegg.category.Postal codes": {
+    "message": "郵便番号",
+    "description": "The label for category 'Postal codes' in sidebar 'fegg'"
   }
 }

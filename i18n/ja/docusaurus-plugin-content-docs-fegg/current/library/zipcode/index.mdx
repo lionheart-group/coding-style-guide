@@ -1,0 +1,83 @@
+---
+sidebar_position: 1
+---
+
+# 郵便番号
+
+> サイト自身のデータで、郵便番号からフォームの住所を入れます
+
+お問い合わせフォームの「郵便番号から検索」は、郵便番号から都道府県と住所を入れます。データは日本郵便のファイルから作ったサイト自身のもので、ajaxzip3のような外部のサービスには問い合わせません。
+
+## フォームで使う {#in-a-form}
+
+ボタンに項目の名前を書き、スクリプトを読み込みます。
+
+```html title="site/template/main/tpl/contact/input.tpl"
+<input name="zip1" type="text"> - <input name="zip2" type="text">
+<button type="button" data-fegg-zipcode="zip1,zip2" data-pref="pref" data-address="address1">郵便番号から検索</button>
+
+<select name="pref">…</select>
+<input name="address1" type="text">
+
+<script src="{{ base }}/_fegg/assets/js/zipcode.js"></script>
+```
+
+| 属性 | 項目 |
+| --- | --- |
+| `data-fegg-zipcode` | 郵便番号。1つの項目なら`"zip"`、2つなら`"zip1,zip2"`。全角の数字や`-`も読み取ります |
+| `data-pref` | 都道府県。`select`でも`input`でも構いません |
+| `data-address` | 市区町村と町域 |
+
+- 1つの郵便番号に複数の町域があるとき（`068-0546`は南部青葉町と南部菊水町）は、市区町村だけを入れます。町域は訪問者が書きます。
+- 大口事業所の個別番号（jigyosyo.zip）では、町域と番地まで入れます。事業所名は入れません。
+- 「以下に掲載がない場合」「〜一円」「〜の次に番地がくる場合」は町域を入れず、「（…）」（階や番地など）は省きます。
+- 見つからない、7桁でない、またはまだデータがないときは、ボタンの後ろに短いメッセージを出します（`.fegg-zipcode-message`、見た目はサイトで付けます）。
+
+スクリプトは`GET /zipcode/search/<7桁>/`に問い合わせます。その郵便番号の住所をすべてJSONで返します（見つからないときは404、データがないときは503）。
+
+```json
+{"results": [{"pref": "東京都", "city": "千代田区", "town": "千代田", "street": "", "office": ""}]}
+```
+
+## データ {#the-data}
+
+データは、日本郵便の2つのファイルから各サーバーで作ります。住所の郵便番号（`utf_ken_all.zip`）と、大口事業所の個別番号（`jigyosyo.zip`）です。置き場所は`site/data/zipcode.sqlite`で、gitには入れず、Webからも読めません（`$settings['zipcode_file']`、または環境変数`FEGG_ZIPCODE_FILE`で変えられます）。日本郵便は毎月ファイルを更新するので、時々作り直してください。
+
+### fegg-cliで作る {#with-fegg-cli}
+
+```bash
+./fegg-cli zipcode:update                              # download both from Japan Post
+./fegg-cli zipcode:update utf_ken_all.zip jigyosyo.zip # from files you have
+./fegg-cli zipcode:status                              # when it was made, from what, its rows
+```
+
+サーバーからwww.post.japanpost.jpに接続できる必要があります。日本郵便がファイルの場所を変えたときは、`$settings['zipcode_urls']`（`'address' => ...`、`'office' => ...`）を設定します。
+
+### CMSで作る {#on-the-cms}
+
+`/cms/zipcode/`は、CMSのトップページの下の方にリンクがあります（サイドメニューには出ません）。データを作った日時と件数を表示し、作り直せます。
+
+- 「取得して更新」で、日本郵便から2つのファイルを取得します。
+- 「アップロードして更新」は、サーバーから日本郵便に接続できないときに使います。日本郵便のサイトで保存したファイルを送ります。どちらか一方でも両方でもよく、zipのままでもCSVでも構いません。1つだけ送ったときは、もう一方のデータはそのまま残ります。`utf_ken_all.zip`は約2MBあるので、それより小さいファイルしか受け付けないサーバー（`upload_max_filesize`）ではコマンドを使ってください。
+
+新しいデータは古いデータの横に作ってから、一度に置き換えます。そのため、検索が作りかけのデータを見ることはなく、読めないファイルを渡したときはデータが元のまま残ります。PHPの`pdo_sqlite`が必要です。
+
+## PHPで使う {#in-php}
+
+`Fegg\Tool\Zipcode`でデータを読みます。
+
+```php title="Controller"
+use Fegg\Tool\Zipcode;
+
+$addresses = Zipcode::open()->lookup('100-0001');
+// array(array('pref' => '東京都', 'city' => '千代田区', 'town' => '千代田', 'street' => '', 'office' => '', 'kind' => 'address'))
+```
+
+| 関数 | 説明 |
+| --- | --- |
+| `Zipcode::open()` | サイトのデータ（`$settings['zipcode_file']`） |
+| `lookup($zip)` | その郵便番号の住所をすべて返します（住所が先、事業所が後）。見つからないときやデータがないときは`array()` |
+| `exists()` / `status()` | データがあるか。作った日時、元のファイル、件数（データがなければ`null`） |
+| `Zipcode::normalize($zip)` | 郵便番号を7桁の数字にします（`"100-0001"`や全角の数字も可）。7桁にならなければ`null` |
+| `build($files, $source)` | 日本郵便のファイル（zipかCSV）からデータを作ります。渡さなかった種類の行は残ります |
+| `Zipcode::download()` | 日本郵便のファイルを一時ファイルに取得します |
