@@ -22,11 +22,13 @@ All paths in this guide are relative to the theme, `htdocs/wp-content/themes/Tem
 
 ```bash
 - Template/
+  ├ blocks/  # Custom blocks (one block per folder: block.json and render.php)
   ├ data/  # Assets (SCSS, CSS, JavaScript and images). See the HTML coding rules
   ├ form/  # Form parts (mail bodies and error messages)
   ├ include/  # Mechanism. Not changed per project
   │   ├ acf.php  # Custom field helpers (_get_field() and others)
-  │   ├ admin.php  # Admin screen adjustments (menus hidden from editors)
+  │   ├ admin.php  # Admin screen adjustments (editor styles, menus hidden from editors)
+  │   ├ blocks.php  # Registers blocks/ (SCF)
   │   ├ comments.php  # Disables comments site-wide
   │   ├ fields.php  # Registers settings/fields/
   │   ├ forms.php  # Registers settings/forms/ (TOFU)
