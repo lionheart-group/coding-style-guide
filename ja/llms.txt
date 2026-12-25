@@ -21,6 +21,7 @@ LionHeart Group Coding Style Guide
 - [HTML Coding Guide](https://lionheart-group.github.io/coding-style-guide/docs/html)
   - [Directory structure](https://lionheart-group.github.io/coding-style-guide/docs/html/basic/directory)
     - [Alt attribute of img tag](https://lionheart-group.github.io/coding-style-guide/docs/html/basic/important/alt)
+    - [Do not use external CDNs](https://lionheart-group.github.io/coding-style-guide/docs/html/basic/important/cdn)
     - [Headline tags (hx tags)](https://lionheart-group.github.io/coding-style-guide/docs/html/basic/important/headline)
   - [Naming rules](https://lionheart-group.github.io/coding-style-guide/docs/html/image/naming)
   - [Exporting rules](https://lionheart-group.github.io/coding-style-guide/docs/html/image/export)

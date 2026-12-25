@@ -517,6 +517,8 @@ function get_file_version() {
 }
 ```
 
+Put library files in the theme too, instead of loading them from an external CDN. See [Do not use external CDNs](../../html/basic/important/cdn.mdx).
+
 ## Common CSS / JavaScript
 
 `data/css/style.css` and `data/js/script.js` are loaded on every page by `include/template.php`. Add other files used on every page there too.

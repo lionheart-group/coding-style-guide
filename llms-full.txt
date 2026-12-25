@@ -717,6 +717,53 @@ If the image is purely decorative, you can use `alt=""`
 :::
 
 
+--- https://lionheart-group.github.io/coding-style-guide/docs/html/basic/important/cdn ---
+
+# Do not use external CDNs
+
+- **You MUST NOT load JavaScript / CSS libraries from an external CDN**. Put the files in the site and load them from there
+  - Put the files in `data/js/vendor/` (see [Directory structure](../directory.mdx))
+  - External CDNs are not allowed even with the `integrity` attribute (SRI)
+
+The following are not covered by this rule:
+
+- A CDN that the site itself owns (e.g. CloudFront under our own or the client's contract and management)
+- Web fonts (e.g. Google Fonts, Adobe Fonts)
+- External services that are meant to be loaded from the provider (e.g. GA / GTM, reCAPTCHA, Google Maps, YouTube)
+- Files whose license or terms of use only allow loading them from the provider
+
+:::info REASON
+
+- **Security**: If a file on the CDN is tampered with, a malicious script can run on the site. This actually happened with `polyfill.io` in 2024.
+- **No speed benefit**: Current browsers keep a separate cache for each site, so a file loaded on another site is not reused. The extra connection to an external domain can even make the page slower.
+
+:::
+
+## Example
+
+:::danger BAD
+
+Loading a library from an external CDN
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+```
+
+:::
+
+:::tip GOOD
+
+Loading a library from the site
+
+```html
+<link rel="stylesheet" href="/data/js/vendor/swiper/swiper-bundle.min.css">
+<script src="/data/js/vendor/swiper/swiper-bundle.min.js"></script>
+```
+
+:::
+
+
 --- https://lionheart-group.github.io/coding-style-guide/docs/html/basic/important/headline ---
 
 # Headline tags (hx tags)
@@ -2520,6 +2567,8 @@ import DocCardList from '@theme/DocCardList';
 
 Introducing recommended JavaScript libraries.
 
+Put the library files in the site instead of loading them from an external CDN. See [Do not use external CDNs](../html/basic/important/cdn.mdx).
+
 <DocCardList items={[{
   docId: 'javascript/slider',
   href: '/docs/javascript/slider',
@@ -3216,6 +3265,8 @@ function get_file_version() {
     return '1.0.0';
 }
 ```
+
+Put library files in the theme too, instead of loading them from an external CDN. See [Do not use external CDNs](../../html/basic/important/cdn.mdx).
 
 ## Common CSS / JavaScript
 
